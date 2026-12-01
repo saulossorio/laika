@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.4.2] - 2026-12-01
+
+### Alterado
+- **Grin 3.3, a mesma versão do Vezen.**
+- **Regra dura de tom.** `tools/checar-tom.cjs` confere todos os textos da tela e falha com segunda pessoa, ordens, "ainda", "dá para" e exclamação. Entra nos testes e no AGENTS.md.
+
 ## [1.4.1] - 2026-12-01
 
 ### Alterado

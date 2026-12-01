@@ -42,6 +42,7 @@ Está publicado no GitHub Pages: https://saulossorio.github.io/laika/. O site é
 
 ## Regras que não podem quebrar
 
+- **Tom dos textos (regra dura, pedido do dono do produto).** Todo texto da tela é impessoal e de documento: diz o que a coisa é, o que falta ou o que acontece. Proibido falar com a pessoa ("você", "seu", "sua", "seus dados"), dar ordem ("Confira", "Informe", "Preencha", "Use", "Clique", "Exporte", "Arraste"...), tom de conversa ("ainda", "dá para", "se quiser", "se não achar") e exclamação. Formas certas: "Falta a receita líquida", "Os valores podem ser corrigidos", "A ação não pode ser desfeita", "Sem empresas analisadas". Botões e itens de menu usam o infinitivo ("Exportar backup"). Exceções: o quadro de ação do tour (`acao`, o gesto do exercício) e o texto enviado à IA. `node tools/checar-tom.cjs` confere o arquivo inteiro e falha com qualquer texto fora da regra; rode-o depois de **qualquer** texto novo ou editado, e não publique com ele falhando. Não afrouxe o verificador para fazer um texto passar: reescreva o texto.
 - **Um arquivo só, sem rede.** Nada de CDN, pacote, `fetch` ou recurso externo no `index.html`. O arquivo abre com duplo clique e funciona sem internet.
 - **O site depende do `index.html` na raiz.** Não mova nem renomeie esse arquivo.
 - **As regras não mexem na tela.** Nada de `document` ou `window` dentro de `<script id="regras">`.
@@ -68,6 +69,7 @@ O Grin (https://saulossorio.github.io/grin/, repositório `saulossorio/grin`) é
 ## Testes
 
 ```sh
+node tools/checar-tom.cjs      # tom dos textos da tela (regra dura)
 node tests/regras.test.cjs     # confere cada regra de docs/regras.md (só Node.js)
 ```
 
