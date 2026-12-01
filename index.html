@@ -9,12 +9,12 @@
   Laika: ferramenta para analisar, limpar e exportar tabelas importadas.
   Um único arquivo. Abra no Chrome, Edge, Firefox ou Safari recentes. Funciona sem internet.
   Os dados ficam só neste computador, no armazenamento do navegador, até você fechar a tabela.
-  Visual: Grin 3.4, copiado de https://github.com/saulossorio/grin/releases/tag/v3.4 (dist/grin.inline.css e dist/grin.js).
+  Visual: Grin 3.6, copiado de https://github.com/saulossorio/grin/releases/tag/v3.6 (dist/grin.inline.css e dist/grin.js).
   Regras e listas: as do Canis (docs/regras.md).
 -->
-<!-- Grin 3.4, copiado de https://github.com/saulossorio/grin/releases/tag/v3.4 -->
+<!-- Grin 3.6, copiado de https://github.com/saulossorio/grin/releases/tag/v3.6 -->
 <style>
-/* Grin 3.4 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
+/* Grin 3.6 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 /* ---------- styles/fonts.css ---------- */
 /* Grin: fonts. Geist and Geist Mono, variable weight 100 to 900, from the official release
@@ -69,7 +69,7 @@
   --size-control-xs: 32px;
   --size-row-compact: 36px;
   --size-row-comfortable: 48px;
-  --size-nav-item: 36px;
+  --size-nav-item: 40px;
   --size-topbar: 64px;
   --size-sidebar: 248px;
   --size-sidebar-collapsed: 72px;
@@ -1794,7 +1794,7 @@ body.tour-open .menu, body.tour-open .popover { z-index: 125; }
 /* Grin app shell: sidebar, top bar and content. The sidebar collapses to icons only;
    on narrow screens it becomes a strip at the top. (Folder kept as "sidebar" for history.) */
 .app { display: flex; min-height: 100vh; }
-.sidebar { position: sticky; top: 0; flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; width: var(--size-sidebar); height: 100vh; overflow-x: hidden; overflow-y: auto; padding: 20px 12px; transition: width var(--dur-slow) var(--ease), padding var(--dur-slow) var(--ease); background: var(--sidebar); border-right: 1px solid var(--border); }
+.sidebar { position: sticky; top: 0; flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; width: var(--size-sidebar); height: 100vh; overflow-x: hidden; overflow-y: auto; padding: 28px 12px; transition: width var(--dur-slow) var(--ease), padding var(--dur-slow) var(--ease); background: var(--sidebar); border-right: 1px solid var(--border); }
 
 /* In a short window the items keep their height and the sidebar scrolls */
 .sidebar > * { flex-shrink: 0; }
@@ -1865,12 +1865,13 @@ body.tour-open .menu, body.tour-open .popover { z-index: 125; }
 .breadcrumb a:hover { color: var(--foreground); }
 .breadcrumb svg { width: 16px; height: 16px; color: var(--border-strong); }
 .breadcrumb [aria-current="page"] { color: var(--foreground); }
-.page-header { display: flex; flex-direction: column; gap: 16px; padding: 24px 32px 0; }
+/* Margens da página: 48 px em cima e 56 px dos lados, iguais em todas as telas, para o título não mudar de lugar */
+.page-header { display: flex; flex-direction: column; gap: 16px; padding: 48px 56px 0; }
 /* Actions line up with the top of the title, so they stay in the same place whatever the description length */
 .page-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
 .page-title-row > :first-child { flex: 1 1 320px; min-width: 0; }
 .page-title { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.page-title h1 { font-size: var(--text-2xl); }
+.page-title h1 { font-size: var(--text-3xl); }
 .page-description { margin-top: 6px; color: var(--muted-foreground); font-size: var(--text-lg); }
 /* Page meta: one line of facts under the title (file name, row count, problems, save state), separated by a middle dot.
    It has a fixed height, so the title and the actions do not move when the facts change. */
@@ -1879,9 +1880,9 @@ body.tour-open .menu, body.tour-open .popover { z-index: 125; }
 .page-meta .text-crit { color: var(--crit-fg); } .page-meta .text-warn { color: var(--warn-fg); }
 .page-meta b { color: var(--foreground); font-weight: var(--weight-medium); }
 .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.page-content { display: flex; flex-direction: column; gap: 24px; min-width: 0; padding: 24px 32px 48px; }
+.page-content { display: flex; flex-direction: column; gap: 24px; min-width: 0; padding: 32px 56px 64px; }
 /* Wider than the reference screen (1200 px): content grows up to --size-content, then stays centered */
-.page-header, .page-content { width: 100%; max-width: calc(var(--size-content) + 64px); margin-inline: auto; }
+.page-header, .page-content { width: 100%; max-width: calc(var(--size-content) + 112px); margin-inline: auto; }
 
 /* Top bar parts: a search for the whole app and the account button (avatar, name, role) */
 .topbar .search { width: min(480px, 100%); }
@@ -1953,14 +1954,22 @@ body.tour-open .menu, body.tour-open .popover { z-index: 125; }
    Markup: <div class="page-header">…h1, p.page-description…</div>
            <main class="page-content start-screen"><div class="start-screen-body">…</div></main> */
 .start-screen-body { display: flex; flex-direction: column; gap: var(--space-4); }
+/* Cards de início: as formas de começar, lado a lado, com ícone, título e uma linha. Ficam logo abaixo do cabeçalho,
+   no lugar do estado vazio, quando a ferramenta não tem dados.
+   Markup: <div class="action-cards start-actions"><button class="action-card">svg, b, span</button>…</div> */
+.start-actions { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 20px; }
+.start-actions .action-card { gap: 12px; padding: 28px; }
+.start-actions .action-card > svg { width: 24px; height: 24px; margin-bottom: 4px; }
+.start-actions .action-card b { font-size: var(--text-lg); }
+.start-actions .action-card span { font-size: var(--text-sm); }
 .page-header .page-description, .start-screen-body .lead { max-width: var(--size-prose); }
 </style>
 <script>
-/* Grin 3.4 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
+/* Grin 3.6 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 'use strict';
 const Grin = (window.Grin = window.Grin || {});
-Grin.version = '3.4';
+Grin.version = '3.6';
 
 // ---------- scripts/utils.js ----------
 {
@@ -3113,7 +3122,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 /* ---------- Laika: só o que é próprio desta ferramenta. Cores, medidas e componentes vêm do Grin, acima. ---------- */
 
 /* Estrutura: a página ocupa a tela; cada área rola por conta própria */
-.app { height: 100vh; min-height: 0; --gutter: 32px; } /* margem lateral das telas, a do .page-header do Grin */
+.app { height: 100vh; min-height: 0; --gutter: 56px; } /* margem lateral das telas, a do .page-header do Grin 3.5 */
 @media (max-width: 760px) { .app { --gutter: 16px; } }
 .app-main { height: 100vh; }
 .opt-arq > summary { display: inline; cursor: pointer; } .mapa-det { display: inline; } .mapa-det summary { display: inline; cursor: pointer; } .mapa-det[open] > p { margin: 8px 0 0; }
@@ -3140,7 +3149,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .resume { flex-direction: row; align-items: center; gap: 12px; padding: 16px; }
 
 /* Mapeamento */
-.page { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 20px 0 24px; }
+.page { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 32px 0 24px; }
 .secao { width: 100%; max-width: calc(var(--size-content) + 2 * var(--gutter)); margin-inline: auto; padding: 0 var(--gutter) 24px; } /* só a tabela da Planilha (.wrap) vai de borda a borda */
 .ctl { display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-sm); font-weight: var(--weight-medium); }
 .ctl .select { width: auto; }
@@ -4124,7 +4133,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.5.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.6.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -4512,7 +4521,7 @@ function htmlLateral() {
   } else itens = `<button type="button" class="nav-item" aria-current="page" data-a="ir" data-tela="${S.tela}"${rot(rotuloImport())}>${ic('importar')}<span class="label">${rotuloImport()}</span></button>`;
   // painel Ajuda do Grin: o tour e, no fim, a assinatura
   const aj = document.getElementById('ajuda');
-  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.4</a></span></div>`;
+  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.6</a></span></div>`;
   return `<nav class="sidebar" id="lateral" aria-label="Navegação principal"><div class="app-logo">${marca}<span>Laika</span><span class="tag">${VERSAO}</span></div>${itens}<div class="sidebar-footer">${pe}<button type="button" class="nav-item small" data-popover="ajuda" aria-expanded="false">${ic('ajuda')}<span class="label">Ajuda</span></button><button type="button" class="nav-item small" data-theme-toggle>${ic(tema === 'dark' ? 'sol' : 'lua')}<span class="label">${tema === 'dark' ? 'Tema claro' : 'Tema escuro'}</span></button><button type="button" class="nav-item small" data-popover="aparencia" aria-expanded="false">${ic('ajustes')}<span class="label">Aparência</span></button></div></nav>`;
 }
 // Arquivo aberto e desfazer/refazer: no cabeçalho de cada tela de trabalho (Grin: as telas do app não têm barra superior)

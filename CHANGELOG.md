@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.6.0] - 2026-12-01
+
+### Alterado
+- **Grin 3.6, a mesma versão do Vezen.** Mais espaço em todas as telas: margens de 56 px dos lados (`--gutter`) e 32 px entre o cabeçalho e o conteúdo, título em 32 px, barra lateral com mais respiro em cima.
+
 ## [1.5.0] - 2026-12-01
 
 ### Alterado
