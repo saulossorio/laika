@@ -2,6 +2,16 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.3.0] - 2026-12-01
+
+### Alterado
+- **Grin 3.0, a mesma versão do Vezen.** Densidade compacta como padrão: controles de 32 px, texto de 14 px e linhas de 36 px. Na mesma tela de 900 px cabem cerca de 20 linhas, contra 9 antes. A densidade confortável continua no painel Aparência e no botão de altura da linha.
+- O nome do arquivo saiu da linha própria acima do título e foi para a linha de dados sob o título, junto com a contagem e "Salvo neste navegador".
+- Barra da tabela numa linha só: busca, Filtros e os filtros ligados como chips; à direita, Ferramentas de limpeza, altura da linha e Colunas.
+- Os botões Só com problemas, Não conferidas e Mostrar excluídas e os botões de nível da Revisão foram para o painel Filtros, que abre por cima da tabela com os tipos de problema de cada nível e o número de linhas de cada um. O filtro por coluna abre pelo mesmo painel.
+- Células com problema sem fundo colorido: texto na cor do nível e uma linha na borda esquerda. A coluna Saúde mostra ícone e texto, sem a pílula.
+- Passo Filtros do tour descreve o painel novo.
+
 ## [1.2.0] - 2026-11-26
 
 ### Alterado

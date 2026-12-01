@@ -9,12 +9,12 @@
   Laika: ferramenta para analisar, limpar e exportar tabelas importadas.
   Um único arquivo. Abra no Chrome, Edge, Firefox ou Safari recentes. Funciona sem internet.
   Os dados ficam só neste computador, no armazenamento do navegador, até você fechar a tabela.
-  Visual: Grin 2.55, copiado de https://github.com/saulossorio/grin/releases/tag/v2.55 (dist/grin.inline.css e dist/grin.js).
+  Visual: Grin 3.0, copiado de https://github.com/saulossorio/grin/releases/tag/v3.0 (dist/grin.inline.css e dist/grin.js).
   Regras e listas: as do Canis (docs/regras.md).
 -->
-<!-- Grin 2.55, copiado de https://github.com/saulossorio/grin/releases/tag/v2.55 -->
+<!-- Grin 3.0, copiado de https://github.com/saulossorio/grin/releases/tag/v3.0 -->
 <style>
-/* Grin 2.55 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
+/* Grin 3.0 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 /* ---------- styles/fonts.css ---------- */
 /* Grin: fonts. Geist and Geist Mono, variable weight 100 to 900, from the official release
@@ -63,11 +63,13 @@
   --radius-lg: 16px;
   --radius-xl: 20px;
   --radius-pill: 999px;
-  --size-control-compact: 36px;
+  --size-control-compact: 32px;
   --size-control-comfortable: 44px;
   --size-control-sm: 40px;
   --size-control-xs: 32px;
-  --size-nav-item: 40px;
+  --size-row-compact: 36px;
+  --size-row-comfortable: 48px;
+  --size-nav-item: 36px;
   --size-topbar: 64px;
   --size-sidebar: 248px;
   --size-sidebar-collapsed: 72px;
@@ -105,8 +107,9 @@
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
-  --control-h: var(--size-control-comfortable);
-  --control-text: var(--text-base);
+  --control-h: var(--size-control-compact);
+  --control-text: var(--text-sm);
+  --row-h: var(--size-row-compact);
   --background: #ffffff;
   --surface: #ffffff;
   --popover: #ffffff;
@@ -163,9 +166,9 @@
   --shadow-lg: 0 24px 48px -12px rgb(10 13 18 / 0.22), 0 4px 8px -2px rgb(10 13 18 / 0.06);
 }
 
-/* Densidade. Vale na raiz ou numa seção (data-density em qualquer elemento). Confortável (padrão): 44 px e texto de 16 px; compacta: 36 px e 14 px */
-:root[data-density="compact"], [data-density="compact"] { --control-h: var(--size-control-compact); --control-text: var(--text-sm); }
-[data-density="comfortable"] { --control-h: var(--size-control-comfortable); --control-text: var(--text-base); }
+/* Densidade. Vale na raiz ou numa seção (data-density em qualquer elemento). Compacta (padrão): controles de 32 px, texto de 14 px e linha de tabela de 36 px; confortável: 44 px, 16 px e 48 px */
+:root[data-density="compact"], [data-density="compact"] { --control-h: var(--size-control-compact); --control-text: var(--text-sm); --row-h: var(--size-row-compact); }
+:root[data-density="comfortable"], [data-density="comfortable"] { --control-h: var(--size-control-comfortable); --control-text: var(--text-base); --row-h: var(--size-row-comfortable); }
 
 /* Tema claro numa seção, dentro de uma página escura */
 [data-theme="light"]:not(:root) {
@@ -1028,9 +1031,9 @@ input[type="checkbox"]:disabled, input[type="radio"]:disabled { opacity: 0.5; cu
 /* ---------- components/chip/chip.css ---------- */
 /* Grin filter chip: shows an active filter. Clicking the text edits it, the X removes it. */
 .chip-group { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; }
-.chip { display: inline-flex; align-items: center; height: 32px; max-width: 420px; border-radius: var(--radius-pill); background: var(--brand-bg); border: 1px solid var(--brand-border); color: var(--brand-fg); font-size: var(--text-sm); font-weight: var(--weight-medium); animation: grin-scale-in var(--dur) var(--ease-spring); }
-.chip-label { height: 30px; padding: 0 4px 0 12px; border: 0; background: transparent; color: inherit; font-weight: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: var(--radius-pill); }
-.chip-remove { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin-right: 4px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: inherit; flex-shrink: 0; transition: background-color var(--dur-fast); }
+.chip { display: inline-flex; align-items: center; height: 28px; max-width: 420px; border-radius: var(--radius-pill); background: var(--brand-bg); border: 1px solid var(--brand-border); color: var(--brand-fg); font-size: var(--text-sm); font-weight: var(--weight-medium); animation: grin-scale-in var(--dur) var(--ease-spring); }
+.chip-label { height: 26px; padding: 0 2px 0 10px; border: 0; background: transparent; color: inherit; font-weight: inherit; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: var(--radius-pill); }
+.chip-remove { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-right: 3px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: inherit; flex-shrink: 0; transition: background-color var(--dur-fast); }
 .chip-remove:hover { background: var(--hover); }
 .chip-remove svg { width: 14px; height: 14px; }
 
@@ -1155,31 +1158,39 @@ a.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md);
 .action-card:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
 
 /* ---------- components/table/table.css ---------- */
-/* Grin data table: a card with the table inside. Sticky header, roomy rows, hover and selection, cell states,
-   pagination and a floating bulk-action bar. Rows can lead with a person or company (.cell-main). */
+/* Grin data table: a card with the table inside. Sticky header, rows that follow the density (--row-h), hover and selection,
+   cell states, pagination and a floating bulk-action bar. Rows can lead with a person or company (.cell-main).
+   The table is the main content of the screen: the bar above it holds one line of controls, and the filters open in a
+   floating panel (.filter-panel) over the table, so the table keeps its height and width. */
 .table-wrap { max-width: 100%; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-sm); }
-.table-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 20px 24px; border-bottom: 1px solid var(--border); }
-.table-toolbar .search { width: min(400px, 100%); }
-.table-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.table-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+/* Table bar: one line of controls (search, filters, active filter chips; display options on the right).
+   Outside the card it sits right above the table, without a border; inside the card it is the first row. */
+.table-toolbar .search { width: min(320px, 100%); }
+.table-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 0 12px; }
+.table-toolbar .spacer { flex: 1 1 auto; }
+.table-wrap > .table-toolbar { padding: 8px 12px; border-bottom: 1px solid var(--border); }
 .table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: var(--control-text); font-variant-numeric: tabular-nums; }
 .table th {
-  position: sticky; top: 0; z-index: 2; height: 44px; padding: 0 12px; text-align: left; white-space: nowrap; vertical-align: middle;
+  position: sticky; top: 0; z-index: 2; height: var(--row-h); padding: 0 12px; text-align: left; white-space: nowrap; vertical-align: middle;
   background: var(--table-head); border-bottom: 1px solid var(--border);
-  font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--muted-foreground);
+  font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--muted-foreground);
 }
+:root[data-density="comfortable"] .table th { font-size: var(--text-sm); }
 .table th button { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: inherit; font: inherit; }
 .table th button:hover { color: var(--foreground); }
 .table th button svg { width: 14px; height: 14px; }
-.table td { height: 64px; padding: 0 12px; border-bottom: 1px solid var(--border-soft); background: var(--surface); color: var(--muted-foreground); vertical-align: middle; white-space: nowrap; transition: background-color var(--dur-fast); }
-.table th:first-child, .table td:first-child { padding-left: 20px; }
-.table th:last-child, .table td:last-child { padding-right: 20px; }
+.table td { height: var(--row-h); padding: 0 12px; border-bottom: 1px solid var(--border-soft); background: var(--surface); color: var(--foreground); vertical-align: middle; white-space: nowrap; transition: background-color var(--dur-fast); }
+.table th:first-child, .table td:first-child { padding-left: 16px; }
+.table th:last-child, .table td:last-child { padding-right: 16px; }
 .table tbody tr:last-child td { border-bottom: 0; }
 .table .numeric { text-align: right; }
-.table th.select-col, .table td.select-col { width: 52px; padding-right: 0; }
+.table th.select-col, .table td.select-col { width: 44px; padding-right: 0; }
 .table tbody tr:hover td { background: var(--row-hover); }
 .table tr[aria-selected="true"] td { background: var(--row-selected); }
-.table td.cell-crit, .table tr:hover td.cell-crit { background: var(--crit-bg); color: var(--crit-fg); }
-.table td.cell-warn, .table tr:hover td.cell-warn { background: var(--warn-bg); color: var(--warn-fg); }
+/* A cell with a problem: colored text and a line on its left edge. No fill, so the row stays readable when many cells have problems */
+.table td.cell-crit { color: var(--crit-fg); box-shadow: inset 2px 0 0 var(--crit-solid); }
+.table td.cell-warn { color: var(--warn-fg); box-shadow: inset 2px 0 0 var(--warn-solid); }
 :root[data-contrast="more"] .table td.cell-crit { box-shadow: inset 3px 0 0 var(--crit-fg); }
 :root[data-contrast="more"] .table td.cell-warn { box-shadow: inset 3px 0 0 var(--warn-fg); }
 @media (prefers-contrast: more) {
@@ -1189,11 +1200,10 @@ a.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md);
 .table .cell-empty { color: var(--crit-fg); font-size: var(--text-sm); }
 .table td.cell-edited { position: relative; }
 .table td.cell-edited::after { content: ''; position: absolute; top: 0; right: 0; border-style: solid; border-width: 0 8px 8px 0; border-color: transparent var(--primary) transparent transparent; }
-.table.compact td { height: 48px; }
-.table.compact th { height: 40px; }
-.table.compact th, .table.compact td { padding: 0 12px; }
-.table.compact th:first-child, .table.compact td:first-child { padding-left: 16px; }
-.table.compact th:last-child, .table.compact td:last-child { padding-right: 16px; }
+/* .compact keeps the compact rows even when the person chose the comfortable density */
+.table.compact { --row-h: var(--size-row-compact); font-size: var(--text-sm); }
+/* A status (.badge) inside a cell shows only icon and text, without the pill: in a column of statuses the pills repeat on every row */
+.table td .badge { height: auto; padding: 0; border-color: transparent; background: transparent; }
 /* Text that may be long (job title, notes) can wrap instead of widening the table */
 .table td.wrap { white-space: normal; min-width: 120px; }
 
@@ -1203,10 +1213,10 @@ a.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md);
 .cell-main small { display: block; color: var(--muted-foreground); font-size: var(--text-sm); }
 .cell-main small.text-crit { color: var(--crit-fg); } .cell-main small.text-warn { color: var(--warn-fg); }
 
-.pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 24px 16px; font-size: var(--text-sm); color: var(--muted-foreground); }
+.pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 16px; font-size: var(--text-sm); color: var(--muted-foreground); }
 .table-wrap > .pagination { border-top: 1px solid var(--border-soft); }
 .pages { display: flex; gap: 2px; }
-.pages a, .pages button { display: inline-grid; place-items: center; min-width: 40px; height: 40px; padding: 0 6px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted-foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); text-decoration: none; transition: background-color var(--dur-fast); }
+.pages a, .pages button { display: inline-grid; place-items: center; min-width: var(--control-h); height: var(--control-h); padding: 0 6px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted-foreground); font-size: var(--text-sm); font-weight: var(--weight-medium); text-decoration: none; transition: background-color var(--dur-fast); }
 .pages a:hover, .pages button:hover { background: var(--accent); }
 .pages [aria-current="page"] { background: var(--accent); color: var(--foreground); }
 
@@ -1225,6 +1235,7 @@ a.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md);
   .table-cards .table td.select-col { grid-column: 1; width: auto; align-self: center; }
   .table-cards .table td.select-col + td { grid-column: 2; }
   .table-cards .table td.numeric { text-align: left; }
+  .table-cards .table td.cell-crit, .table-cards .table td.cell-warn { box-shadow: none; }
 }
 
 /* Sorting: the header button shows the direction; the sorted column is aria-sort="ascending|descending" */
@@ -1243,13 +1254,13 @@ a.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md);
 .table .sticky-col { position: sticky; left: 0; z-index: 1; background: inherit; }
 .table th.sticky-col { z-index: 3; background: var(--table-head); }
 .table td.sticky-col { background: var(--surface); }
-.table .sticky-col + .sticky-col { left: 52px; }
+.table .sticky-col + .sticky-col { left: 44px; }
 .table .sticky-col.last { box-shadow: 6px 0 8px -8px oklch(0 0 0 / 0.35); }
 .table tbody tr:hover td.sticky-col { background: var(--row-hover); }
 .table tr[aria-selected="true"] td.sticky-col { background: var(--row-selected); }
 
 /* Row header: in reading tables the first cell names the row (th scope="row") */
-.table tbody th[scope="row"] { height: 48px; padding: 0 12px 0 20px; text-align: left; font-weight: var(--weight-semibold); color: var(--foreground); background: var(--surface); border-bottom: 1px solid var(--border-soft); position: static; }
+.table tbody th[scope="row"] { height: var(--row-h); padding: 0 12px 0 16px; text-align: left; font-weight: var(--weight-semibold); color: var(--foreground); background: var(--surface); border-bottom: 1px solid var(--border-soft); position: static; }
 
 /* More cell and row states */
 .table td.cell-derived { color: var(--muted-foreground); font-style: italic; }
@@ -1269,7 +1280,20 @@ a.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md);
 
 /* Rows per page, next to the page numbers */
 .pagination .rows-per-page { display: inline-flex; align-items: center; gap: 8px; }
-.pagination .rows-per-page .select { width: auto; height: 36px; }
+.pagination .rows-per-page .select { width: auto; height: var(--control-h); }
+
+/* Filter panel: a floating panel opened by the "Filtros" button of the table bar (popover.js places it under the button).
+   Groups of options, each with how many rows it matches; the active ones also show as chips in the bar.
+   Markup: <div class="popover filter-panel" id="…"><div class="popover-title">Filtros <button class="btn icon ghost">…</button></div>
+   <fieldset class="filter-group"><legend>Saúde</legend><label class="filter-option"><input type="checkbox"><span>Crítico</span><span class="filter-count">9</span></label>…</fieldset>
+   <div class="popover-footer"><button class="btn ghost">Limpar filtros</button></div></div> */
+.filter-panel { width: 300px; max-height: min(560px, calc(100vh - 96px)); overflow: auto; gap: 16px; padding: 16px; }
+.filter-group { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; border: 0; min-width: 0; }
+.filter-group legend { padding: 0; margin-bottom: 4px; font-size: var(--text-xs); font-weight: var(--weight-medium); color: var(--muted-foreground); }
+.filter-option { display: flex; align-items: center; gap: 10px; min-height: 30px; color: var(--foreground); cursor: pointer; }
+.filter-option > span:first-of-type { flex: 1 1 auto; min-width: 0; }
+.filter-count { color: var(--muted-foreground); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+.filter-panel .popover-footer { margin-top: 0; }
 
 /* ---------- components/tabs/tabs.css ---------- */
 /* Grin tabs: switch between views of the same object. A white piece slides to the chosen tab on a soft track
@@ -1297,7 +1321,7 @@ a.tab { text-decoration: none; }
 /* Exit: add .closing, remove the menu when the animation ends (closeMenu() in animations.js does it) */
 .menu.closing { animation: grin-scale-in var(--dur-fast) var(--ease) reverse forwards; pointer-events: none; }
 .menu-header { padding: 8px 10px 4px; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--muted-foreground); }
-.menu-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--foreground); font-size: var(--control-text); font-weight: var(--weight-medium); text-align: left; text-decoration: none; transition: background-color var(--dur-fast); }
+.menu-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--foreground); font-size: var(--control-text); font-weight: var(--weight-medium); text-align: left; text-decoration: none; transition: background-color var(--dur-fast); }
 .menu-item svg { width: 18px; height: 18px; color: var(--muted-foreground); }
 .menu-item:has(small) svg { margin-top: 2px; }
 .menu-item .ok svg, .menu-item svg.ok { color: var(--ok-fg); } .menu-item .warn svg { color: var(--warn-fg); } .menu-item .crit svg { color: var(--crit-fg); } .menu-item .info svg { color: var(--info-fg); }
@@ -1832,15 +1856,21 @@ body.tour-open .menu, body.tour-open .popover { z-index: 125; }
 .breadcrumb a:hover { color: var(--foreground); }
 .breadcrumb svg { width: 16px; height: 16px; color: var(--border-strong); }
 .breadcrumb [aria-current="page"] { color: var(--foreground); }
-.page-header { display: flex; flex-direction: column; gap: 20px; padding: 32px 32px 0; }
+.page-header { display: flex; flex-direction: column; gap: 16px; padding: 24px 32px 0; }
 /* Actions line up with the top of the title, so they stay in the same place whatever the description length */
 .page-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
 .page-title-row > :first-child { flex: 1 1 320px; min-width: 0; }
 .page-title { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.page-title h1 { font-size: var(--text-3xl); }
+.page-title h1 { font-size: var(--text-2xl); }
 .page-description { margin-top: 6px; color: var(--muted-foreground); font-size: var(--text-lg); }
+/* Page meta: one line of facts under the title (file name, row count, problems, save state), separated by a middle dot.
+   It has a fixed height, so the title and the actions do not move when the facts change. */
+.page-meta { display: flex; align-items: center; gap: 0 6px; flex-wrap: wrap; min-height: 20px; margin-top: 4px; font-size: var(--text-sm); color: var(--muted-foreground); }
+.page-meta > * + *::before { content: '·'; margin-right: 6px; color: var(--border-strong); }
+.page-meta .text-crit { color: var(--crit-fg); } .page-meta .text-warn { color: var(--warn-fg); }
+.page-meta b { color: var(--foreground); font-weight: var(--weight-medium); }
 .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
-.page-content { display: flex; flex-direction: column; gap: 28px; min-width: 0; padding: 28px 32px 64px; }
+.page-content { display: flex; flex-direction: column; gap: 24px; min-width: 0; padding: 24px 32px 48px; }
 /* Wider than the reference screen (1200 px): content grows up to --size-content, then stays centered */
 .page-header, .page-content { width: 100%; max-width: calc(var(--size-content) + 64px); margin-inline: auto; }
 
@@ -1871,7 +1901,7 @@ body.tour-open .menu, body.tour-open .popover { z-index: 125; }
   body.sidebar-open::after { content: ''; position: fixed; inset: 0; z-index: 55; background: var(--overlay); backdrop-filter: blur(2px); animation: grin-fade var(--dur) ease-out; }
   .topbar, .page-header, .page-content { padding-left: 16px; padding-right: 16px; }
   .page-header { padding-top: 20px; }
-  .page-title h1 { font-size: var(--text-2xl); }
+  .page-title h1 { font-size: var(--text-xl); }
   .page-description { font-size: var(--text-base); }
 }
 
@@ -1917,11 +1947,11 @@ body.tour-open .menu, body.tour-open .popover { z-index: 125; }
 .page-header .page-description, .start-screen-body .lead { max-width: var(--size-prose); }
 </style>
 <script>
-/* Grin 2.55 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
+/* Grin 3.0 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 'use strict';
 const Grin = (window.Grin = window.Grin || {});
-Grin.version = '2.55';
+Grin.version = '3.0';
 
 // ---------- scripts/utils.js ----------
 {
@@ -2089,7 +2119,7 @@ Object.assign(Grin, { ICONS, icon, paintIcons, parseColor, contrast, toHex, toke
 //   <button data-set-theme="dark">           sets a theme
 //   <button data-theme-toggle>               toggles light/dark; shows a sun ("Tema claro") in the dark theme and a moon ("Tema escuro") in the light theme
 //   <button data-contrast-toggle>            turns high contrast on/off; aria-pressed shows the state (or a checkbox switch: checked)
-//   <input type="radio" data-set-density value="comfortable|compact">
+//   <input type="radio" data-set-density value="compact|comfortable">
 //   <input type="radio" data-set-scale value="100|112|125">  or  <input type="range" class="slider" data-set-scale min="100" max="125" data-stops="100,112.5,125">
 //   (the slider moves freely while dragged and the font size changes once, on release, after it settles on a stop)
 // ?theme=dark and ?contrast=more in the URL set them on load (handy to share a preview). ?theme=hc = high contrast.
@@ -2126,7 +2156,7 @@ function setContrast(contrast) {
   sync(); announce();
 }
 function setDensity(density) {
-  if (density === 'compact') root.setAttribute('data-density', 'compact'); else root.removeAttribute('data-density');
+  if (density === 'comfortable') root.setAttribute('data-density', 'comfortable'); else root.removeAttribute('data-density');
   write('density', density);
   sync();
 }
@@ -2138,7 +2168,7 @@ function setScale(scale) {
 
 // Brings every control on the page in line with the current choice.
 function sync() {
-  const t = getTheme(), d = read('density', 'comfortable'), s = read('scale', '100');
+  const t = getTheme(), d = read('density', 'compact'), s = read('scale', '100');
   document.querySelectorAll('[data-theme-select]').forEach((el) => { el.value = t; });
   document.querySelectorAll('button[data-set-theme]').forEach((el) => el.setAttribute('aria-pressed', String(el.dataset.setTheme === t)));
   document.querySelectorAll('[data-contrast-toggle]').forEach((el) => { if (el.matches('input')) el.checked = effectiveContrast() === 'more'; else el.setAttribute('aria-pressed', String(effectiveContrast() === 'more')); });
@@ -2166,7 +2196,7 @@ if (getTheme() === 'hc') { write('theme', 'light'); write('contrast', 'more'); }
 // before this script ran keeps it.
 const t0 = getTheme(); if (t0 !== 'system') root.setAttribute('data-theme', t0);
 const c0 = getContrast(); if (c0 !== 'system') root.setAttribute('data-contrast', c0);
-if (read('density', 'comfortable') === 'compact') root.setAttribute('data-density', 'compact');
+if (read('density', 'compact') === 'comfortable') root.setAttribute('data-density', 'comfortable');
 const s0 = read('scale', '100'); if (s0 !== '100') root.setAttribute('data-scale', s0);
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', sync, { once: true }); else sync();
@@ -2628,8 +2658,8 @@ function mountAppearance(root = document) {
       <div class="field"><label class="field-label" for="${k}-theme">Tema</label><select class="select" id="${k}-theme" data-theme-select><option value="system">Do sistema</option><option value="light">Claro</option><option value="dark">Escuro</option></select></div>
       <label class="switch"><input type="checkbox" role="switch" data-contrast-toggle>Alto contraste</label>
       <div class="field"><span class="field-label" id="${k}-dl">Densidade</span><div class="segmented" role="radiogroup" aria-labelledby="${k}-dl">
-        <label><input type="radio" name="${k}-density" value="comfortable" data-set-density><span>Confortável</span></label>
         <label><input type="radio" name="${k}-density" value="compact" data-set-density><span>Compacta</span></label>
+        <label><input type="radio" name="${k}-density" value="comfortable" data-set-density><span>Confortável</span></label>
       </div></div>
       <div class="slider-field">
         <div class="slider-head"><label class="field-label" for="${k}-scale">Tamanho da fonte</label><output for="${k}-scale" data-format="percent">100%</output></div>
@@ -3060,10 +3090,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   .main .wrap, .main .dups { flex: none; overflow-y: visible; }
   .main > .bulk-bar { position: sticky; bottom: 16px; }
 }
-.filechip { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--text-sm); color: var(--muted-foreground); }
-.filechip svg { width: 18px; height: 18px; }
-.filechip b { color: var(--foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 36vw; }
-.salvo { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; font-size: var(--text-xs); color: var(--muted-foreground); white-space: nowrap; }
+.salvo { white-space: nowrap; }
+.salvo:empty { display: none; }
+.page-meta .meta-arquivo { max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .main { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; position: relative; }
 .main > .page-header { gap: 16px; padding-inline: var(--gutter); } /* largura do Grin: cresce até --size-content e depois fica centralizado */
 .sub { color: var(--muted-foreground); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
@@ -3093,8 +3122,6 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .wrap { flex: 1 1 auto; min-height: 0; overflow: auto; border-top: 1px solid var(--border); background: var(--surface); }
 .wrap > .table { table-layout: fixed; min-width: 100%; }
 .wrap > .table td { overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.table td.sticky-col.cell-crit { background: var(--crit-bg); }
-.table td.sticky-col.cell-warn { background: var(--warn-bg); }
 .table td.sticky-col.cell-edited { position: sticky; }
 .thw { display: flex; align-items: center; gap: 6px; min-width: 0; }
 .thw > button:first-child { flex: 1 1 auto; min-width: 0; }
@@ -3155,6 +3182,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 /* Painel de filtro e de colunas (menu do Grin com listas que rolam) */
 .laika-pop { position: fixed; gap: 6px; overflow: hidden; }
+.laika-pop.filter-panel { overflow: auto; gap: 16px; }
 .laika-pop .menu-header.row { flex-wrap: nowrap; padding: 4px 6px; color: var(--foreground); }
 .laika-pop .input, .laika-pop .select { flex-shrink: 0; }
 .menu-list { display: flex; flex-direction: column; gap: 2px; min-height: 0; max-height: 320px; overflow: auto; }
@@ -4055,7 +4083,7 @@ function baixar(blob, nome) {
 const VISTA_PADRAO = () => ({ q: '', qIn: '', filtros: [], soProblemas: false, naoConferidas: false, verExcluidas: false, probs: [], ord: [], pagina: 1, sel: new Set(), dupMotivo: null, dupPag: 1 });
 const S = { // estado da tela
   tela: 'inicio', imp: null, carregando: '', sessao: null, salvo: '', arrastando: false, ent: 'tabela', vistas: {}, ...VISTA_PADRAO(),
-  tamanho: +(lerLS('laika-tamanho') || 50), densidade: lerLS('laika-densidade') || 'conforto',
+  tamanho: +(lerLS('laika-tamanho') || 50), densidade: lerLS('laika-densidade') || 'compacta',
   gaveta: null, gavetaIdx: 0, trocando: null, pop: null, dlg: null, toasts: [], foco: null, topo: false, hist: [], refazer: [],
   histAberto: new Set(), histPag: 1, histAba: 'resumo', // tela Histórico: aba, registros abertos e página
 };
@@ -4064,7 +4092,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.2.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.3.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -4212,9 +4240,9 @@ async function lerSessao() {
 }
 function apagarSessao() { BANCO.apagar('sessao').catch(() => { }); try { localStorage.removeItem(LS_SESSAO); } catch (e) { } }
 function textoSalvo() {
-  if (S.salvo === 'ok') return ic('ok', 14) + 'Salvo neste navegador';
+  if (S.salvo === 'ok') return 'Salvo neste navegador';
   if (S.salvo === 'salvando') return 'Salvando…';
-  if (S.salvo === 'erro') return `<span class="text-warn" style="display:inline-flex;gap:6px;align-items:center">${ic('atencao', 14)}Não foi possível salvar no navegador. Exporte antes de fechar.</span>`;
+  if (S.salvo === 'erro') return `<span class="text-warn">Não foi possível salvar no navegador. Exporte antes de fechar.</span>`;
   return '';
 }
 
@@ -4452,13 +4480,14 @@ function htmlLateral() {
   } else itens = `<button type="button" class="nav-item" aria-current="page" data-a="ir" data-tela="${S.tela}"${rot(rotuloImport())}>${ic('importar')}<span class="label">${rotuloImport()}</span></button>`;
   // painel Ajuda do Grin: o tour e, no fim, a assinatura
   const aj = document.getElementById('ajuda');
-  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 2.55</a></span></div>`;
+  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.0</a></span></div>`;
   return `<nav class="sidebar" id="lateral" aria-label="Navegação principal"><div class="app-logo">${marca}<span>Laika</span><span class="tag">${VERSAO}</span></div>${itens}<div class="sidebar-footer">${pe}<button type="button" class="nav-item small" data-popover="ajuda" aria-expanded="false">${ic('ajuda')}<span class="label">Ajuda</span></button><button type="button" class="nav-item small" data-theme-toggle>${ic(tema === 'dark' ? 'sol' : 'lua')}<span class="label">${tema === 'dark' ? 'Tema claro' : 'Tema escuro'}</span></button><button type="button" class="nav-item small" data-popover="aparencia" aria-expanded="false">${ic('ajustes')}<span class="label">Aparência</span></button></div></nav>`;
 }
 // Arquivo aberto e desfazer/refazer: no cabeçalho de cada tela de trabalho (Grin: as telas do app não têm barra superior)
-function htmlArquivo() {
+// linha de dados sob o título (Grin 3.0, .page-meta): arquivo, contagem e gravação, com altura fixa
+function metaArquivo(sub, vivo) {
   if (!P) return '';
-  return `<div class="filechip">${ic('arquivo')}<b>${esc(P.nome)}</b>${P.planilha ? `<span>· ${esc(P.planilha)}</span>` : ''}<span class="salvo" id="salvo">${textoSalvo()}</span></div>`;
+  return `<div class="page-meta"><b class="meta-arquivo" title="${esc(P.nome)}">${esc(P.nome)}</b>${P.planilha ? `<span>${esc(P.planilha)}</span>` : ''}${sub ? `<span${vivo ? ' aria-live="polite"' : ''}>${sub}</span>` : ''}<span class="salvo" id="salvo">${textoSalvo()}</span></div>`;
 }
 function btnsHistorico() {
   const h = S.hist[S.hist.length - 1], f = S.refazer[S.refazer.length - 1];
@@ -4674,24 +4703,28 @@ function htmlLista() {
       return `<button type="button" class="severity ${TOM[n]}" aria-pressed="${sel > 0}" aria-haspopup="menu" aria-expanded="${!!aberto}" data-a="menuNivel" data-i="${n}" data-pop-anchor data-tooltip="${NIVEL[n]}">${icNivel(n, 16)}<span class="btn-text">${NIVEL[n]}</span><span class="severity-count">${fmtInt(A.cont[n])}</span>${sel && sel < ts.length ? `<span>· ${sel} de ${plural(ts.length, 'tipo', 'tipos')}</span>` : ''}${ic('baixo', 14)}</button>`;
     }).join('');
     // primeira linha: tabela e níveis; a segunda é a barra de busca
-    resumo = `<div class="row filtros-rev filters-extra">${ents}${ents && niveis ? '<span class="divider-v"></span>' : ''}${niveis ? `<div class="severity-group" role="group" aria-label="Filtrar por nível e tipo de problema">${niveis}</div>` : ''}</div>`;
+    if (ents) resumo = `<div class="row filtros-rev">${ents}</div>`; void niveis;
   }
   const chips = S.filtros.map((f, i) => `<span class="chip"><button type="button" class="chip-label" data-a="editarFiltro" data-i="${i}" data-pop-anchor title="Editar filtro">${esc(rotuloFiltro(f))}</button><button type="button" class="chip-remove" data-a="removerFiltro" data-i="${i}" aria-label="Remover filtro ${esc(rotuloFiltro(f))}">${ic('x', 14)}</button></span>`).join('');
   const nCond = S.filtros.length + (S.q ? 1 : 0) + (S.soProblemas ? 1 : 0) + (S.naoConferidas ? 1 : 0) + (S.verExcluidas ? 1 : 0) + (S.probs.length ? 1 : 0);
-  // no celular os filtros se recolhem atrás do botão Filtros (Grin 2.51, filtros recolhidos); a contagem não inclui a busca
-  const nFiltros = nCond - (S.q ? 1 : 0);
-  const btnFiltros = `<button type="button" class="btn filters-toggle" data-a="dobrarFiltros" aria-expanded="${!!S.filtrosAbertos}" aria-label="Filtros${nFiltros ? ', ' + plural(nFiltros, 'ligado', 'ligados') : ''}">${ic('filtro')}${nFiltros ? `<span class="count-inline">${fmtInt(nFiltros)}</span>` : ''}</button>`;
-  const barra = `<div class="toolbar list-toolbar" role="toolbar" aria-label="Busca, filtros e visualização">
+  const chip = (rot, a, extra = '') => `<span class="chip"><button type="button" class="chip-label" data-a="menuFiltros" data-pop-anchor>${esc(rot)}</button><button type="button" class="chip-remove" data-a="${a}"${extra} aria-label="Remover filtro ${esc(rot)}">${ic('x', 14)}</button></span>`;
+  const chipsVista = [
+    !revisao && S.soProblemas ? chip('Com problemas', 'soProblemas') : '',
+    S.naoConferidas ? chip('Não conferidas', 'naoConferidas') : '',
+    S.verExcluidas ? chip('Mostrando excluídas', 'verExcluidas') : '',
+    S.probs.length ? chip(S.probs.length === 1 ? S.probs[0] : plural(S.probs.length, 'tipo de problema', 'tipos de problema'), 'limparProbs') : '',
+  ].join('');
+  const nFiltros = nCond - (S.q ? 1 : 0) + Math.max(0, S.probs.length - 1); // cada tipo de problema conta
+  const abertoF = S.pop && S.pop.tipo === 'filtros';
+  const barra = `<div class="table-toolbar list-toolbar" role="toolbar" aria-label="Busca, filtros e visualização">
     <div class="search">${ic('busca')}<input id="busca" class="input" type="text" role="searchbox" aria-label="Buscar na tabela" placeholder="Buscar" value="${esc(S.qIn)}" data-in="busca" autocomplete="off">${S.qIn ? `<button type="button" class="btn ghost icon xs" data-a="limparBusca" aria-label="Limpar busca">${ic('x')}</button>` : ''}</div>
-    ${btnFiltros}<span class="filters-extra">${chips}</span><button type="button" class="btn dashed filters-extra" data-a="novoFiltro" data-pop-anchor>${ic('mais')}<span class="btn-text">Filtro</span></button>
-    ${!revisao ? `<button type="button" class="btn${S.soProblemas ? '' : ' dashed'} filters-extra" aria-pressed="${S.soProblemas}" data-a="soProblemas">${S.soProblemas ? ic('check') : ''}<span>Só com problemas</span></button>` : ''}
-    <button type="button" class="btn${S.naoConferidas ? '' : ' dashed'} filters-extra" aria-pressed="${S.naoConferidas}" data-a="naoConferidas" title="Só as linhas que ainda não foram marcadas como conferidas">${S.naoConferidas ? ic('check') : ''}<span>Não conferidas</span></button>
-    ${excluidas ? `<button type="button" class="btn${S.verExcluidas ? '' : ' dashed'} filters-extra" aria-pressed="${S.verExcluidas}" data-a="verExcluidas">${S.verExcluidas ? ic('check') : ''}<span>Mostrar excluídas</span></button>` : ''}
-    ${nCond >= 2 ? `<button type="button" class="link filters-extra" data-a="limparTudo">Limpar tudo</button>` : ''}
-    <div class="spacer"></div>
+    <button type="button" class="btn" data-a="menuFiltros" data-pop-anchor aria-haspopup="dialog" aria-expanded="${!!abertoF}">${ic('filtro')}<span class="btn-text">Filtros</span>${nFiltros ? `<span class="count-inline">${fmtInt(nFiltros)}</span>` : ''}</button>
+    ${chipsVista || chips ? `<div class="chip-group">${chipsVista}${chips}</div>` : ''}
+    ${nCond >= 2 ? `<button type="button" class="link" data-a="limparTudo">Limpar tudo</button>` : ''}
+    <span class="spacer"></span>
     <button type="button" class="btn icon" data-a="ferramentas" aria-label="Ferramentas de limpeza" data-tooltip="Ferramentas de limpeza">${ic('varinha')}</button>
-    <button type="button" class="btn" data-a="colunas" data-pop-anchor data-tooltip="Colunas">${ic('colunas')}<span class="btn-text">Colunas</span></button>
-    
+    <button type="button" class="btn icon ghost" data-a="alturaLinha" aria-label="Altura da linha: ${S.densidade === 'compacta' ? 'baixa' : 'alta'}" data-tooltip="Altura da linha">${ic('linhas')}</button>
+    <button type="button" class="btn ghost" data-a="colunas" data-pop-anchor data-tooltip="Colunas">${ic('colunas')}<span class="btn-text">Colunas</span></button>
   </div>`;
   // tabela
   // colunas fixas primeiro, na ordem da tabela; cada uma presa à esquerda depois de Saúde, Conferida e Linha (Grin 2.47, Configurar colunas)
@@ -4723,7 +4756,7 @@ function htmlLista() {
       ${selRows.some(r => !r.del && r.conf) ? `<button type="button" class="btn xs" data-a="loteDesconferir"><span>Desmarcar conferidas</span></button>` : ''}
       ${nVivasSel ? `<button type="button" class="btn xs" data-a="loteEditar">${ic('lapis')}<span>Editar coluna</span></button><button type="button" class="btn xs" data-a="loteExportar">${ic('exportar')}<span>Exportar selecionadas</span></button>` : ''}
       <button type="button" class="btn ghost icon" data-a="limparSel" aria-label="Limpar seleção" title="Limpar seleção">${ic('x')}</button></div>` : '';
-  return `<div class="page-header filters-fold${S.filtrosAbertos ? ' open' : ''}">${htmlArquivo()}<div class="page-title-row"><div class="page-title"><h1>${esc(revisao ? 'Revisão' : tituloTabela())}</h1><span class="sub" aria-live="polite">${contagem}</span></div><div class="toolbar">${btnsHistorico()}${btnExportar()}</div></div>${resumo}${barra}</div>
+  return `<div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>${esc(revisao ? 'Revisão' : tituloTabela())}</h1></div>${metaArquivo(contagem, true)}</div><div class="toolbar">${btnsHistorico()}${btnExportar()}</div></div>${resumo}${barra}</div>
     ${banner}
     <div class="wrap" data-scroll="tabela"><table class="table${S.densidade === 'compacta' ? ' compact' : ''}" style="width:${largura}px"><thead><tr>${th}</tr></thead><tbody>${corpo}</tbody></table>${pag.length ? '' : `<div class="empty-state laika-empty">${vazioTxt}</div>`}</div>
     ${lote}
@@ -4767,7 +4800,7 @@ function htmlDuplicados() {
   const paginas = Math.max(1, Math.ceil(gs.length / porPag)); if (S.dupPag > paginas) S.dupPag = paginas;
   const lista = gs.slice((S.dupPag - 1) * porPag, S.dupPag * porPag), nLinhas = A.grupos.reduce((s, g) => s + g.ids.length, 0);
   const filtros = A.grupos.length ? `<div class="types"><button type="button" class="btn" aria-pressed="${!S.dupMotivo}" data-a="dupMotivo" data-m="">Todos <span class="count-inline">${fmtInt(A.grupos.length)}</span></button>${[...motivos].map(([m, x]) => `<button type="button" class="btn" aria-pressed="${S.dupMotivo === m}" data-a="dupMotivo" data-m="${esc(m)}"><span class="dot ${TOM[x.nivel]}"></span>${esc(m)} <span class="count-inline">${fmtInt(x.n)}</span></button>`).join('')}</div>` : '';
-  return `<div class="page-header">${htmlArquivo()}<div class="page-title-row"><div class="page-title"><h1>Duplicados</h1><span class="sub">${plural(A.grupos.length, 'grupo', 'grupos')} · ${plural(nLinhas, 'linha', 'linhas')}</span></div><div class="toolbar">${btnsHistorico()}${btnExportar()}</div></div>${(() => { const ents = abasEnt(a => a.grupos.length, ['grupo de duplicados', 'grupos de duplicados']); return ents || filtros ? `<div class="row filtros-rev">${ents}${ents && filtros ? '<span class="divider-v"></span>' : ''}${filtros}</div>` : ''; })()}
+  return `<div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>Duplicados</h1></div>${metaArquivo(plural(A.grupos.length, 'grupo', 'grupos') + ' · ' + plural(nLinhas, 'linha', 'linhas'))}</div><div class="toolbar">${btnsHistorico()}${btnExportar()}</div></div>${(() => { const ents = abasEnt(a => a.grupos.length, ['grupo de duplicados', 'grupos de duplicados']); return ents || filtros ? `<div class="row filtros-rev">${ents}${ents && filtros ? '<span class="divider-v"></span>' : ''}${filtros}</div>` : ''; })()}
       <p class="sub" style="margin:0 0 12px;line-height:1.5">Nada é mesclado sozinho. Compare as linhas, escolha o valor de cada campo e confirme. Se não forem a mesma pessoa ou empresa, marque “Não são duplicados”.${P.combinado && D.k === 'empresas' ? ' Ao mesclar empresas, as pessoas e os dados financeiros delas passam para a empresa que fica.' : ''}</p></div>
     <div class="dups" data-scroll="dups">${lista.length ? lista.map(cartaoGrupo).join('') : `<div class="empty-state"><span class="empty-state-icon">${ic('ok', 24)}</span><h3>Nenhum duplicado encontrado.</h3></div>`}</div>
     ${paginas > 1 ? `<div class="pagination"><span class="tabular">Grupos ${fmtInt((S.dupPag - 1) * porPag + 1)}–${fmtInt((S.dupPag - 1) * porPag + lista.length)} de ${fmtInt(gs.length)}</span><div class="row" style="gap:10px"><span class="tabular">Página ${S.dupPag} de ${paginas}</span><button type="button" class="btn icon" data-a="dupPagina" data-d="-1" aria-label="Página anterior"${S.dupPag > 1 ? '' : ' disabled'}>${ic('esq')}</button><button type="button" class="btn icon" data-a="dupPagina" data-d="1" aria-label="Próxima página"${S.dupPag < paginas ? '' : ' disabled'}>${ic('dir')}</button></div></div>` : ''}`;
@@ -4786,7 +4819,7 @@ function cartaoGrupo(g) {
 function htmlHistorico() {
   const log = P.log || [], total = log.length, nCel = log.reduce((s, e) => s + e.itens.length, 0), resumo = S.histAba !== 'registro';
   const abas = `<div class="types" role="group" aria-label="Visão do histórico"><button type="button" class="btn" aria-pressed="${resumo}" data-a="histAba" data-aba="resumo">${ic('revisao')}<span>Resumo da limpeza</span></button><button type="button" class="btn" aria-pressed="${!resumo}" data-a="histAba" data-aba="registro">${ic('historico')}<span>Todas as alterações</span><span class="count-inline">${fmtInt(total)}</span></button></div>`;
-  const topo = `<div class="page-header">${htmlArquivo()}<div class="page-title-row"><div class="page-title"><h1>Histórico</h1><span class="sub">${plural(total, 'registro', 'registros')} · ${plural(nCel, 'célula alterada', 'células alteradas')}</span></div><button type="button" class="btn" data-a="exportarHistorico"${total ? '' : ' disabled'}>${ic('exportar')}<span>Exportar histórico</span></button></div>${abas}</div>`;
+  const topo = `<div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>Histórico</h1></div>${metaArquivo(plural(total, 'registro', 'registros') + ' · ' + plural(nCel, 'célula alterada', 'células alteradas'))}</div><button type="button" class="btn" data-a="exportarHistorico"${total ? '' : ' disabled'}>${ic('exportar')}<span>Exportar histórico</span></button></div>${abas}</div>`;
   return topo + (resumo ? `<div class="dups" data-scroll="hist">${htmlResumo()}</div>` : htmlRegistro());
 }
 const ordemTabelas = () => P.combinado ? ['pessoas', 'empresas', ...(P.t.financeiro ? ['financeiro'] : [])] : Object.keys(P.t);
@@ -5157,6 +5190,13 @@ function htmlPop() {
   if (!S.pop || !D) return '';
   const p = S.pop, w = p.tipo === 'filtro' ? 320 : p.tipo === 'colunas' ? 340 : 300, x = Math.max(8, Math.min(p.x, innerWidth - w - 8));
   const caixa = conteudo => `<div class="menu laika-pop" style="left:${x}px;top:${p.y}px;width:${w}px;max-height:calc(100vh - ${p.y + 12}px)">${conteudo}</div>`;
+  if (p.tipo === 'filtros') {
+    const revisao = S.tela === 'revisao', vivas = D.rows.filter(r => !r.del), naoConf = vivas.filter(r => !r.conf).length, excl = D.rows.length - vivas.length;
+    const op = (ch, marcado, rot, n, extra = '') => `<label class="filter-option"><input type="checkbox" data-ch="${ch}"${extra}${marcado ? ' checked' : ''}><span>${rot}</span><span class="filter-count">${fmtInt(n)}</span></label>`;
+    const situacao = (!revisao ? op('fSoProblemas', S.soProblemas, 'Com problemas', A.comProblema) : '') + op('fNaoConferidas', S.naoConferidas, 'Não conferidas', naoConf) + (excl ? op('fExcluidas', S.verExcluidas, 'Mostrar excluídas', excl) : '');
+    const niveis = ['critico', 'atencao', 'info'].filter(n => A.cont[n]).map(n => `<fieldset class="filter-group"><legend>${NIVEL[n]}</legend>${tiposDoNivel(n).map(t => op('nivelTipo', S.probs.includes(t), esc(t), A.tipos.get(t).n, ` data-p="${esc(t)}"`)).join('')}</fieldset>`).join('');
+    return `<div class="popover filter-panel open laika-pop" role="dialog" aria-label="Filtros" style="left:${x}px;top:${p.y}px"><div class="popover-title">Filtros<button type="button" class="btn icon xs ghost" data-a="fecharPop" aria-label="Fechar">${ic('x')}</button></div><fieldset class="filter-group"><legend>Situação</legend>${situacao}</fieldset>${niveis}<div class="popover-footer"><button type="button" class="btn sm" data-a="novoFiltro" data-pop-anchor>${ic('mais')}<span>Filtro por coluna</span></button><span class="spacer"></span><button type="button" class="link" data-a="limparTudo">Limpar filtros</button></div></div>`;
+  }
   if (p.tipo === 'nivel') {
     const ts = tiposDoNivel(p.n), sel = ts.filter(t => S.probs.includes(t)).length;
     return caixa(`<div class="menu-list" role="group" aria-label="${NIVEL[p.n]}: tipos de problema"><label class="menu-item"><input type="checkbox" id="pn-todos" data-ch="nivelTodos" data-n="${p.n}"${sel === ts.length ? ' checked' : ''} data-ind="${sel && sel < ts.length ? 1 : 0}"><span class="menu-label"><b>Todos</b></span><span class="count-inline">${fmtInt(A.cont[p.n])}</span></label><div class="menu-separator" role="separator"></div>${ts.map((t, i) => `<label class="menu-item"><input type="checkbox" id="pn-${i}" data-ch="nivelTipo" data-p="${esc(t)}"${S.probs.includes(t) ? ' checked' : ''}><span class="menu-label">${esc(t)}</span><span class="count-inline">${fmtInt(A.tipos.get(t).n)}</span></label>`).join('')}</div>`);
@@ -5600,6 +5640,10 @@ const AC = { // cliques: data-a="nome"
   verExcluidas: () => { S.verExcluidas = !S.verExcluidas; mudouVista(); },
   mapaDet: () => { S.mapaDet = !S.mapaDet; render(); }, // o texto longo do modelo fica fechado, para a tabela de colunas aparecer logo
   menuNivel: el => abrirPop(el, { tipo: 'nivel', n: el.dataset.i }),
+  menuFiltros: el => { const b = el.closest('.table-toolbar')?.querySelector('[data-a="menuFiltros"].btn') || el; abrirPop(b, { tipo: 'filtros' }); }, // os chips abrem o mesmo painel, preso ao botão Filtros
+  limparProbs: () => { S.probs = []; mudouVista(); },
+  fecharPop: () => { S.pop = null; render(); },
+  alturaLinha: () => { S.densidade = S.densidade === 'compacta' ? 'conforto' : 'compacta'; gravarLS('laika-densidade', S.densidade); Grin.setDensity(S.densidade === 'compacta' ? 'compact' : 'comfortable'); render(); },
   filtroColuna: el => { const k = el.dataset.k; if (!S.filtros.some(f => f.key === '$colprob' && f.col === k)) S.filtros.push({ key: '$colprob', col: k, op: 'any', valores: [] }); mudouVista(); },
   ordenar: (el, e) => {
     const k = el.dataset.k, cur = S.ord.find(o => o.key === k);
@@ -5675,6 +5719,9 @@ const CH = { // mudanças em campos de formulário: data-ch="nome"
   pfValor: el => { const v = S.pop.distintos[+el.dataset.i][0], a = S.pop.valores, i = a.indexOf(v); if (el.checked && i < 0) a.push(v); if (!el.checked && i >= 0) a.splice(i, 1); render(); },
   // menu do nível: "Todos" marca ou desmarca os tipos do nível; cada tipo entra ou sai sozinho. Os outros níveis ficam como estão
   nivelTodos: el => { const ts = tiposDoNivel(el.dataset.n), todos = ts.every(t => S.probs.includes(t)); S.probs = todos ? S.probs.filter(t => !ts.includes(t)) : [...new Set([...S.probs, ...ts])]; mudouVista(); },
+  fSoProblemas: () => { S.soProblemas = !S.soProblemas; mudouVista(); },
+  fNaoConferidas: () => { S.naoConferidas = !S.naoConferidas; mudouVista(); },
+  fExcluidas: () => { S.verExcluidas = !S.verExcluidas; mudouVista(); },
   nivelTipo: el => { const t = el.dataset.p; S.probs = S.probs.includes(t) ? S.probs.filter(x => x !== t) : [...S.probs, t]; mudouVista(); },
   pcLinha: el => { D.verLinha = el.checked; S.foco = 'pc-linha'; salvarDepois(); render(); },
   pcVis: el => { if (el.checked) D.ocultas.delete(el.dataset.k); else D.ocultas.add(el.dataset.k); salvarDepois(); render(); },
@@ -5847,7 +5894,7 @@ const TOUR = [
     acao: 'Clique em Conferida', alvo: ['#dr-conf'], tarefa: () => { const r = linhaAberta(); return !!r && !!r.conf; } },
   { titulo: 'Fechar a linha', texto: 'A tabela volta com a linha corrigida.', acao: 'Clique no X', alvo: ['#dr-fechar'], tarefa: () => !S.gaveta },
   { titulo: 'Revisão', texto: 'Só as linhas com problema, das mais graves às mais leves.', acao: 'Clique em Revisão', alvo: ['#lateral [data-tela="revisao"]'], clique: true },
-  { titulo: 'Filtros', texto: 'Os ícones escolhem a tabela, e os botões coloridos, o nível do problema. No celular, ficam em Filtros.', alvo: ['#app .filtros-rev', '#app .filters-toggle'] },
+  { titulo: 'Filtros', texto: 'O botão Filtros abre os tipos de problema de cada nível, com o número de linhas. Os filtros ligados aparecem ao lado, e o X de cada um o desliga.', alvo: ['#app [data-a="menuFiltros"].btn'] },
   { titulo: 'Duplicados', texto: 'Registros que parecem a mesma pessoa ou empresa.', acao: 'Clique em Duplicados', alvo: ['#lateral [data-tela="duplicados"]'], clique: true },
   { titulo: 'Grupo de duplicados', texto: 'As linhas parecidas aparecem lado a lado. Em Comparar e mesclar, dá para escolher o valor de cada campo.', alvo: ['#app .dcard'] },
   { titulo: 'Exportar', texto: 'Baixa a planilha limpa em XLSX ou CSV, pronta para o Canis.', alvo: ['#app [data-a="exportar"]'] },
