@@ -2,6 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.4.0] - 2026-12-01
+
+### Alterado
+- **Grin 3.1, a mesma versão do Vezen.**
+- **Painel Filtros.** Cabe na janela (rola por dentro em vez de passar da borda), se move pelo título para mostrar a tabela embaixo sem fechar, e os grupos Crítico, Atenção e Informação levam o ícone e a cor do nível.
+- **Tela inicial com descrição.** Abaixo de "Limpar uma tabela", uma linha diz o que o Laika faz, como na tela inicial do Vezen.
+
 ## [1.3.1] - 2026-12-01
 
 ### Alterado
