@@ -9,12 +9,12 @@
   Laika: ferramenta para analisar, limpar e exportar tabelas importadas.
   Um único arquivo. Abra no Chrome, Edge, Firefox ou Safari recentes. Funciona sem internet.
   Os dados ficam só neste computador, no armazenamento do navegador, até você fechar a tabela.
-  Visual: Grin 3.3, copiado de https://github.com/saulossorio/grin/releases/tag/v3.3 (dist/grin.inline.css e dist/grin.js).
+  Visual: Grin 3.4, copiado de https://github.com/saulossorio/grin/releases/tag/v3.4 (dist/grin.inline.css e dist/grin.js).
   Regras e listas: as do Canis (docs/regras.md).
 -->
-<!-- Grin 3.3, copiado de https://github.com/saulossorio/grin/releases/tag/v3.3 -->
+<!-- Grin 3.4, copiado de https://github.com/saulossorio/grin/releases/tag/v3.4 -->
 <style>
-/* Grin 3.3 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
+/* Grin 3.4 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 /* ---------- styles/fonts.css ---------- */
 /* Grin: fonts. Geist and Geist Mono, variable weight 100 to 900, from the official release
@@ -1697,10 +1697,12 @@ body.tour-open .menu, body.tour-open .popover { z-index: 125; }
 /* ---------- components/dropzone/dropzone.css ---------- */
 /* Grin dropzone (also: file upload, drag and drop, arrastar arquivo). An area that accepts a dropped file and also opens
    the file picker. It says which formats are accepted. dropzone.js marks the drag-over state and reads the files. */
-.dropzone { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 40px 24px; border: 2px dashed var(--border-strong); border-radius: var(--radius-xl); background: var(--sidebar); text-align: center; transition: border-color var(--dur-fast), background-color var(--dur-fast), transform var(--dur) var(--ease); }
-.dropzone > svg { box-sizing: content-box; width: 24px; height: 24px; padding: 12px; margin-bottom: 4px; border-radius: var(--radius-lg); background: var(--brand-bg); color: var(--brand-fg); }
+.dropzone { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 48px 24px; border: 2px dashed var(--border-strong); border-radius: var(--radius-xl); background: var(--sidebar); text-align: center; transition: border-color var(--dur-fast), background-color var(--dur-fast), transform var(--dur) var(--ease); }
+.dropzone > svg { box-sizing: content-box; width: 24px; height: 24px; padding: 12px; margin-bottom: 12px; border-radius: var(--radius-lg); background: var(--brand-bg); color: var(--brand-fg); }
 .dropzone b { font-size: var(--text-base); }
 .dropzone small { color: var(--muted-foreground); font-size: var(--text-sm); }
+/* ações: o botão principal e, se houver, um secundário lado a lado, separados do texto */
+.dropzone-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 16px; }
 .dropzone input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .dropzone.over { border-color: var(--primary); background: var(--brand-bg); transform: scale(1.01); }
 .dropzone:has(input:focus-visible) { outline: 2px solid var(--ring); outline-offset: 2px; }
@@ -1954,11 +1956,11 @@ body.tour-open .menu, body.tour-open .popover { z-index: 125; }
 .page-header .page-description, .start-screen-body .lead { max-width: var(--size-prose); }
 </style>
 <script>
-/* Grin 3.3 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
+/* Grin 3.4 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 'use strict';
 const Grin = (window.Grin = window.Grin || {});
-Grin.version = '3.3';
+Grin.version = '3.4';
 
 // ---------- scripts/utils.js ----------
 {
@@ -3135,7 +3137,6 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 /* Início: padrão Tela inicial do Grin */
 .page.start { display: flex; flex-direction: column; padding-bottom: 0; }
 .page-title:has(> .page-description) { flex-direction: column; align-items: flex-start; gap: 0; } /* descrição logo embaixo do título, como no Vezen */ /* título no mesmo lugar com ou sem botões ao lado */
-.start .dropzone { padding: 24px; }
 .resume { flex-direction: row; align-items: center; gap: 12px; padding: 16px; }
 
 /* Mapeamento */
@@ -4123,7 +4124,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.4.3'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.5.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -4511,7 +4512,7 @@ function htmlLateral() {
   } else itens = `<button type="button" class="nav-item" aria-current="page" data-a="ir" data-tela="${S.tela}"${rot(rotuloImport())}>${ic('importar')}<span class="label">${rotuloImport()}</span></button>`;
   // painel Ajuda do Grin: o tour e, no fim, a assinatura
   const aj = document.getElementById('ajuda');
-  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.3</a></span></div>`;
+  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.4</a></span></div>`;
   return `<nav class="sidebar" id="lateral" aria-label="Navegação principal"><div class="app-logo">${marca}<span>Laika</span><span class="tag">${VERSAO}</span></div>${itens}<div class="sidebar-footer">${pe}<button type="button" class="nav-item small" data-popover="ajuda" aria-expanded="false">${ic('ajuda')}<span class="label">Ajuda</span></button><button type="button" class="nav-item small" data-theme-toggle>${ic(tema === 'dark' ? 'sol' : 'lua')}<span class="label">${tema === 'dark' ? 'Tema claro' : 'Tema escuro'}</span></button><button type="button" class="nav-item small" data-popover="aparencia" aria-expanded="false">${ic('ajustes')}<span class="label">Aparência</span></button></div></nav>`;
 }
 // Arquivo aberto e desfazer/refazer: no cabeçalho de cada tela de trabalho (Grin: as telas do app não têm barra superior)
@@ -4532,7 +4533,7 @@ function htmlInicio() {
   return `<div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>Limpar uma tabela</h1></div><p class="page-description">Abre planilhas de contatos em CSV ou XLSX, aponta os erros por tipo e gravidade, reúne os duplicados e exporta a planilha limpa no layout de importação do Canis.</p></div></div></div>
   <div class="page start start-screen" data-scroll="inicio"><div class="secao start-screen-body">
     ${s ? `<div class="card resume">${ic('arquivo', 20)}<div style="flex:1;min-width:0"><b>${esc(s.nome)}</b><div class="sub">${esc(s.resumo)}</div><div class="sub">Salva em ${dataHora(s.salvoEm)}</div></div><button type="button" class="btn" data-a="descartarSessao">Descartar</button><button type="button" class="btn primary" data-a="continuarSessao">Continuar</button></div>` : ''}
-    <div class="dropzone${S.arrastando ? ' over' : ''}">${ic('importar', 24)}<b>Arquivo CSV ou XLSX solto aqui, ou</b><button type="button" class="btn${s ? '' : ' primary'}" data-a="escolherArquivo">Escolher arquivo</button><small>ou <button type="button" class="link" data-a="exemplo">abrir os dados de exemplo</button></small></div>
+    <div class="dropzone${S.arrastando ? ' over' : ''}">${ic('importar', 24)}<b>Arquivo CSV ou XLSX</b><small>Solto nesta área ou escolhido no computador.</small><div class="dropzone-actions"><button type="button" class="btn${s ? '' : ' primary'}" data-a="escolherArquivo">Escolher arquivo</button><button type="button" class="btn" data-a="exemplo">Abrir dados de exemplo</button></div></div>
     </div>
   </div>`;
 }

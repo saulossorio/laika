@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.5.0] - 2026-12-01
+
+### Alterado
+- **Grin 3.4, a mesma versão do Vezen.**
+- **Tela inicial com respiro.** A área de upload segue o Grin 3.4: "Arquivo CSV ou XLSX", uma linha de apoio e os botões Escolher arquivo e Abrir dados de exemplo lado a lado, sem o "ou" repetido; sai o padding próprio que apertava a área.
+
 ## [1.4.3] - 2026-12-01
 
 ### Alterado
