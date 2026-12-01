@@ -4092,7 +4092,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.3.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.3.1'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -4662,7 +4662,7 @@ function htmlFormato() {
   return `<div class="page-header"><div class="page-title-row"><div class="page-title"><h1>Formato da planilha</h1><span class="sub">${esc(imp.nome)} · ${plural(n, 'linha', 'linhas')} de dados</span></div>
       <div class="toolbar"><button type="button" class="btn" data-a="cancelarMapa">Cancelar</button>${acoes}</div></div></div>
     <div class="page" data-scroll="mapa">
-      <div class="secao"><div class="choices">${cartao('combinado', 'Pessoas e Empresas', 'Para relatórios com as pessoas e as empresas delas, como o do Sirius. Separa em duas tabelas ligadas, com cada empresa uma vez só.')}${cartao('pessoas', 'Pessoas', 'Só pessoas, no layout de Pessoas do Canis (doc 08). Valida nome, e-mail, listas e telefones.')}${cartao('empresas', 'Empresas', 'Só empresas, no layout de Empresas do Canis. Valida CNPJ, listas, site e endereço.')}${cartao('livre', 'Livre', 'Mantém as colunas do arquivo. Você escolhe o tipo de cada uma para validar.')}</div></div>
+      <div class="secao"><div class="choices">${cartao('combinado', 'Pessoas e Empresas', 'Para relatórios com as pessoas e as empresas delas, como o do Sirius. Separa em duas tabelas ligadas, com cada empresa uma vez só.')}${cartao('pessoas', 'Pessoas', 'Só pessoas, no layout de Pessoas do Canis (doc 08). Valida nome, e-mail, listas e telefones.')}${cartao('empresas', 'Empresas', 'Só empresas, no layout de Empresas do Canis. Valida CNPJ, listas, site e endereço.')}${cartao('livre', 'Livre', 'Mantém as colunas do arquivo. O tipo de cada coluna é escolhido para a validação.')}</div></div>
       <div class="secao" style="display:flex;flex-direction:column;gap:8px">
         <div class="alert ${fora.length ? 'neutral' : 'ok'}">${ic(fora.length ? 'info' : 'ok')}<div class="alert-body">${mod === 'livre' ? `As ${plural(imp.mapa.length, 'coluna', 'colunas')} do arquivo entram com o tipo provável de cada uma.` : `${fora.length ? 'Reconhecidas' : 'Todas as colunas reconhecidas'} pelo nome: ${fmtInt(nUsadas)} de ${plural(imp.mapa.length, 'coluna', 'colunas')}.${fora.length ? ` Sem campo: ${nomes}. Mapeie essas colunas ou carregue sem elas.` : ''}`}</div></div>
         ${imp.tipo === 'html' ? `<div class="alert neutral">${ic('info')}<div class="alert-body">Este arquivo é uma página da web com uma tabela, salva com extensão .xls (é o que o Sirius e outros sistemas web exportam como Excel). A ferramenta lê a tabela direto; células agrupadas por linha, como a empresa de várias pessoas, são repetidas em cada linha${comb ? ' e voltam a ser uma empresa só ao carregar' : ''}.</div></div>` : ''}
@@ -5159,7 +5159,7 @@ function dlgFerramentas() {
     <div><div class="field-label flabel">Aplicar em</div><div class="choices">${escopos.map(([v, rot, n]) => cartaoOpcao('escopo', v, rot, plural(n, 'linha', 'linhas'), o.escopo)).join('')}</div></div>
     <div class="alert ${p.mud.length ? '' : 'neutral'}">${ic('info')}<div class="alert-body"><b>${p.mud.length ? 'Vai alterar ' + plural(p.mud.length, 'célula', 'células') + ' em ' + plural(p.nLinhas, 'linha', 'linhas') + '.' : 'Nenhuma célula muda com estas opções.'}</b>${exemplos ? `<ul class="prev" style="margin-top:6px">${exemplos}</ul>` : ''}</div></div>
     ${ehLista(col) ? `<datalist id="dl-t-${col.lista}">${LISTAS[col.lista].map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}`;
-  return dlg(620, 'Ferramentas de limpeza', 'Mudanças em lote, sempre com prévia. Dá para desfazer.', corpo, `<button type="button" class="btn" data-a="fecharDlg">Cancelar</button><button type="button" class="btn primary" data-a="confirmarDlg"${p.mud.length ? '' : ' disabled'}>Aplicar em ${plural(p.mud.length, 'célula', 'células')}</button>`);
+  return dlg(620, 'Ferramentas de limpeza', 'Mudanças em lote, sempre com prévia. Podem ser desfeitas.', corpo, `<button type="button" class="btn" data-a="fecharDlg">Cancelar</button><button type="button" class="btn primary" data-a="confirmarDlg"${p.mud.length ? '' : ' disabled'}>Aplicar em ${plural(p.mud.length, 'célula', 'células')}</button>`);
 }
 const mesclaComEmpresa = () => P.combinado && D.k === 'pessoas'; // pessoas: escolher também a empresa
 function escolhasPadrao(ids, principal) { // valor da linha principal; quando vazio, o primeiro preenchido das outras
@@ -5177,12 +5177,12 @@ function dlgMesclar() {
     return `<tr><th scope="row">${esc(rotulo)}</th>${rows.map((r, i) => { const on = o.escolha[k] === r.id; return `<td class="wrap${on ? ' on' : ''}"><label class="checkbox"><input type="radio" name="m-${esc(k)}" id="m-${esc(k)}-${r.id}" value="${r.id}" data-ch="mEscolha" data-k="${esc(k)}"${on ? ' checked' : ''}><span>${vals[i].trim() ? esc(vals[i]) : '<i class="text-secondary">vazio</i>'}</span></label></td>`; }).join('')}</tr>`;
   };
   const linhas = (mesclaComEmpresa() ? linha('$emp', 'Empresa', rows.map(r => r.emp ? rotuloEmpresa(empresaDe(r)) : '')) : '') + colsEditaveis().map(c => linha(c.key, c.label, rows.map(r => String(r.v[c.key] ?? '')))).join('');
-  const sub = 'A linha principal fica com os valores escolhidos. As outras ficam marcadas como mescladas e saem da exportação.' + (empresas ? ' As pessoas das empresas mescladas passam para a principal.' : '') + ' Dá para desfazer.';
+  const sub = 'A linha principal fica com os valores escolhidos. As outras ficam marcadas como mescladas e saem da exportação.' + (empresas ? ' As pessoas das empresas mescladas passam para a principal.' : '') + ' Pode ser desfeito.';
   return dlg(Math.min(1180, 300 + rows.length * 250), 'Mesclar ' + plural(rows.length, 'linha', 'linhas'), sub, `<div class="table-wrap"><table class="table compact mtab"><thead>${cab}</thead><tbody>${linhas}</tbody></table></div>`, `<button type="button" class="btn" data-a="fecharDlg">Cancelar</button><button type="button" class="btn primary" data-a="confirmarDlg">${ic('mesclar')}Mesclar ${plural(rows.length, 'linha', 'linhas')}</button>`);
 }
 function dlgConfirmar() {
   const o = S.dlg;
-  return dlg(480, esc(o.titulo), '', `<p>${esc(o.texto)}</p>`, `<button type="button" class="btn" id="dlg-cancelar" data-a="fecharDlg">Cancelar</button><button type="button" class="btn ${o.perigo ? 'danger' : 'primary'}" id="dlg-ok" data-a="confirmarDlg">${esc(o.ok)}</button>`);
+  return dlg(480, esc(o.titulo), '', `<p>${esc(o.texto)}</p>`, `<button type="button" class="btn" id="dlg-cancelar" data-a="fecharDlg">Cancelar</button>${o.comExportar ? `<button type="button" class="btn" data-a="exportar">${ic('exportar')}<span>Exportar</span></button>` : ''}<button type="button" class="btn ${o.perigo ? 'danger' : 'primary'}" id="dlg-ok" data-a="confirmarDlg">${esc(o.ok)}</button>`);
 }
 
 /* Popovers: filtro e colunas */
@@ -5237,7 +5237,7 @@ function aviso(texto, tom = 'info', comDesfazer = false) {
   setTimeout(() => { S.toasts = S.toasts.filter(x => x !== t); render(); }, comDesfazer ? 9000 : 5000);
   render();
 }
-function confirmar(titulo, texto, ok, perigo, acao) { S.pop = null; S.dlg = { tipo: 'confirmar', titulo, texto, ok, perigo, acao }; S.foco = 'dlg-cancelar'; render(); } // confirmação: o foco começa em Cancelar (Grin)
+function confirmar(titulo, texto, ok, perigo, acao, comExportar) { S.pop = null; S.dlg = { tipo: 'confirmar', titulo, texto, ok, perigo, acao, comExportar }; S.foco = 'dlg-cancelar'; render(); } // confirmação: o foco começa em Cancelar (Grin)
 const tiposDoNivel = n => [...A.tipos].filter(([, t]) => t.nivel === n).sort((a, b) => b[1].n - a[1].n).map(([rot]) => rot);
 function mudouVista() { S.pagina = 1; S.topo = true; render(); }
 async function importar(file) {
@@ -5565,7 +5565,7 @@ const AC = { // cliques: data-a="nome"
   exemplo: async () => { S.carregando = 'Preparando o exemplo…'; draw(); try { await abrirMapeamento(await lerArquivo(new TextEncoder().encode(exemploCSV()).buffer, 'exemplo-inscritos.csv')); } catch (e) { console.error(e); } S.carregando = ''; if (S.imp) AC.carregar(); else render(); }, // o exemplo abre direto na tabela, sem as perguntas da importação
   continuarSessao: () => { const s = S.sessao; if (!s) return; P = s.dados; migrarSessao(); S.sessao = null; Object.assign(S, VISTA_PADRAO(), { tela: 'tabela', ent: Object.keys(P.t)[0], vistas: {}, salvo: 'ok', topo: true, histAberto: new Set(), histPag: 1 }); analisarTudo(); registrar('Sessão retomada'); render(); },
   descartarSessao: () => confirmar('Descartar a sessão salva?', 'A cópia guardada neste navegador será apagada.', 'Descartar', true, () => { apagarSessao(); S.sessao = null; render(); }),
-  fechar: () => confirmar('Fechar a tabela?', 'A cópia guardada neste navegador será apagada, com o histórico de alterações. Exporte antes se quiser guardar as alterações e o histórico.', 'Fechar tabela', true, fecharTabela),
+  fechar: () => confirmar('Fechar a tabela?', 'A cópia guardada neste navegador e o histórico de alterações serão apagados. A exportação guarda uma cópia antes.', 'Fechar tabela', true, fecharTabela, true),
   ir: el => { if (!P) return; if (el.dataset.ent) trocarEnt(el.dataset.ent); Object.assign(S, { tela: el.dataset.tela, probs: [], pagina: 1, topo: true, gaveta: null, pop: null }); render(); },
   ent: el => { trocarEnt(el.dataset.ent); S.topo = true; render(); },
   abrirEmpresa: el => { commitAtivo(); trocarEnt('empresas'); Object.assign(S, { tela: 'tabela', gaveta: +el.dataset.id, foco: 'dr-fechar', topo: true }); render(); },
@@ -5896,7 +5896,7 @@ const TOUR = [
   { titulo: 'Revisão', texto: 'Só as linhas com problema, das mais graves às mais leves.', acao: 'Clique em Revisão', alvo: ['#lateral [data-tela="revisao"]'], clique: true },
   { titulo: 'Filtros', texto: 'O botão Filtros abre os tipos de problema de cada nível, com o número de linhas. Os filtros ligados aparecem ao lado, e o X de cada um o desliga.', alvo: ['#app [data-a="menuFiltros"].btn'] },
   { titulo: 'Duplicados', texto: 'Registros que parecem a mesma pessoa ou empresa.', acao: 'Clique em Duplicados', alvo: ['#lateral [data-tela="duplicados"]'], clique: true },
-  { titulo: 'Grupo de duplicados', texto: 'As linhas parecidas aparecem lado a lado. Em Comparar e mesclar, dá para escolher o valor de cada campo.', alvo: ['#app .dcard'] },
+  { titulo: 'Grupo de duplicados', texto: 'As linhas parecidas aparecem lado a lado. Em Comparar e mesclar, o valor de cada campo pode ser escolhido.', alvo: ['#app .dcard'] },
   { titulo: 'Exportar', texto: 'Baixa a planilha limpa em XLSX ou CSV, pronta para o Canis.', alvo: ['#app [data-a="exportar"]'] },
   { titulo: 'Fim do tour', texto: 'O tour pode ser repetido em Ajuda, que também mostra a versão.', alvo: ['#lateral [data-popover="ajuda"]'] }
 ];

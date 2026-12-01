@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.3.1] - 2026-12-01
+
+### Alterado
+- A confirmação de Fechar tabela ganhou o botão Exportar, como a de Apagar dados do Vezen, e o texto ficou impessoal.
+- Textos da tela sem segunda pessoa nem "dá para": tipo Livre, Ferramentas de limpeza, mesclar e o passo Duplicados do tour.
+
 ## [1.3.0] - 2026-12-01
 
 ### Alterado
