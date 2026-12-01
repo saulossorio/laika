@@ -2,6 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.4.1] - 2026-12-01
+
+### Alterado
+- **Grin 3.2, a mesma versão do Vezen.**
+- **Tom dos textos.** Avisos, regras de validação, dicas e mensagens deixam de dar ordens ("Confira", "Informe", "Use", "Arraste") e passam a dizer o que falta ou o que acontece, por exemplo "O ano precisa de 4 dígitos" e "Os valores aceitos são Sim e Não". A área de importação diz "Arquivo CSV ou XLSX solto aqui".
+- **Sai o botão de altura da linha da barra da tabela.** A densidade fica só no painel Aparência, como manda o Grin.
+
 ## [1.4.0] - 2026-12-01
 
 ### Alterado

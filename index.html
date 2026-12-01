@@ -9,12 +9,12 @@
   Laika: ferramenta para analisar, limpar e exportar tabelas importadas.
   Um único arquivo. Abra no Chrome, Edge, Firefox ou Safari recentes. Funciona sem internet.
   Os dados ficam só neste computador, no armazenamento do navegador, até você fechar a tabela.
-  Visual: Grin 3.1, copiado de https://github.com/saulossorio/grin/releases/tag/v3.1 (dist/grin.inline.css e dist/grin.js).
+  Visual: Grin 3.2, copiado de https://github.com/saulossorio/grin/releases/tag/v3.2 (dist/grin.inline.css e dist/grin.js).
   Regras e listas: as do Canis (docs/regras.md).
 -->
-<!-- Grin 3.1, copiado de https://github.com/saulossorio/grin/releases/tag/v3.1 -->
+<!-- Grin 3.2, copiado de https://github.com/saulossorio/grin/releases/tag/v3.2 -->
 <style>
-/* Grin 3.1 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
+/* Grin 3.2 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 /* ---------- styles/fonts.css ---------- */
 /* Grin: fonts. Geist and Geist Mono, variable weight 100 to 900, from the official release
@@ -1954,11 +1954,11 @@ body.tour-open .menu, body.tour-open .popover { z-index: 125; }
 .page-header .page-description, .start-screen-body .lead { max-width: var(--size-prose); }
 </style>
 <script>
-/* Grin 3.1 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
+/* Grin 3.2 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 'use strict';
 const Grin = (window.Grin = window.Grin || {});
-Grin.version = '3.1';
+Grin.version = '3.2';
 
 // ---------- scripts/utils.js ----------
 {
@@ -3032,7 +3032,7 @@ function startTour(steps, { onEnd } = {}) {
     next.innerHTML = welcome ? `Começar o tour${icon('arrow-right', 16)}` : last ? `${icon('check', 16)}Concluir` : `Próximo${icon('arrow-right', 16)}`;
     next.classList.toggle('waiting', waiting());
     $('[data-tour="skip"]').textContent = intro && i === 0 ? 'Agora não' : 'Pular tour';
-    if (failed) message('Não foi possível mostrar esta parte agora. Clique em Tentar de novo ou siga para o próximo passo.', 'crit');
+    if (failed) message('Não foi possível mostrar esta parte agora. Tentar de novo repete o passo; Próximo segue para o seguinte.', 'crit');
     spot.classList.toggle('pulse', waiting());
     place();
     if (el && await clear(el, seq)) place();
@@ -3054,7 +3054,7 @@ function startTour(steps, { onEnd } = {}) {
   function finish(seq) {
     T.done = true;
     spot.classList.remove('pulse'); $('[data-tour="next"]').classList.remove('waiting');
-    message('Feito. Clique em Próximo para continuar.', 'ok'); // the tour waits for the person: it never moves on by itself
+    message('Feito. Próximo segue para o passo seguinte.', 'ok'); // the tour waits for the person: it never moves on by itself
   }
   function next() { if (T.i >= steps.length - 1) return end(); if (waiting()) return nudge(); show(T.i + 1); }
 
@@ -3375,8 +3375,8 @@ function erroIdent(tipo, bruto) {
   const c = limparIdent(bruto);
   if (tipo === 'CNPJ') {
     if (/^\d{11,13}$/.test(c)) return 'CNPJ com ' + c.length + ' dígitos: o Excel pode ter tirado os zeros à esquerda.';
-    if (c.length !== 14 || !/^[0-9A-Z]{12}\d{2}$/.test(c)) return 'CNPJ inválido: informe os 14 caracteres, por exemplo 48.291.735/0001-48.';
-    if (/^(\d)\1{13}$/.test(c) || c.slice(12) !== cnpjDV(c)) return 'CNPJ inválido: dígito verificador não confere. Confira os dois últimos dígitos.';
+    if (c.length !== 14 || !/^[0-9A-Z]{12}\d{2}$/.test(c)) return 'CNPJ inválido: o CNPJ tem 14 caracteres, por exemplo 48.291.735/0001-48.';
+    if (/^(\d)\1{13}$/.test(c) || c.slice(12) !== cnpjDV(c)) return 'CNPJ inválido: dígito verificador não confere. O erro costuma estar nos dois últimos dígitos.';
   } else if (tipo === 'NIT') {
     if (!/^\d{9,10}$/.test(c.slice(0, -1)) || !/^\d$/.test(c.slice(-1)) || nitDV(c.slice(0, -1)) !== c.slice(-1)) return 'NIT inválido: dígito verificador não confere.';
   } else if (tipo === 'RUT') {
@@ -3390,20 +3390,20 @@ const usuarioDe = e => ((e || '').split('@')[0] || '').toLowerCase().trim();
 function erroNome(v, rotulo) { // RN-PES-001
   v = (v || '').trim();
   if (/\d/.test(v)) return rotulo + ' não pode ter números.';
-  if (v.replace(/[\s'’-]/g, '').length < 2) return rotulo + ': informe pelo menos 2 letras.';
+  if (v.replace(/[\s'’-]/g, '').length < 2) return rotulo + ': precisa de pelo menos 2 letras.';
   if (!/^[A-Za-zÀ-ÖØ-öø-ÿ\s'’-]+$/.test(v)) return rotulo + ' só aceita letras, espaço, apóstrofo e hífen.';
   return '';
 }
 function erroLinkedIn(v, tipo) { // RN-FMT-004
   const pre = 'linkedin.com/' + tipo + '/';
   const s = v.trim().replace(/^(https?:\/\/)?([a-z]{2,3}\.)?/i, '');
-  if (!s.toLowerCase().startsWith(pre)) return 'LinkedIn inválido: use um endereço com ' + pre + '.';
+  if (!s.toLowerCase().startsWith(pre)) return 'LinkedIn inválido: o endereço precisa começar com ' + pre + '.';
   if (!s.split(/[?#]/)[0].replace(/\/+$/, '').slice(pre.length)) return 'LinkedIn inválido: falta o nome do perfil depois de ' + pre + '.';
   return '';
 }
 function erroSite(v) { // RN-FMT-005
   try { const u = new URL(/^https?:\/\//i.test(v) ? v : 'https://' + v); if (!u.hostname.includes('.')) throw 0; return ''; }
-  catch (e) { return 'Site inválido: confira o endereço, por exemplo https://www.empresa.com.'; }
+  catch (e) { return 'Site inválido: o endereço esperado é como https://www.empresa.com.'; }
 }
 /* Domínios de e-mail pessoal (RN-PES-003) e usuários de e-mail de função (RN-PES-004), os mesmos no Canis e no Laika (D-58) */
 const DOMINIOS_PESSOAIS = new Set(['gmail.com', 'googlemail.com', 'hotmail.com', 'hotmail.com.br', 'outlook.com', 'outlook.com.br', 'live.com', 'msn.com', 'yahoo.com', 'yahoo.com.br', 'ymail.com', 'icloud.com', 'me.com', 'mac.com', 'aol.com', 'bol.com.br', 'uol.com.br', 'terra.com.br', 'ig.com.br', 'protonmail.com', 'proton.me']);
@@ -3473,20 +3473,20 @@ function problemasDoValor(campo, bruto, ctx = {}) {
     case 'telefone': { // RN-FMT-003
       const d = v.replace(/\D/g, ''), intl = /^(\+|00)/.test(v);
       const ok = intl ? d.length >= 8 && d.length <= 15 : d.length === 10 || d.length === 11 || ((d.length === 12 || d.length === 13) && d.startsWith('55'));
-      if (!ok) add('telefone', 'atencao', 'Telefone a conferir', 'Telefone com ' + d.length + ' dígitos: confira o código de área e o número.');
+      if (!ok) add('telefone', 'atencao', 'Telefone a conferir', 'Telefone com ' + d.length + ' dígitos: pode faltar o código de área ou parte do número.');
       break;
     }
     case 'cep': if (brasil && v.replace(/\D/g, '').length !== 8) add('cep', 'atencao', 'CEP inválido', /^\d{5,7}$/.test(v) ? 'CEP com ' + v.length + ' dígitos: o Excel pode ter tirado os zeros à esquerda.' : 'CEP do Brasil tem 8 dígitos.'); break; // RN-FMT-002
     case 'uf': // sigla ou nome completo do estado valem (RN-FMT-002, dono do produto, 20/10/2026)
       if (!brasil || UFS.includes(v.toUpperCase()) || ufDeNome(v)) break;
-      add('uf', 'atencao', 'UF inválida', 'Use a sigla ou o nome do estado, por exemplo SP ou São Paulo.');
+      add('uf', 'atencao', 'UF inválida', 'O valor esperado é a sigla ou o nome do estado, por exemplo SP ou São Paulo.');
       break;
     case 'site': if ((e = erroSite(v))) add('site', 'atencao', 'Site inválido', e); break;
     case 'linkedin': if ((e = erroLinkedIn(v, campo.li || (/\/company\//i.test(v) ? 'company' : 'in')))) add('linkedin', 'atencao', 'LinkedIn fora do padrão', e); break;
-    case 'dominios': if (v.split(/[\s,;]+/).filter(Boolean).some(d => !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(d))) add('dominios', 'atencao', 'Domínio inválido', 'Separe os domínios por vírgula, por exemplo empresa.com.br, empresa.com.'); break;
-    case 'ano': if (!/^(19|20)\d\d$/.test(v)) add('ano', 'atencao', 'Ano inválido', 'Informe o ano com 4 dígitos.'); break;
-    case 'simnao': if (simNaoDe(v) === null) add('simnao', 'atencao', 'Sim ou Não', 'Use Sim ou Não.'); break;
-    case 'codigo': if (!new RegExp('^' + campo.prefixo + '-\\d{6}$', 'i').test(v)) add('codigo', 'atencao', 'Código fora do padrão', 'Use o formato ' + campo.prefixo + '-000123.'); break;
+    case 'dominios': if (v.split(/[\s,;]+/).filter(Boolean).some(d => !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(d))) add('dominios', 'atencao', 'Domínio inválido', 'Os domínios vão separados por vírgula, por exemplo empresa.com.br, empresa.com.'); break;
+    case 'ano': if (!/^(19|20)\d\d$/.test(v)) add('ano', 'atencao', 'Ano inválido', 'O ano precisa de 4 dígitos.'); break;
+    case 'simnao': if (simNaoDe(v) === null) add('simnao', 'atencao', 'Sim ou Não', 'Os valores aceitos são Sim e Não.'); break;
+    case 'codigo': if (!new RegExp('^' + campo.prefixo + '-\\d{6}$', 'i').test(v)) add('codigo', 'atencao', 'Código fora do padrão', 'O formato esperado é ' + campo.prefixo + '-000123.'); break;
   }
   return out;
 }
@@ -3669,15 +3669,15 @@ const simNaoDe = v => { const t = norm(String(v ?? '').trim()); return t === '' 
 function problemasDoFinanceiro(v, tem = () => true) {
   const out = [], g = k => String(v[k] ?? '').trim(), ano = g('ano'), valor = g('valor'), atual = new Date().getFullYear();
   if (tem('ano')) {
-    if (!ano) out.push({ tipo: 'semAno', nivel: 'critico', rotulo: 'Valor sem ano', col: 'ano', texto: 'O valor está sem o ano. O Canis guarda um valor por ano: informe o ano.', acao: 'semAno' });
-    else if (!/^\d{4}$/.test(ano) || +ano < 1990 || +ano > atual) out.push({ tipo: 'anoFinanceiro', nivel: 'critico', rotulo: 'Ano inválido', col: 'ano', texto: 'Use um ano de 1990 até ' + atual + '.' });
+    if (!ano) out.push({ tipo: 'semAno', nivel: 'critico', rotulo: 'Valor sem ano', col: 'ano', texto: 'O valor está sem o ano. O Canis guarda um valor por ano, e o ano é obrigatório.', acao: 'semAno' });
+    else if (!/^\d{4}$/.test(ano) || +ano < 1990 || +ano > atual) out.push({ tipo: 'anoFinanceiro', nivel: 'critico', rotulo: 'Ano inválido', col: 'ano', texto: 'O ano precisa estar entre 1990 e ' + atual + '.' });
   }
   if (tem('valor')) {
-    if (!valor) out.push({ tipo: 'semValor', nivel: 'critico', rotulo: 'Sem valor', col: 'valor', texto: 'Informe o valor ou exclua a linha.' });
-    else if (numeroFinanceiro(valor) === null) out.push({ tipo: 'valorFinanceiro', nivel: 'critico', rotulo: 'Valor inválido', col: 'valor', texto: 'Use só o número, por exemplo 1.200.000,00.' });
+    if (!valor) out.push({ tipo: 'semValor', nivel: 'critico', rotulo: 'Sem valor', col: 'valor', texto: 'Falta o valor; sem ele, a linha pode ser excluída.' });
+    else if (numeroFinanceiro(valor) === null) out.push({ tipo: 'valorFinanceiro', nivel: 'critico', rotulo: 'Valor inválido', col: 'valor', texto: 'O valor esperado é só o número, por exemplo 1.200.000,00.' });
   }
   const moeda = g('moeda').toUpperCase(), doPais = moedaDoPais(g('empresa_pais'));
-  if (tem('moeda') && moeda && doPais && moeda !== doPais) out.push({ tipo: 'moedaPais', nivel: 'atencao', rotulo: 'Moeda diferente da do país', col: 'moeda', texto: moeda + ' não é a moeda de ' + (g('empresa_pais') || 'Brasil') + ' (' + doPais + '). Confira.' });
+  if (tem('moeda') && moeda && doPais && moeda !== doPais) out.push({ tipo: 'moedaPais', nivel: 'atencao', rotulo: 'Moeda diferente da do país', col: 'moeda', texto: moeda + ' não é a moeda de ' + (g('empresa_pais') || 'Brasil') + ' (' + doPais + '). O país pode estar errado.' });
   return out;
 }
 
@@ -3811,15 +3811,15 @@ function realce(texto, toks) {
 const ehLista = c => !!c && (c.tipo === 'lista' || c.tipo === 'listas');
 /* Dicas das ferramentas do Laika para cada problema das regras (campo acao) */
 const DICAS = {
-  separar: ' Use Separar valores: o primeiro fica aqui e os outros vão para uma coluna à parte.',
-  trocar: ' Para trocar em lote, use Trocar valores.',
-  zeros: ' Use Ferramentas, Completar zeros à esquerda.',
-  generoCerto: ' Confira: se estiver certo, use “O gênero está certo”.',
-  relacionamento: ' Use “Tirar da pessoa” ou “Acrescentar na empresa”.',
-  semNome: ' Acontece quando a linha do arquivo tem dado de pessoa, como telefone ou situação, mas não tem o nome. Confira no arquivo de origem; se não for uma pessoa, exclua a linha.',
-  semRazaoSocial: ' Acontece quando a empresa vem só com o nome fantasia ou o CNPJ. Confira no arquivo de origem.',
-  semIdentificacao: ' Se tiver o número, preencha: é por ele que o Canis reconhece a empresa numa próxima importação.',
-  semAno: ' Acontece quando o Sirius guarda o valor sem o ano. Informe o ano ou exclua a linha.',
+  separar: ' Separar valores deixa o primeiro aqui e leva os outros para uma coluna à parte.',
+  trocar: ' A troca em lote fica em Trocar valores.',
+  zeros: ' Ferramentas › Completar zeros à esquerda corrige.',
+  generoCerto: ' Se o gênero estiver certo, “O gênero está certo” tira o aviso.',
+  relacionamento: ' “Tirar da pessoa” ou “Acrescentar na empresa” resolvem.',
+  semNome: ' Acontece quando a linha do arquivo tem dado de pessoa, como telefone ou situação, mas não tem o nome. O arquivo de origem mostra se é uma pessoa; se não for, a linha pode ser excluída.',
+  semRazaoSocial: ' Acontece quando a empresa vem só com o nome fantasia ou o CNPJ. O arquivo de origem pode ter o nome completo.',
+  semIdentificacao: ' O número, quando existe, vale ser preenchido: é por ele que o Canis reconhece a empresa numa próxima importação.',
+  semAno: ' Acontece quando o Sirius guarda o valor sem o ano. Sem o ano, a linha pode ser excluída.',
 };
 const textoDoLite = p => p.texto + (DICAS[p.acao] || '');
 
@@ -3850,8 +3850,8 @@ const MODELOS = {
        linha do arquivo, são aviso. */
     linha(r, add) {
       for (const p of problemasDoFinanceiro(r.v, temCol)) add(p.tipo, p.nivel, p.rotulo, p.col, textoDoLite(p));
-      if (r.difere) add('anosValores', 'atencao', 'Anos e valores não batem', 'ano', 'No arquivo, a célula desta métrica tinha ' + r.difere + '. Confira o ano deste valor.');
-      if (r.outra) add('valorVariante', 'atencao', 'Valor diferente no arquivo', 'valor', 'A empresa aparece em mais de uma linha do arquivo, com valores diferentes nesta métrica. Confira o valor certo.');
+      if (r.difere) add('anosValores', 'atencao', 'Anos e valores não batem', 'ano', 'No arquivo, a célula desta métrica tinha ' + r.difere + '. O ano deste valor pode estar errado.');
+      if (r.outra) add('valorVariante', 'atencao', 'Valor diferente no arquivo', 'valor', 'A empresa aparece em mais de uma linha do arquivo, com valores diferentes nesta métrica, e um deles está errado.');
     },
   },
   livre: { titulo: '', campos: [] },
@@ -3876,7 +3876,7 @@ const mesmaEscrita = (k, a, b) => k === 'identificacao' ? limparIdent(a) === lim
 async function lerArquivo(buf, nome) {
   const b = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
   if (b[0] === 0x50 && b[1] === 0x4B) { const x = await lerXLSX(buf); return { nome, tipo: 'xlsx', X: x, folhas: x.folhas }; }
-  if (b[0] === 0xD0 && b[1] === 0xCF) throw new Error('Este arquivo é .xls antigo ou está protegido por senha. Abra no Excel e salve como .xlsx ou CSV.');
+  if (b[0] === 0xD0 && b[1] === 0xCF) throw new Error('Este arquivo é .xls antigo ou está protegido por senha. O Excel converte o arquivo em Salvar como .xlsx ou CSV.');
   const imp = { nome, tipo: 'csv', buf, enc: null, sep: null };
   prepararTexto(imp, true);
   return imp;
@@ -3990,7 +3990,7 @@ function lerZip(buf) {
 }
 async function textoZip(itens, caminho) {
   const it = itens[caminho.replace(/^\//, '').toLowerCase()]; if (!it) return '';
-  if (it.metodo !== 0 && it.metodo !== 8) throw new Error('Este XLSX usa uma compressão que a ferramenta não lê. Salve de novo no Excel.');
+  if (it.metodo !== 0 && it.metodo !== 8) throw new Error('Este XLSX usa uma compressão que a ferramenta não lê. Salvar de novo no Excel resolve.');
   return new TextDecoder().decode(it.metodo === 0 ? it.dados : await inflar(it.dados));
 }
 const ehFormatoData = c => /[dmyhs]/i.test((c || '').replace(/"[^"]*"|\[[^\]]*\]|\\.|_.|\*./g, ''));
@@ -4123,7 +4123,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.4.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.4.1'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -4273,7 +4273,7 @@ function apagarSessao() { BANCO.apagar('sessao').catch(() => { }); try { localSt
 function textoSalvo() {
   if (S.salvo === 'ok') return 'Salvo neste navegador';
   if (S.salvo === 'salvando') return 'Salvando…';
-  if (S.salvo === 'erro') return `<span class="text-warn">Não foi possível salvar no navegador. Exporte antes de fechar.</span>`;
+  if (S.salvo === 'erro') return `<span class="text-warn">Não foi possível salvar no navegador. A exportação guarda uma cópia antes de fechar.</span>`;
   return '';
 }
 
@@ -4299,7 +4299,7 @@ function analisar(ids) {
     const porMotivo = new Map();
     for (const d of dup.porLinha.get(r.id) || []) { const g = porMotivo.get(d.motivo) || { ...d, outros: [] }; if (!g.outros.includes(d.outro)) g.outros.push(d.outro); porMotivo.set(d.motivo, g); }
     for (const g of porMotivo.values()) {
-      const linhas = g.outros.map(linhaDe), texto = D.modelo === 'financeiro' ? 'A empresa tem outro valor com a mesma métrica e o mesmo ano. O Canis guarda um por ano: mescle os dois ou corrija o ano.' : g.motivo + ' que ' + (linhas.length === 1 ? 'a linha ' + linhas[0] : 'as linhas ' + linhas.join(', ')) + '.';
+      const linhas = g.outros.map(linhaDe), texto = D.modelo === 'financeiro' ? 'A empresa tem outro valor com a mesma métrica e o mesmo ano. O Canis guarda um por ano: os dois podem ser mesclados, ou o ano corrigido.' : g.motivo + ' que ' + (linhas.length === 1 ? 'a linha ' + linhas[0] : 'as linhas ' + linhas.join(', ')) + '.';
       probs.push({ tipo: 'dup', nivel: g.nivel, rotulo: (g.nivel === 'critico' ? 'Duplicado: ' : 'Possível duplicado: ') + g.motivo.toLowerCase(), col: g.col, texto, outros: g.outros });
       const c = cells[g.col] ? { nivel: cells[g.col].nivel, msgs: cells[g.col].msgs.slice() } : { nivel: null, msgs: [] };
       c.msgs.push(texto); c.nivel = maior(c.nivel, g.nivel); cells[g.col] = c;
@@ -4327,14 +4327,14 @@ function verificarLinha(r) {
 function verificarVinculo(r, add) { // pessoa com empresa excluída; empresa escrita de formas diferentes no arquivo
   if (D.k === 'pessoas') {
     const e = empresaDe(r);
-    if (e && e.del) add('vinculo', 'atencao', 'Empresa excluída', temCol('empresa_nome') ? 'empresa_nome' : null, 'A empresa desta pessoa foi ' + (e.mesclada ? 'mesclada em outra' : 'excluída') + '. Troque a empresa ou marque Sem empresa.');
+    if (e && e.del) add('vinculo', 'atencao', 'Empresa excluída', temCol('empresa_nome') ? 'empresa_nome' : null, 'A empresa desta pessoa foi ' + (e.mesclada ? 'mesclada em outra' : 'excluída') + '. A empresa pode ser trocada ou marcada como Sem empresa.');
   } else if (D.k === 'financeiro') {
     const e = empresaDe(r);
-    if (e && e.del) add('vinculo', 'atencao', 'Empresa excluída', temCol('empresa_nome') ? 'empresa_nome' : null, 'A empresa deste valor foi excluída. Exclua o valor ou restaure a empresa.');
+    if (e && e.del) add('vinculo', 'atencao', 'Empresa excluída', temCol('empresa_nome') ? 'empresa_nome' : null, 'A empresa deste valor foi excluída. O valor pode ser excluído, ou a empresa restaurada.');
   } else if (r.var) for (const k in r.var) {
     if (!temCol(k) || k in r.o || (r.ok || []).includes(k)) continue; // já editado ou conferido
     const outras = r.var[k].filter(x => !mesmaEscrita(k, x, r.v[k]));
-    if (outras.length) add('variantes', 'atencao', 'Escrita diferente no arquivo', k, 'No arquivo, esta empresa também aparece como ' + outras.map(x => '“' + limpo(x) + '”').join(', ') + '. Escolha a escrita certa.');
+    if (outras.length) add('variantes', 'atencao', 'Escrita diferente no arquivo', k, 'No arquivo, esta empresa também aparece como ' + outras.map(x => '“' + limpo(x) + '”').join(', ') + '. Uma das escritas precisa ser escolhida.');
   }
 }
 /* Copia os dados da empresa ligada para as colunas empresa_* das pessoas. Devolve as pessoas que mudaram. */
@@ -4511,7 +4511,7 @@ function htmlLateral() {
   } else itens = `<button type="button" class="nav-item" aria-current="page" data-a="ir" data-tela="${S.tela}"${rot(rotuloImport())}>${ic('importar')}<span class="label">${rotuloImport()}</span></button>`;
   // painel Ajuda do Grin: o tour e, no fim, a assinatura
   const aj = document.getElementById('ajuda');
-  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.1</a></span></div>`;
+  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.2</a></span></div>`;
   return `<nav class="sidebar" id="lateral" aria-label="Navegação principal"><div class="app-logo">${marca}<span>Laika</span><span class="tag">${VERSAO}</span></div>${itens}<div class="sidebar-footer">${pe}<button type="button" class="nav-item small" data-popover="ajuda" aria-expanded="false">${ic('ajuda')}<span class="label">Ajuda</span></button><button type="button" class="nav-item small" data-theme-toggle>${ic(tema === 'dark' ? 'sol' : 'lua')}<span class="label">${tema === 'dark' ? 'Tema claro' : 'Tema escuro'}</span></button><button type="button" class="nav-item small" data-popover="aparencia" aria-expanded="false">${ic('ajustes')}<span class="label">Aparência</span></button></div></nav>`;
 }
 // Arquivo aberto e desfazer/refazer: no cabeçalho de cada tela de trabalho (Grin: as telas do app não têm barra superior)
@@ -4532,7 +4532,7 @@ function htmlInicio() {
   return `<div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>Limpar uma tabela</h1></div><p class="page-description">Abre planilhas de contatos em CSV ou XLSX, aponta os erros por tipo e gravidade, reúne os duplicados e exporta a planilha limpa no layout de importação do Canis.</p></div></div></div>
   <div class="page start start-screen" data-scroll="inicio"><div class="secao start-screen-body">
     ${s ? `<div class="card resume">${ic('arquivo', 20)}<div style="flex:1;min-width:0"><b>${esc(s.nome)}</b><div class="sub">${esc(s.resumo)}</div><div class="sub">Salva em ${dataHora(s.salvoEm)}</div></div><button type="button" class="btn" data-a="descartarSessao">Descartar</button><button type="button" class="btn primary" data-a="continuarSessao">Continuar</button></div>` : ''}
-    <div class="dropzone${S.arrastando ? ' over' : ''}">${ic('importar', 24)}<b>Arraste um arquivo CSV ou XLSX para cá ou</b><button type="button" class="btn${s ? '' : ' primary'}" data-a="escolherArquivo">Escolher arquivo</button><small>ou <button type="button" class="link" data-a="exemplo">abra os dados de exemplo</button></small></div>
+    <div class="dropzone${S.arrastando ? ' over' : ''}">${ic('importar', 24)}<b>Arquivo CSV ou XLSX solto aqui, ou</b><button type="button" class="btn${s ? '' : ' primary'}" data-a="escolherArquivo">Escolher arquivo</button><small>ou <button type="button" class="link" data-a="exemplo">abrir os dados de exemplo</button></small></div>
     </div>
   </div>`;
 }
@@ -4661,7 +4661,7 @@ function htmlMapear() {
       <div class="toolbar"><button type="button" class="btn" data-a="mVoltar">${ic('esq')}<span>Voltar</span></button><button type="button" class="btn primary" data-a="carregar"${n && nUsadas && !faltaLado ? '' : ' disabled'}>Carregar ${plural(n, 'linha', 'linhas')}</button></div></div></div>
     <div class="page" data-scroll="mapa">
       <div class="secao" style="display:flex;flex-direction:column;gap:8px">
-        ${faltaLado ? `<div class="alert warn">${ic('atencao')}<div class="alert-body">Escolha pelo menos uma coluna de Pessoas e uma de Empresas. Se o arquivo só tem pessoas ou só empresas, use o modelo Pessoas ou Empresas.</div></div>` : ''}
+        ${faltaLado ? `<div class="alert warn">${ic('atencao')}<div class="alert-body">Falta pelo menos uma coluna de Pessoas e uma de Empresas. Arquivo só de pessoas ou só de empresas usa o modelo Pessoas ou Empresas.</div></div>` : ''}
         ${semChaveEmpresa && !faltaLado ? `<div class="alert warn">${ic('atencao')}<div class="alert-body">Nenhuma coluna de CNPJ ou de nome da empresa escolhida. Sem elas, só as linhas com todos os dados de empresa iguais viram a mesma empresa.</div></div>` : ''}
         <div class="alert neutral">${ic('info')}<div class="alert-body">Nenhum campo é obrigatório. Colunas em Ignorar não entram na tabela nem na exportação. <details class="mapa-det"${S.mapaDet ? ' open' : ''}><summary class="link" data-a="mapaDet">${S.mapaDet ? 'Menos detalhes' : 'Como as colunas são usadas'}</summary><p>${explica}</p></details></div></div>
       </div>
@@ -4695,11 +4695,11 @@ function htmlFormato() {
     <div class="page" data-scroll="mapa">
       <div class="secao"><div class="choices">${cartao('combinado', 'Pessoas e Empresas', 'Para relatórios com as pessoas e as empresas delas, como o do Sirius. Separa em duas tabelas ligadas, com cada empresa uma vez só.')}${cartao('pessoas', 'Pessoas', 'Só pessoas, no layout de Pessoas do Canis (doc 08). Valida nome, e-mail, listas e telefones.')}${cartao('empresas', 'Empresas', 'Só empresas, no layout de Empresas do Canis. Valida CNPJ, listas, site e endereço.')}${cartao('livre', 'Livre', 'Mantém as colunas do arquivo. O tipo de cada coluna é escolhido para a validação.')}</div></div>
       <div class="secao" style="display:flex;flex-direction:column;gap:8px">
-        <div class="alert ${fora.length ? 'neutral' : 'ok'}">${ic(fora.length ? 'info' : 'ok')}<div class="alert-body">${mod === 'livre' ? `As ${plural(imp.mapa.length, 'coluna', 'colunas')} do arquivo entram com o tipo provável de cada uma.` : `${fora.length ? 'Reconhecidas' : 'Todas as colunas reconhecidas'} pelo nome: ${fmtInt(nUsadas)} de ${plural(imp.mapa.length, 'coluna', 'colunas')}.${fora.length ? ` Sem campo: ${nomes}. Mapeie essas colunas ou carregue sem elas.` : ''}`}</div></div>
+        <div class="alert ${fora.length ? 'neutral' : 'ok'}">${ic(fora.length ? 'info' : 'ok')}<div class="alert-body">${mod === 'livre' ? `As ${plural(imp.mapa.length, 'coluna', 'colunas')} do arquivo entram com o tipo provável de cada uma.` : `${fora.length ? 'Reconhecidas' : 'Todas as colunas reconhecidas'} pelo nome: ${fmtInt(nUsadas)} de ${plural(imp.mapa.length, 'coluna', 'colunas')}.${fora.length ? ` Sem campo: ${nomes}. Essas colunas podem ser mapeadas ou ficar de fora.` : ''}`}</div></div>
         ${imp.tipo === 'html' ? `<div class="alert neutral">${ic('info')}<div class="alert-body">Este arquivo é uma página da web com uma tabela, salva com extensão .xls (é o que o Sirius e outros sistemas web exportam como Excel). A ferramenta lê a tabela direto; células agrupadas por linha, como a empresa de várias pessoas, são repetidas em cada linha${comb ? ' e voltam a ser uma empresa só ao carregar' : ''}.</div></div>` : ''}
-        ${faltaLado ? `<div class="alert warn">${ic('atencao')}<div class="alert-body">O arquivo não tem colunas reconhecidas de pessoas e de empresas ao mesmo tempo. Escolha o formato Pessoas ou Empresas, ou mapeie as colunas.</div></div>` : ''}
+        ${faltaLado ? `<div class="alert warn">${ic('atencao')}<div class="alert-body">O arquivo não tem colunas reconhecidas de pessoas e de empresas ao mesmo tempo. O formato Pessoas ou Empresas, ou o mapeamento das colunas, resolve.</div></div>` : ''}
         ${semChaveEmpresa && !faltaLado ? `<div class="alert warn">${ic('atencao')}<div class="alert-body">Nenhuma coluna de CNPJ ou de nome da empresa reconhecida. Sem elas, só as linhas com todos os dados de empresa iguais viram a mesma empresa.</div></div>` : ''}
-        ${mod === 'empresas' && imp.temPessoa ? `<div class="alert warn">${ic('atencao')}<div class="alert-body">Este arquivo tem colunas de pessoa, como nome e e-mail, então deve ter uma linha por pessoa. No modelo Empresas, cada linha vira uma empresa, e a mesma empresa se repete uma vez para cada pessoa dela. Para ter cada empresa uma vez só, com as pessoas ligadas, use o modelo Pessoas e Empresas.</div></div>` : ''}
+        ${mod === 'empresas' && imp.temPessoa ? `<div class="alert warn">${ic('atencao')}<div class="alert-body">Este arquivo tem colunas de pessoa, como nome e e-mail, então deve ter uma linha por pessoa. No modelo Empresas, cada linha vira uma empresa, e a mesma empresa se repete uma vez para cada pessoa dela. O modelo Pessoas e Empresas deixa cada empresa uma vez só, com as pessoas ligadas.</div></div>` : ''}
       </div>
       <div class="secao"><details class="opt-arq"${S.optArq ? ' open' : ''}><summary class="link" data-a="optArq">Opções do arquivo</summary> <span class="sub small">${esc(resumoArq)}</span><div class="row" style="gap:16px;margin-top:12px">${controles}</div></details></div>
     </div>`;
@@ -4754,7 +4754,6 @@ function htmlLista() {
     ${nCond >= 2 ? `<button type="button" class="link" data-a="limparTudo">Limpar tudo</button>` : ''}
     <span class="spacer"></span>
     <button type="button" class="btn icon" data-a="ferramentas" aria-label="Ferramentas de limpeza" data-tooltip="Ferramentas de limpeza">${ic('varinha')}</button>
-    <button type="button" class="btn icon ghost" data-a="alturaLinha" aria-label="Altura da linha: ${S.densidade === 'compacta' ? 'baixa' : 'alta'}" data-tooltip="Altura da linha">${ic('linhas')}</button>
     <button type="button" class="btn ghost" data-a="colunas" data-pop-anchor data-tooltip="Colunas">${ic('colunas')}<span class="btn-text">Colunas</span></button>
   </div>`;
   // tabela
@@ -4765,7 +4764,7 @@ function htmlLista() {
   const todasPag = pag.length > 0 && pag.every(r => S.sel.has(r.id)), algumaPag = pag.some(r => S.sel.has(r.id));
   let th = `<th class="select-col sticky-col" style="left:0;width:52px"><input type="checkbox" id="sel-pagina" data-ch="selPagina" aria-label="Selecionar as linhas desta página"${todasPag ? ' checked' : ''} data-ind="${algumaPag && !todasPag ? 1 : 0}"></th>`;
   th += thCol('$saude', 'Saúde', 132, L0) + `<th scope="col" class="sticky-col conf-col${!D.verLinha && nFix === 0 ? ' last' : ''}" style="left:${L1}px" aria-label="Conferida"><span data-tooltip="Conferida">${ic('check', 14)}</span></th>` + (D.verLinha ? thCol('$linha', 'Linha', 80, LL, nFix === 0) : '');
-  vis.forEach((c, i) => { const cc = A.colCont[c.key]; th += thCol(c.key, c.label, c.w, esq[i], i === nFix - 1, cc ? `<button type="button" class="badge ${TOM[cc.nivel]} hcount" data-a="filtroColuna" data-k="${esc(c.key)}" title="${plural(cc.n, 'linha com problema', 'linhas com problemas')} nesta coluna. Clique para filtrar.">${fmtInt(cc.n)}</button>` : ''); });
+  vis.forEach((c, i) => { const cc = A.colCont[c.key]; th += thCol(c.key, c.label, c.w, esq[i], i === nFix - 1, cc ? `<button type="button" class="badge ${TOM[cc.nivel]} hcount" data-a="filtroColuna" data-k="${esc(c.key)}" title="${plural(cc.n, 'linha com problema', 'linhas com problemas')} nesta coluna. O clique filtra.">${fmtInt(cc.n)}</button>` : ''); });
   const corpo = pag.map(r => {
     const res = resDe(r), sel = S.sel.has(r.id);
     let saude = '';
@@ -4813,7 +4812,7 @@ function thCol(key, label, w, left, sombra, extra = '') {
 function celula(r, c, res, toks, left, ultimaFixa) {
   const v = String(r.v[c.key] ?? ''), cel = res && res.cells[c.key], ed = c.key in r.o;
   const cls = ['dado']; if (left != null) cls.push('sticky-col'); if (ultimaFixa) cls.push('last'); if (cel) cls.push({ critico: 'cell-crit', atencao: 'cell-warn', info: 'cell-info' }[cel.nivel]); if (ed) cls.push('cell-edited'); if (c.derivado || c.calc) cls.push('cell-derived');
-  const dica = [cel ? cel.msgs.join('\n') : '', ed ? 'Editado. Original: ' + (r.o[c.key] === '' ? '(vazio)' : r.o[c.key]) : '', c.derivado ? (v ? v + '\n' : '') + 'Vem da empresa ligada. Para mudar, abra a empresa.' : '', c.calc ? 'Pessoas ligadas a esta empresa. Não sai na exportação.' : ''].filter(Boolean).join('\n') || v;
+  const dica = [cel ? cel.msgs.join('\n') : '', ed ? 'Editado. Original: ' + (r.o[c.key] === '' ? '(vazio)' : r.o[c.key]) : '', c.derivado ? (v ? v + '\n' : '') + 'Vem da empresa ligada e muda na própria empresa.' : '', c.calc ? 'Pessoas ligadas a esta empresa. Não sai na exportação.' : ''].filter(Boolean).join('\n') || v;
   const txt = v === '' ? (cel && cel.nivel === 'critico' ? '<span class="cell-empty">vazio</span>' : '') : realce(v, toks);
   return `<td class="${cls.join(' ')}"${left != null ? ` style="left:${left}px"` : ''} data-k="${esc(c.key)}" title="${esc(dica)}">${txt}</td>`;
 }
@@ -4832,7 +4831,7 @@ function htmlDuplicados() {
   const lista = gs.slice((S.dupPag - 1) * porPag, S.dupPag * porPag), nLinhas = A.grupos.reduce((s, g) => s + g.ids.length, 0);
   const filtros = A.grupos.length ? `<div class="types"><button type="button" class="btn" aria-pressed="${!S.dupMotivo}" data-a="dupMotivo" data-m="">Todos <span class="count-inline">${fmtInt(A.grupos.length)}</span></button>${[...motivos].map(([m, x]) => `<button type="button" class="btn" aria-pressed="${S.dupMotivo === m}" data-a="dupMotivo" data-m="${esc(m)}"><span class="dot ${TOM[x.nivel]}"></span>${esc(m)} <span class="count-inline">${fmtInt(x.n)}</span></button>`).join('')}</div>` : '';
   return `<div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>Duplicados</h1></div>${metaArquivo(plural(A.grupos.length, 'grupo', 'grupos') + ' · ' + plural(nLinhas, 'linha', 'linhas'))}</div><div class="toolbar">${btnsHistorico()}${btnExportar()}</div></div>${(() => { const ents = abasEnt(a => a.grupos.length, ['grupo de duplicados', 'grupos de duplicados']); return ents || filtros ? `<div class="row filtros-rev">${ents}${ents && filtros ? '<span class="divider-v"></span>' : ''}${filtros}</div>` : ''; })()}
-      <p class="sub" style="margin:0 0 12px;line-height:1.5">Nada é mesclado sozinho. Compare as linhas, escolha o valor de cada campo e confirme. Se não forem a mesma pessoa ou empresa, marque “Não são duplicados”.${P.combinado && D.k === 'empresas' ? ' Ao mesclar empresas, as pessoas e os dados financeiros delas passam para a empresa que fica.' : ''}</p></div>
+      <p class="sub" style="margin:0 0 12px;line-height:1.5">Nada é mesclado sozinho. As linhas ficam lado a lado, com a escolha do valor de cada campo. Linhas que não são a mesma pessoa ou empresa ficam marcadas com “Não são duplicados”.${P.combinado && D.k === 'empresas' ? ' Ao mesclar empresas, as pessoas e os dados financeiros delas passam para a empresa que fica.' : ''}</p></div>
     <div class="dups" data-scroll="dups">${lista.length ? lista.map(cartaoGrupo).join('') : `<div class="empty-state"><span class="empty-state-icon">${ic('ok', 24)}</span><h3>Nenhum duplicado encontrado.</h3></div>`}</div>
     ${paginas > 1 ? `<div class="pagination"><span class="tabular">Grupos ${fmtInt((S.dupPag - 1) * porPag + 1)}–${fmtInt((S.dupPag - 1) * porPag + lista.length)} de ${fmtInt(gs.length)}</span><div class="row" style="gap:10px"><span class="tabular">Página ${S.dupPag} de ${paginas}</span><button type="button" class="btn icon" data-a="dupPagina" data-d="-1" aria-label="Página anterior"${S.dupPag > 1 ? '' : ' disabled'}>${ic('esq')}</button><button type="button" class="btn icon" data-a="dupPagina" data-d="1" aria-label="Próxima página"${S.dupPag < paginas ? '' : ' disabled'}>${ic('dir')}</button></div></div>` : ''}`;
 }
@@ -5025,7 +5024,7 @@ function htmlVinculo(r) { // pessoa: a empresa ligada, com Abrir, Trocar e Sem e
     info = `<b>Sem empresa</b><div class="sub small">${af === 'sem empresa' ? 'Marcada como Sem empresa.' : 'O arquivo não tem empresa para esta pessoa: no Canis ela entra como Pendente.'}</div>`;
     botoes = `<button type="button" class="btn xs" id="dr-empresa" data-a="trocarEmpresa"${dis}>${ic('trocar', 14)}Escolher empresa</button>${af === 'sem empresa' ? '' : `<button type="button" class="btn xs" data-a="semEmpresa"${dis}>${ic('desligar', 14)}Marcar Sem empresa</button>`}`;
   }
-  const busca = S.trocando === r.id && !r.del ? `<div class="row" style="flex-wrap:nowrap"><input class="input" id="f-$emp" list="dl-empresas" placeholder="Busque pelo nome ou pelo CNPJ e escolha da lista" data-v0="" data-in="vincular" autocomplete="off" aria-label="Empresa"><button type="button" class="btn" data-a="cancelarTroca">Cancelar</button></div><datalist id="dl-empresas">${P.t.empresas.rows.filter(x => !x.del && x.id !== r.emp).map(x => `<option value="${esc(rotuloEmpresa(x))}">`).join('')}</datalist>` : '';
+  const busca = S.trocando === r.id && !r.del ? `<div class="row" style="flex-wrap:nowrap"><input class="input" id="f-$emp" list="dl-empresas" placeholder="Nome ou CNPJ da empresa" data-v0="" data-in="vincular" autocomplete="off" aria-label="Empresa"><button type="button" class="btn" data-a="cancelarTroca">Cancelar</button></div><datalist id="dl-empresas">${P.t.empresas.rows.filter(x => !x.del && x.id !== r.emp).map(x => `<option value="${esc(rotuloEmpresa(x))}">`).join('')}</datalist>` : '';
   return `<section><h3 class="overline sec-t">Empresa</h3><div class="card vinc"><div class="row" style="flex-wrap:nowrap;align-items:flex-start">${ic('empresas', 18)}<div style="min-width:0;flex:1">${info}</div></div><div class="row">${botoes}</div>${busca}</div></section>`;
 }
 function htmlEmpresaDoValor(r) { // dado financeiro: a empresa dele, com Abrir
@@ -5094,7 +5093,7 @@ function dlgExportar() {
     ${escopo}
     <div class="checkbox-group">${marcar('situacao', 'Incluir a coluna <span class="text-mono">situacao</span> (editada, mesclada, excluída)', o.situacao)}${planos.some(p => p.T.rows.some(r => r.conf)) ? marcar('conferida', 'Incluir a coluna <span class="text-mono">conferida</span> (“sim” nas linhas conferidas)', o.conferida) : ''}${marcar('avisos', 'Incluir a coluna <span class="text-mono">avisos</span>, com os problemas que ainda restam', o.avisos)}${marcar('excluidas', 'Incluir as linhas excluídas e mescladas', o.excluidas)}${o.fmt === 'xlsx' ? marcar('destacar', 'Destacar em verde as células alteradas', o.destacar) : ''}${(P.log || []).length ? marcar('historico', 'Exportar também o histórico (XLSX com o resumo da limpeza e todas as alterações), num arquivo à parte', o.historico) : ''}</div>
     ${recusadas ? `<div class="alert warn">${ic('atencao')}<div class="alert-body">${plural(recusadas, 'linha exportada ainda tem', 'linhas exportadas ainda têm')} problema crítico ou campo obrigatório do Canis vazio. A importação no Canis vai recusar essas linhas.${faltasTxt ? ' Obrigatórios vazios: ' + esc(faltasTxt) + '.' : ''}</div></div>` : ''}
-    ${varios || o.historico ? `<div class="alert">${ic('info')}<div class="alert-body">${varios ? 'No Canis, importe primeiro o arquivo de empresas e depois ' + (P.t.financeiro ? 'os de pessoas e de dados financeiros: cada pessoa e cada valor encontram' : 'o de pessoas: cada pessoa encontra') + ' a empresa pela identificação (ou pelo nome, quando a empresa não tem identificação). ' : ''}O navegador pode pedir permissão para baixar mais de um arquivo.</div></div>` : ''}
+    ${varios || o.historico ? `<div class="alert">${ic('info')}<div class="alert-body">${varios ? 'No Canis, o arquivo de empresas entra primeiro, e depois ' + (P.t.financeiro ? 'os de pessoas e de dados financeiros: cada pessoa e cada valor encontram' : 'o de pessoas: cada pessoa encontra') + ' a empresa pela identificação (ou pelo nome, quando a empresa não tem identificação). ' : ''}O navegador pode pedir permissão para baixar mais de um arquivo.</div></div>` : ''}
     <div class="alert neutral">${ic('info')}<div class="alert-body">${planos.map(p => `<b>${esc(p.nome)}</b><br>${plural(p.rows.length, 'linha', 'linhas')} · ${plural(p.cab.length, 'coluna', 'colunas')}`).join('<br>')}${o.historico ? `<br><b>${esc(planoHistorico().nome)}</b><br>Abas Resumo e Alterações · ${plural((P.log || []).length, 'registro', 'registros')} do histórico` : ''}</div></div>`;
   const nArq = planos.length + (o.historico ? 1 : 0);
   return dlg(640, 'Exportar', 'O arquivo é gerado neste computador. Nada é enviado pela internet.', corpo, `<button type="button" class="btn" data-a="fecharDlg">Cancelar</button><button type="button" class="btn primary" data-a="confirmarDlg"${nLinhas ? '' : ' disabled'}>${ic('exportar')}${nArq > 1 ? 'Exportar ' + nArq + ' arquivos' : 'Exportar ' + plural(nLinhas, 'linha', 'linhas')}</button>`);
@@ -5235,10 +5234,10 @@ function htmlPop() {
   if (p.tipo === 'colunas') {
     const faltam = D.modelo === 'livre' ? [] : MODELOS[D.modelo].campos.filter(f => !temCol(f.key) && !(P.combinado && D.k === 'pessoas' && (f.key in VINCULO || f.key === 'afiliacao'))); // o vínculo vem da empresa
     const fxs = fixasDe(D), q = norm(p.q || ''), todas = colsNaOrdem(D), busca = todas.length > 12;
-    const item = c => `<div class="menu-item sortable" draggable="true" data-col="${esc(c.key)}"><span class="drag-handle" title="Arraste para mudar a ordem (ou Alt e setas)">${ic('arrastar')}</span><input type="checkbox" id="pc-${esc(c.key)}" data-ch="pcVis" data-k="${esc(c.key)}"${D.ocultas.has(c.key) ? '' : ' checked'}><label class="menu-label" for="pc-${esc(c.key)}">${esc(c.label)}</label><button type="button" class="btn icon xs ghost" data-a="pcFixar" data-k="${esc(c.key)}" aria-pressed="${fxs.has(c.key)}" aria-label="${fxs.has(c.key) ? 'Soltar' : 'Fixar'} ${esc(c.label)} à esquerda" data-tooltip="${fxs.has(c.key) ? 'Soltar' : 'Fixar à esquerda'}">${ic('fixar', 14)}</button></div>`;
+    const item = c => `<div class="menu-item sortable" draggable="true" data-col="${esc(c.key)}"><span class="drag-handle" title="Arrastar muda a ordem (ou Alt e setas)">${ic('arrastar')}</span><input type="checkbox" id="pc-${esc(c.key)}" data-ch="pcVis" data-k="${esc(c.key)}"${D.ocultas.has(c.key) ? '' : ' checked'}><label class="menu-label" for="pc-${esc(c.key)}">${esc(c.label)}</label><button type="button" class="btn icon xs ghost" data-a="pcFixar" data-k="${esc(c.key)}" aria-pressed="${fxs.has(c.key)}" aria-label="${fxs.has(c.key) ? 'Soltar' : 'Fixar'} ${esc(c.label)} à esquerda" data-tooltip="${fxs.has(c.key) ? 'Soltar' : 'Fixar à esquerda'}">${ic('fixar', 14)}</button></div>`;
     const grupo = (t, cs) => cs.length ? `<div class="menu-header">${t}</div>${cs.map(item).join('')}` : '';
     const vistas = todas.filter(c => !q || norm(c.label).includes(q));
-    return caixa(`<div class="menu-header row"><b>Colunas</b><span class="spacer"></span><button type="button" class="link" data-a="pcRestaurar">Restaurar</button></div>${busca ? `<input class="input sm" id="pc-q" placeholder="Buscar coluna" value="${esc(p.q || '')}" data-in="popQ" autocomplete="off">` : ''}<div class="menu-list" role="group" aria-label="Colunas: arraste ou use Alt e setas para mudar a ordem">${q ? '' : `<label class="menu-item"><span class="drag-handle" aria-hidden="true"></span><input type="checkbox" id="pc-linha" data-ch="pcLinha"${D.verLinha ? ' checked' : ''}><span class="menu-label" title="O número de cada linha na planilha original">Linha da planilha</span></label>`}${grupo('Fixas', vistas.filter(c => fxs.has(c.key)))}${grupo('Outras', vistas.filter(c => !fxs.has(c.key)))}${vistas.length ? '' : '<div class="sub small" style="padding:6px 8px">Nenhuma coluna com esse nome.</div>'}</div>${faltam.length ? `<div class="menu-separator" role="separator"></div><div class="sub small" style="padding:0 4px">Adicionar campo do modelo (coluna vazia)</div><div class="menu-list" style="max-height:180px">${faltam.map(f => `<button type="button" class="menu-item" data-a="addCampo" data-k="${f.key}">${ic('mais', 14)}<span class="menu-label">${esc(f.label)}</span></button>`).join('')}</div>` : ''}`);
+    return caixa(`<div class="menu-header row"><b>Colunas</b><span class="spacer"></span><button type="button" class="link" data-a="pcRestaurar">Restaurar</button></div>${busca ? `<input class="input sm" id="pc-q" placeholder="Buscar coluna" value="${esc(p.q || '')}" data-in="popQ" autocomplete="off">` : ''}<div class="menu-list" role="group" aria-label="Colunas: arrastar ou Alt e setas mudam a ordem">${q ? '' : `<label class="menu-item"><span class="drag-handle" aria-hidden="true"></span><input type="checkbox" id="pc-linha" data-ch="pcLinha"${D.verLinha ? ' checked' : ''}><span class="menu-label" title="O número de cada linha na planilha original">Linha da planilha</span></label>`}${grupo('Fixas', vistas.filter(c => fxs.has(c.key)))}${grupo('Outras', vistas.filter(c => !fxs.has(c.key)))}${vistas.length ? '' : '<div class="sub small" style="padding:6px 8px">Nenhuma coluna com esse nome.</div>'}</div>${faltam.length ? `<div class="menu-separator" role="separator"></div><div class="sub small" style="padding:0 4px">Adicionar campo do modelo (coluna vazia)</div><div class="menu-list" style="max-height:180px">${faltam.map(f => `<button type="button" class="menu-item" data-a="addCampo" data-k="${f.key}">${ic('mais', 14)}<span class="menu-label">${esc(f.label)}</span></button>`).join('')}</div>` : ''}`);
   }
   if (p.passo === 'campo') {
     const campos = [{ key: '$saude', label: 'Saúde', hint: 'Nível' }, { key: '$problema', label: 'Problema', hint: 'Tipo' }, { key: '$situacao', label: 'Situação', hint: 'Edição' }, { key: '$conf', label: 'Conferência', hint: 'Revisão' }, ...D.cols.filter(c => !c.soExport).map(c => ({ key: c.key, label: c.label, hint: c.calc ? 'Calculada' : TIPOS[c.tipo] || 'Texto' }))].filter(f => norm(f.label).includes(norm(p.q)));
@@ -5248,7 +5247,7 @@ function htmlPop() {
   let meio = '', ok = true;
   if (p.op === 'any' || p.op === 'none') {
     const vis = p.distintos.map((d, i) => [d, i]).filter(([d]) => !p.busca || norm(d[0]).includes(norm(p.busca))), mostrar = vis.slice(0, 300);
-    meio = `<input class="input" id="pf-busca" placeholder="Buscar valor…" value="${esc(p.busca)}" data-in="pfBusca" autocomplete="off"><div class="menu-list" style="max-height:260px">${mostrar.map(([d, i]) => `<label class="menu-item"><input type="checkbox" id="pv-${i}" data-ch="pfValor" data-i="${i}"${p.valores.includes(d[0]) ? ' checked' : ''}><span class="menu-label">${d[0] === '' ? '<i class="text-secondary">(vazio)</i>' : esc(d[0])}</span><span class="menu-hint tabular">${fmtInt(d[1])}</span></label>`).join('') || '<div class="sub small" style="padding:8px">Nenhum valor.</div>'}</div>${vis.length > 300 ? `<div class="sub small">Mostrando 300 de ${fmtInt(vis.length)} valores. Busque para achar outros.</div>` : ''}`;
+    meio = `<input class="input" id="pf-busca" placeholder="Buscar valor…" value="${esc(p.busca)}" data-in="pfBusca" autocomplete="off"><div class="menu-list" style="max-height:260px">${mostrar.map(([d, i]) => `<label class="menu-item"><input type="checkbox" id="pv-${i}" data-ch="pfValor" data-i="${i}"${p.valores.includes(d[0]) ? ' checked' : ''}><span class="menu-label">${d[0] === '' ? '<i class="text-secondary">(vazio)</i>' : esc(d[0])}</span><span class="menu-hint tabular">${fmtInt(d[1])}</span></label>`).join('') || '<div class="sub small" style="padding:8px">Nenhum valor.</div>'}</div>${vis.length > 300 ? `<div class="sub small">Mostrando 300 de ${fmtInt(vis.length)} valores. A busca acha os outros.</div>` : ''}`;
     ok = p.valores.length > 0;
   } else if (p.op === 'contains' || p.op === 'notContains') {
     meio = `<input class="input" id="pf-texto" placeholder="Texto" value="${esc(p.texto)}" data-in="pfTexto" autocomplete="off">`; ok = !!p.texto.trim();
@@ -5299,7 +5298,7 @@ function larguras(cols, rows) {
 }
 function carregar() {
   const imp = S.imp, L = linhasImp(imp), linhas = [];
-  if (!imp.mapa.some(m => m.destino !== '$ignorar')) { aviso('Escolha pelo menos uma coluna para carregar.', 'atencao'); return; }
+  if (!imp.mapa.some(m => m.destino !== '$ignorar')) { aviso('Nenhuma coluna escolhida para carregar.', 'atencao'); return; }
   for (let i = imp.cab + 1; i < L.length; i++) if (linhaComDados(L[i])) linhas.push([i + 1, L[i]]); // [linha no arquivo, valores]
   if (!linhas.length) { aviso('Não há linhas com dados abaixo do cabeçalho.', 'atencao'); return; }
   const comb = imp.modelo === 'combinado', sep = comb ? separar(imp, linhas) : null;
@@ -5487,8 +5486,8 @@ function abrirFerramentas(escopo) {
 function abrirExportar(escopo) { S.pop = null; S.dlg = { tipo: 'exportar', ent: P.combinado && !escopo ? 'ambas' : D.k, fmt: lerLS('laika-formato') || 'xlsx', sep: ';', escopo: escopo || 'tudo', situacao: false, conferida: false, avisos: false, excluidas: false, destacar: true, historico: false }; render(); }
 function abrirMescla(ids) {
   ids = [...new Set(ids)].filter(id => !linhaPorId(id).del).sort((a, b) => a - b);
-  if (ids.length < 2) { aviso('Escolha pelo menos duas linhas que não estejam excluídas.', 'atencao'); return; }
-  if (ids.length > 8) { aviso('Mescle no máximo 8 linhas por vez.', 'atencao'); return; }
+  if (ids.length < 2) { aviso('A mescla precisa de pelo menos duas linhas não excluídas.', 'atencao'); return; }
+  if (ids.length > 8) { aviso('A mescla aceita no máximo 8 linhas por vez.', 'atencao'); return; }
   const cheio = id => D.cols.filter(c => !vazio(linhaPorId(id).v[c.key])).length;
   const principal = ids.reduce((a, b) => cheio(b) > cheio(a) ? b : a, ids[0]); // a linha mais completa
   S.pop = null; S.dlg = { tipo: 'mesclar', ids, principal, escolha: escolhasPadrao(ids, principal) }; render();
@@ -5661,7 +5660,7 @@ const AC = { // cliques: data-a="nome"
   mVoltar: () => { S.imp.passo = 'formato'; S.topo = true; render(); },
   optArq: () => { S.optArq = !S.optArq; render(); },
   cancelarMapa: () => { S.imp = null; S.tela = P ? 'tabela' : 'inicio'; render(); },
-  carregar: () => { if (P && temEdicoes()) confirmar('Substituir a tabela atual?', 'As alterações da tabela atual se perdem. Exporte antes se quiser guardá-las.', 'Substituir', true, carregar); else carregar(); render(); },
+  carregar: () => { if (P && temEdicoes()) confirmar('Substituir a tabela atual?', 'As alterações da tabela atual se perdem. A exportação guarda uma cópia antes.', 'Substituir', true, carregar); else carregar(); render(); },
   limparBusca: () => { S.q = S.qIn = ''; S.foco = 'busca'; mudouVista(); },
   novoFiltro: el => abrirPop(el, { tipo: 'filtro', passo: 'campo', q: '' }),
   editarFiltro: el => { const f = S.filtros[+el.dataset.i]; if (f.key === '$colprob') return; abrirPop(el, { tipo: 'filtro', passo: 'valor', idx: +el.dataset.i, key: f.key, op: f.op, valores: f.valores.slice(), texto: f.texto || '', busca: '' }); if (S.pop) prepararValores(); },
@@ -5674,7 +5673,6 @@ const AC = { // cliques: data-a="nome"
   menuFiltros: el => { const b = el.closest('.table-toolbar')?.querySelector('[data-a="menuFiltros"].btn') || el; abrirPop(b, { tipo: 'filtros' }); }, // os chips abrem o mesmo painel, preso ao botão Filtros
   limparProbs: () => { S.probs = []; mudouVista(); },
   fecharPop: () => { S.pop = null; render(); },
-  alturaLinha: () => { S.densidade = S.densidade === 'compacta' ? 'conforto' : 'compacta'; gravarLS('laika-densidade', S.densidade); Grin.setDensity(S.densidade === 'compacta' ? 'compact' : 'comfortable'); render(); },
   filtroColuna: el => { const k = el.dataset.k; if (!S.filtros.some(f => f.key === '$colprob' && f.col === k)) S.filtros.push({ key: '$colprob', col: k, op: 'any', valores: [] }); mudouVista(); },
   ordenar: (el, e) => {
     const k = el.dataset.k, cur = S.ord.find(o => o.key === k);
