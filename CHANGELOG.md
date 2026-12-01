@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.4.3] - 2026-12-01
+
+### Alterado
+- **Regra de tom mais estrita.** O verificador recusa qualquer "ainda"; textos reescritos ("Sem colunas escolhidas", "sem alterações", "Sem ações registradas").
+
 ## [1.4.2] - 2026-12-01
 
 ### Alterado
