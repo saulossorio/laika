@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.8.0] - 2026-12-01
+
+### Alterado
+- **Textos da tela sem o nome do Canis.** A tela inicial, o mapeamento, os avisos, a exportação, a gaveta, as ferramentas e o tour descrevem o que o Laika faz sem citar o Canis ("campo reconhecido", "cabeçalho padrão", "a importação recusaria"). O Canis fica só na documentação, como contexto e histórico. O README acompanha.
+
 ## [1.7.0] - 2026-12-01
 
 ### Corrigido

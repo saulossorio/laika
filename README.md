@@ -1,6 +1,6 @@
 # Laika
 
-Ferramenta para abrir, analisar, limpar e exportar planilhas de contatos (pessoas e empresas) no layout de importação do Canis. É um único arquivo HTML: abre no navegador, funciona sem internet e **os dados não saem do seu computador**.
+Ferramenta para abrir, analisar, limpar e exportar planilhas de contatos (pessoas e empresas). É um único arquivo HTML: abre no navegador, funciona sem internet e **os dados não saem do seu computador**.
 
 O caso principal é o relatório "Vínculos Empresariais" do Sirius, que vem com pessoas e empresas juntas e vira duas tabelas ligadas, Pessoas e Empresas, mais uma tabela de Dados financeiros quando o arquivo tem valores.
 
@@ -10,7 +10,7 @@ O caso principal é o relatório "Vínculos Empresariais" do Sirius, que vem com
 2. Carregue o arquivo: CSV, TXT, TSV, XLSX ou o `.xls` do Sirius (que na verdade é uma página HTML salva com essa extensão). Planilhas `.xls` binárias antigas não abrem: salve como `.xlsx` ou CSV.
 3. Escolha o formato da planilha (Pessoas e Empresas, Pessoas, Empresas ou Livre). O Laika já marca o provável e liga as colunas que reconhece pelo nome. A tela de mapear colunas só aparece se sobrar coluna sem campo, ou se você pedir para conferir. Os dados de exemplo abrem direto na tabela.
 4. Revise os problemas, do mais grave ao mais leve: **Crítico**, **Atenção**, **Informação**. Nada é corrigido sozinho: use as ferramentas de limpeza (separar valores, trocar valores, completar zeros, mesclar duplicados) ou edite a célula.
-5. Exporte. Antes de gerar o arquivo, o Laika avisa quantas linhas o Canis recusaria.
+5. Exporte. Antes de gerar o arquivo, o Laika avisa quantas linhas a importação recusaria.
 
 Para experimentar sem dados reais, use o link "abra os dados de exemplo" na tela inicial ou abra `tests/dados/sirius-vinculos-ficticio.xls`.
 
@@ -21,7 +21,7 @@ Para experimentar sem dados reais, use o link "abra os dados de exemplo" na tela
 - **Colunas:** o menu mostra ou esconde cada coluna, muda a ordem (arrastar pela alça ou Alt e setas) e fixa colunas à esquerda. "Restaurar" volta à ordem da importação. Tudo fica salvo com a sessão.
 - **Revisão:** só as linhas com problema, com os filtros em até duas linhas: as tabelas em ícones (o nome no tooltip) e os níveis Crítico, Atenção e Informação, cada um com o menu dos tipos de problema. No celular, os filtros se recolhem atrás do botão Filtros (com a contagem dos ligados), e fica uma linha só: busca, Filtros, Ferramentas e Colunas.
 - **Ferramentas de limpeza:** um botão só com ícone, ao lado de Colunas. As correções em várias linhas são feitas por coluna e com prévia; não há correção em lote pelos níveis.
-- **Duplicados**, **Histórico** (com o resumo da limpeza) e **Exportar**, que avisa quantas linhas o Canis recusaria.
+- **Duplicados**, **Histórico** (com o resumo da limpeza) e **Exportar**, que avisa quantas linhas a importação recusaria.
 
 ## O que o Laika confere
 
@@ -29,8 +29,8 @@ Cada problema tem um nível de severidade. A lista completa, com exemplos e a fu
 
 | Nível | Significado |
 |---|---|
-| Crítico | O Canis recusaria a linha. Por exemplo: e-mail inválido, CNPJ com dígito errado, valor fora da lista, pessoa sem nome, e-mail ou identificação duplicados |
-| Atenção | O Canis aceita, mas vale conferir. Por exemplo: e-mail de função, telefone ou CEP fora do padrão, gênero diferente do nome, possível duplicado |
+| Crítico | A importação recusaria a linha. Por exemplo: e-mail inválido, CNPJ com dígito errado, valor fora da lista, pessoa sem nome, e-mail ou identificação duplicados |
+| Atenção | A importação aceita, mas vale conferir. Por exemplo: e-mail de função, telefone ou CEP fora do padrão, gênero diferente do nome, possível duplicado |
 | Informação | Nota. Por exemplo: espaços extras, nome em maiúsculas |
 
 ## Privacidade
