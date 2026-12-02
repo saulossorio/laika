@@ -55,7 +55,7 @@ As regras de cada problema estão em [regras.md](regras.md).
 
 ## O que sai na exportação
 
-Um arquivo por tabela, no layout de importação do Canis: `canis_empresas_…`, `canis_pessoas_…` e, quando o arquivo de origem tem colunas financeiras, `canis_financeiro_…`. Na importação do Canis, as empresas vêm primeiro. O prefixo `canis_` é do layout de importação do Canis, não do Laika.
+Um arquivo por tabela, no layout de importação do Canis: `laika_empresas_…`, `laika_pessoas_…` e, quando o arquivo de origem tem colunas financeiras, `laika_financeiro_…`. Na importação do Canis, as empresas vêm primeiro. Até a 1.8.0 o prefixo era `canis_`; em 01/12/2026 passou a `laika_`, junto com o histórico (`laika_historico_…`).
 
 - As colunas `situacao`, `conferida` e `avisos` são opções da exportação do Laika, desligadas por padrão, e não fazem parte do layout do Canis.
 - Se a planilha de origem não tem o tipo da identificação, o arquivo de empresas sai sem `identificacao_tipo`. A importação do Canis trata como CNPJ a identificação de empresa do Brasil.

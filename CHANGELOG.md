@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.9.0] - 2026-12-01
+
+### Alterado
+- **Arquivos exportados com o prefixo `laika_`.** As tabelas saem como `laika_pessoas_…`, `laika_empresas_…` e `laika_financeiro_…`, e o histórico como `laika_historico_…` (antes `canis_`).
+
 ## [1.8.0] - 2026-12-01
 
 ### Alterado

@@ -32,7 +32,7 @@ Os dois compartilham colunas, listas e detecção de erros, e diferem no uso, na
 | Identificação sem tipo (D-10, 20/10/2026) | Empresa do Brasil, ou sem país, sem tipo de identificação é tratada como CNPJ. CNPJ aceita letras (formato alfanumérico de 2026) e usa módulo 11 | `erroIdent`, `cnpjDV` |
 | Dados financeiros (D-17, 21 e 22/10/2026) | Um valor por empresa, métrica e ano, com moeda, fonte e confiança. A moeda padrão é a do país da empresa (Q-20). "Não divulga dados financeiros" é campo da empresa. A porcentagem de investimento em TI não é guardada | Tabela Dados financeiros |
 | Detecção compartilhada (D-58, 18/10/2026) | Aviso de gênero diferente do nome (RN-PES-011), listas ampliadas de e-mail pessoal e de função, e avisos de mesmo site, celular e LinkedIn | [docs/regras.md](regras.md) |
-| Layout de exportação | Um arquivo por tabela, nas colunas de importação do Canis, nomeado `canis_<tabela>_<data>.xlsx` | [docs/formato-sirius.md](formato-sirius.md) |
+| Layout de exportação | Um arquivo por tabela, nas colunas de importação do Canis, nomeado `laika_<tabela>_<data>.xlsx` (até a 1.8.0, `canis_<tabela>_<data>.xlsx`) | [docs/formato-sirius.md](formato-sirius.md) |
 
 ## De onde vêm os IDs
 
@@ -54,6 +54,5 @@ Os códigos que aparecem no código e nos documentos vêm da especificação do 
 
 ## Pendências de decisão
 
-- **Prefixo dos arquivos exportados:** hoje saem como `canis_pessoas_…`, porque são o layout de importação do Canis. Se o Laika passar a servir a outros destinos, o prefixo e o nome do histórico (`canis_historico_…`) podem mudar.
 - **Regras do Canis sem equivalente no Laika:** RN-PES-010 e RN-VIN-005. Veja a tabela em [regras.md](regras.md#regras-do-canis-que-o-laika-não-aplica).
 - **Código-fonte separado do HTML gerado:** hoje as regras, o CSS e a tela vivem juntos em `index.html` (cerca de 5.800 linhas, algumas muito longas). Separar em arquivos de fonte mais um passo que monta o HTML único melhora os diffs no GitHub, mas muda como o arquivo é editado. Fica para quando houver necessidade.

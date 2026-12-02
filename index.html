@@ -4143,7 +4143,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.8.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.9.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -4968,7 +4968,7 @@ function htmlRegistro() {
 function planoHistorico() { // aba Alterações: uma linha por célula alterada; registros sem célula (carga, exportação) ocupam uma linha
   const base = norm(P.nome.replace(/\.[^.]+$/, '')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'tabela', linhas = [];
   (P.log || []).forEach((e, i) => { const ini = [String(i + 1), dataHoraSeg(e.em), e.acao]; if (!e.itens.length) linhas.push([...ini, '', '', '', '', '']); else for (const x of e.itens) linhas.push([...ini, ...x.map(v => String(v ?? ''))]); });
-  return { nome: 'canis_historico_' + base + '_' + carimbo() + '.xlsx', cab: ['registro', 'data_hora', 'acao', 'tabela', 'linha', 'coluna', 'antes', 'depois'], linhas };
+  return { nome: 'laika_historico_' + base + '_' + carimbo() + '.xlsx', cab: ['registro', 'data_hora', 'acao', 'tabela', 'linha', 'coluna', 'antes', 'depois'], linhas };
 }
 function planoResumo() { // aba Resumo: os números do Resumo da limpeza; na_carga só onde há o que comparar
   const linhas = [], add = (t, i, v, ini) => linhas.push([t, i, ini == null ? '' : String(ini), String(v)]), log = P.log || [], carga = log.find(e => /^Arquivo carregado: /.test(e.acao));
@@ -5091,7 +5091,7 @@ function planoTabela(k, escopo, o) {
   const vistos = new Map();
   const cab = [...cols.map(c => T.modelo === 'livre' || c.extra ? c.label : c.key), ...(o.situacao ? ['situacao'] : []), ...(o.conferida ? ['conferida'] : []), ...(o.avisos ? ['avisos'] : [])].map(h => { const n = (vistos.get(h) || 0) + 1; vistos.set(h, n); return n > 1 ? h + '_' + n : h; });
   const d = new Date(), base = T.modelo !== 'livre' ? T.modelo : (norm(P.nome.replace(/\.[^.]+$/, '')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'tabela');
-  const nome = 'canis_' + base + '_' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes()) + '.' + o.fmt;
+  const nome = 'laika_' + base + '_' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '_' + pad(d.getHours()) + pad(d.getMinutes()) + '.' + o.fmt;
   // linhas que a importação do Canis recusa: problema crítico ou campo obrigatório vazio (D-09), com a contagem por campo
   const faltas = new Map(); let recusadas = 0;
   for (const r of rows) {
