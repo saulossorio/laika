@@ -4143,7 +4143,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.9.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.9.1'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5616,7 +5616,11 @@ const AC = { // cliques: data-a="nome"
   continuarSessao: () => { const s = S.sessao; if (!s) return; P = s.dados; migrarSessao(); S.sessao = null; Object.assign(S, VISTA_PADRAO(), { tela: 'tabela', ent: Object.keys(P.t)[0], vistas: {}, salvo: 'ok', topo: true, histAberto: new Set(), histPag: 1 }); analisarTudo(); registrar('Sessão retomada'); render(); },
   descartarSessao: () => confirmar('Descartar a sessão salva?', 'A cópia guardada neste navegador será apagada.', 'Descartar', true, () => { apagarSessao(); S.sessao = null; render(); }),
   fechar: () => confirmar('Fechar a tabela?', 'A cópia guardada neste navegador e o histórico de alterações serão apagados. A exportação guarda uma cópia antes.', 'Fechar tabela', true, fecharTabela, true),
-  ir: el => { if (!P) return; if (el.dataset.ent) trocarEnt(el.dataset.ent); Object.assign(S, { tela: el.dataset.tela, probs: [], pagina: 1, topo: true, gaveta: null, pop: null }); render(); },
+  ir: el => { if (!P) return;
+    // Revisão e Duplicados abrem numa tabela que tem o que mostrar: com zero na tabela atual, vão para a primeira que tem
+    const conta = { revisao: a => a.comProblema, duplicados: a => a.grupos.length }[el.dataset.tela];
+    let ent = el.dataset.ent; if (!ent && conta && P.combinado && !conta(cache(S.ent).A)) ent = ordemTabelas().find(k => conta(cache(k).A));
+    if (ent) trocarEnt(ent); Object.assign(S, { tela: el.dataset.tela, probs: [], pagina: 1, topo: true, gaveta: null, pop: null }); render(); },
   ent: el => { trocarEnt(el.dataset.ent); S.topo = true; render(); },
   abrirEmpresa: el => { commitAtivo(); trocarEnt('empresas'); Object.assign(S, { tela: 'tabela', gaveta: +el.dataset.id, foco: 'dr-fechar', topo: true }); render(); },
   abrirFinanceiro: el => { commitAtivo(); trocarEnt('financeiro'); Object.assign(S, { tela: 'tabela', gaveta: +el.dataset.id, foco: 'dr-fechar', topo: true }); render(); },

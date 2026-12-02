@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.9.1] - 2026-12-01
+
+### Corrigido
+- **Revisão e Duplicados abrem na tabela que tem o que mostrar.** A tela ficava na tabela que estava aberta antes: com os dados financeiros abertos, Duplicados mostrava "Nenhum duplicado encontrado" enquanto a barra lateral marcava um grupo em Pessoas. Agora, com zero na tabela atual, abre na primeira tabela que tem registros.
+
 ## [1.9.0] - 2026-12-01
 
 ### Alterado
