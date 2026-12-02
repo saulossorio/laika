@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.7.0] - 2026-12-01
+
+### Corrigido
+- **Grin 3.8, a mesma versão do Vezen.** Janelas Aparência e Ajuda, menus e etiquetas saem animados (antes sumiam de uma vez). Nas tabelas, a célula com avatar e duas linhas cabe na linha: avatar menor, linha com respiro e segunda linha em cinza.
+
 ## [1.6.0] - 2026-12-01
 
 ### Alterado

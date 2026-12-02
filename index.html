@@ -9,12 +9,12 @@
   Laika: ferramenta para analisar, limpar e exportar tabelas importadas.
   Um único arquivo. Abra no Chrome, Edge, Firefox ou Safari recentes. Funciona sem internet.
   Os dados ficam só neste computador, no armazenamento do navegador, até você fechar a tabela.
-  Visual: Grin 3.6, copiado de https://github.com/saulossorio/grin/releases/tag/v3.6 (dist/grin.inline.css e dist/grin.js).
+  Visual: Grin 3.8, copiado de https://github.com/saulossorio/grin/releases/tag/v3.8 (dist/grin.inline.css e dist/grin.js).
   Regras e listas: as do Canis (docs/regras.md).
 -->
-<!-- Grin 3.6, copiado de https://github.com/saulossorio/grin/releases/tag/v3.6 -->
+<!-- Grin 3.8, copiado de https://github.com/saulossorio/grin/releases/tag/v3.8 -->
 <style>
-/* Grin 3.6 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
+/* Grin 3.8 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 /* ---------- styles/fonts.css ---------- */
 /* Grin: fonts. Geist and Geist Mono, variable weight 100 to 900, from the official release
@@ -772,6 +772,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 @keyframes grin-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes grin-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes grin-scale-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+/* exit with its own name: the same name played in reverse does not restart, and the panel vanished at once */
+@keyframes grin-scale-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.96); } }
 @keyframes grin-pop { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
 @keyframes grin-slide-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
 @keyframes grin-spin { to { transform: rotate(360deg); } }
@@ -1205,13 +1207,21 @@ a.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md);
 /* A status (.badge) inside a cell shows only icon and text, without the pill: in a column of statuses the pills repeat on every row */
 .table td .badge { height: auto; padding: 0; border-color: transparent; background: transparent; }
 /* Text that may be long (job title, notes) can wrap instead of widening the table */
-.table td.wrap { white-space: normal; min-width: 120px; }
+.table td.wrap { white-space: normal; min-width: 120px; padding-top: 8px; padding-bottom: 8px; line-height: var(--leading-tight); }
 
 /* Main cell: a <div class="cell-main"> inside the first column, with avatar + name + second line (e-mail, city) */
-.cell-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.cell-main b { display: block; color: var(--foreground); font-weight: var(--weight-medium); }
-.cell-main small { display: block; color: var(--muted-foreground); font-size: var(--text-sm); }
-.cell-main small.text-crit { color: var(--crit-fg); } .cell-main small.text-warn { color: var(--warn-fg); }
+/* The avatar follows the density (28 px compact, 36 px comfortable) and the row grows with 8 px above and below, so the two
+   lines never touch the row edges. The second line stays gray and small: the status column carries the color of the problem. */
+.cell-main { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cell-main .avatar { width: 28px; height: 28px; font-size: var(--text-xs); }
+:root[data-density="comfortable"] .cell-main .avatar, [data-density="comfortable"] .cell-main .avatar { width: 36px; height: 36px; font-size: var(--text-sm); }
+:root .table.compact .cell-main .avatar { width: 28px; height: 28px; font-size: var(--text-xs); }
+.cell-main b { display: block; color: var(--foreground); font-weight: var(--weight-medium); line-height: var(--leading-tight); }
+.cell-main small { display: block; margin-top: 2px; color: var(--muted-foreground); font-size: var(--text-xs); line-height: var(--leading-tight); }
+:root[data-density="comfortable"] .cell-main small, [data-density="comfortable"] .cell-main small { font-size: var(--text-sm); }
+.table.compact .cell-main small { font-size: var(--text-xs); }
+.cell-main small.text-crit, .cell-main small.text-warn { color: var(--muted-foreground); }
+.table td:has(> .cell-main) { padding-top: 8px; padding-bottom: 8px; }
 
 .pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 6px 16px; font-size: var(--text-sm); color: var(--muted-foreground); }
 .table-wrap > .pagination { border-top: 1px solid var(--border-soft); }
@@ -1326,7 +1336,7 @@ a.tab { text-decoration: none; }
    Opens with a short scale from its corner. */
 .menu { z-index: 90; display: flex; flex-direction: column; gap: 2px; min-width: 220px; padding: 6px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--popover); box-shadow: var(--shadow-md); transform-origin: top left; animation: grin-scale-in var(--dur) var(--ease); }
 /* Exit: add .closing, remove the menu when the animation ends (closeMenu() in animations.js does it) */
-.menu.closing { animation: grin-scale-in var(--dur-fast) var(--ease) reverse forwards; pointer-events: none; }
+.menu.closing { animation: grin-scale-out var(--dur-fast) var(--ease) forwards; pointer-events: none; }
 .menu-header { padding: 8px 10px 4px; font-size: var(--text-sm); font-weight: var(--weight-medium); color: var(--muted-foreground); }
 .menu-item { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 0 10px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--foreground); font-size: var(--control-text); font-weight: var(--weight-medium); text-align: left; text-decoration: none; transition: background-color var(--dur-fast); }
 .menu-item svg { width: 18px; height: 18px; color: var(--muted-foreground); }
@@ -1468,7 +1478,7 @@ a.tab { text-decoration: none; }
 .popover { position: fixed; z-index: 95; display: flex; flex-direction: column; gap: 8px; width: max-content; max-width: min(360px, calc(100vw - 24px)); margin: 0; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--popover); color: var(--foreground); box-shadow: var(--shadow-md); font-size: var(--text-sm); line-height: var(--leading-body); }
 .popover:not(.open) { display: none; }
 .popover.open { animation: grin-scale-in var(--dur) var(--ease); }
-.popover.closing { display: flex; animation: grin-scale-in var(--dur-fast) var(--ease) reverse forwards; pointer-events: none; }
+.popover.closing { display: flex; animation: grin-scale-out var(--dur-fast) var(--ease) forwards; pointer-events: none; }
 .popover-title { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; font-size: var(--text-base); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
 .popover-title small { display: block; margin-top: 2px; font-size: var(--text-sm); font-weight: var(--weight-regular); color: var(--muted-foreground); }
 .popover p { margin: 0; color: var(--muted-foreground); }
@@ -1668,7 +1678,7 @@ body.tour-open .menu, body.tour-open .popover { z-index: 125; }
 .combobox-tag { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 4px 0 10px; border-radius: var(--radius-pill); background: var(--brand-bg); border: 1px solid var(--brand-border); color: var(--brand-fg); font-size: var(--text-sm); font-weight: var(--weight-medium); animation: grin-scale-in var(--dur) var(--ease-spring); }
 .combobox-tag button { display: inline-grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: var(--radius-pill); background: transparent; color: inherit; }
 .combobox-tag button:hover { background: var(--hover); }
-.combobox-tag.leaving { animation: grin-scale-in var(--dur-fast) var(--ease) reverse forwards; }
+.combobox-tag.leaving { animation: grin-scale-out var(--dur-fast) var(--ease) forwards; }
 /* Select: the same list without typing; the field shows the choice and the whole control opens it */
 .combobox.listbox .combobox-input { cursor: pointer; caret-color: transparent; }
 .combobox.listbox .combobox-control { cursor: pointer; }
@@ -1965,11 +1975,11 @@ body.tour-open .menu, body.tour-open .popover { z-index: 125; }
 .page-header .page-description, .start-screen-body .lead { max-width: var(--size-prose); }
 </style>
 <script>
-/* Grin 3.6 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
+/* Grin 3.8 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 'use strict';
 const Grin = (window.Grin = window.Grin || {});
-Grin.version = '3.6';
+Grin.version = '3.8';
 
 // ---------- scripts/utils.js ----------
 {
@@ -4133,7 +4143,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.6.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.7.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -4521,7 +4531,7 @@ function htmlLateral() {
   } else itens = `<button type="button" class="nav-item" aria-current="page" data-a="ir" data-tela="${S.tela}"${rot(rotuloImport())}>${ic('importar')}<span class="label">${rotuloImport()}</span></button>`;
   // painel Ajuda do Grin: o tour e, no fim, a assinatura
   const aj = document.getElementById('ajuda');
-  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.6</a></span></div>`;
+  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.8</a></span></div>`;
   return `<nav class="sidebar" id="lateral" aria-label="Navegação principal"><div class="app-logo">${marca}<span>Laika</span><span class="tag">${VERSAO}</span></div>${itens}<div class="sidebar-footer">${pe}<button type="button" class="nav-item small" data-popover="ajuda" aria-expanded="false">${ic('ajuda')}<span class="label">Ajuda</span></button><button type="button" class="nav-item small" data-theme-toggle>${ic(tema === 'dark' ? 'sol' : 'lua')}<span class="label">${tema === 'dark' ? 'Tema claro' : 'Tema escuro'}</span></button><button type="button" class="nav-item small" data-popover="aparencia" aria-expanded="false">${ic('ajustes')}<span class="label">Aparência</span></button></div></nav>`;
 }
 // Arquivo aberto e desfazer/refazer: no cabeçalho de cada tela de trabalho (Grin: as telas do app não têm barra superior)
