@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.9.2] - 2026-12-04
+
+### Alterado
+- **Grin 3.14, a mesma versão do Vezen.** Traz os componentes novos do Grin (campo de data, campo com máscara, filtro por campo, indicador de saúde, opção Criar no combobox e o script da tabela, que só atua nas tabelas com `data-sortable` ou `data-resizable`). A tela do Laika não muda.
+
 ## [1.9.1] - 2026-12-01
 
 ### Corrigido
