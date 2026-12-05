@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.9.4] - 2026-12-05
+
+### Alterado
+- **Grin 3.16.** O terceiro nível de saúde passa a se chamar Obs, no lugar de Informação: não é erro, é um dado que vale observar.
+
 ## [1.9.3] - 2026-12-05
 
 ### Alterado
