@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.9.6] - 2026-12-05
+
+### Alterado
+- **Grin 3.18, a mesma versão do Vezen e do Canis.** Diálogos e gavetas do Grin fecham com movimento. A tela do Laika não muda.
+
 ## [1.9.5] - 2026-12-05
 
 ### Alterado

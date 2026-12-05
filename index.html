@@ -9,12 +9,12 @@
   Laika: ferramenta para analisar, limpar e exportar tabelas importadas.
   Um único arquivo. Abra no Chrome, Edge, Firefox ou Safari recentes. Funciona sem internet.
   Os dados ficam só neste computador, no armazenamento do navegador, até você fechar a tabela.
-  Visual: Grin 3.17, copiado de https://github.com/saulossorio/grin/releases/tag/v3.17 (dist/grin.inline.css e dist/grin.js).
+  Visual: Grin 3.18, copiado de https://github.com/saulossorio/grin/releases/tag/v3.18 (dist/grin.inline.css e dist/grin.js).
   Regras e listas: as do Canis (docs/regras.md).
 -->
-<!-- Grin 3.17, copiado de https://github.com/saulossorio/grin/releases/tag/v3.17 -->
+<!-- Grin 3.18, copiado de https://github.com/saulossorio/grin/releases/tag/v3.18 -->
 <style>
-/* Grin 3.17 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
+/* Grin 3.18 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 /* ---------- styles/fonts.css ---------- */
 /* Grin: fonts. Geist and Geist Mono, variable weight 100 to 900, from the official release
@@ -1399,6 +1399,11 @@ a.tab { text-decoration: none; }
 .dialog[open]:not(:modal), .drawer[open]:not(:modal) { z-index: 70; }
 .dialog[open]:not(:modal) { position: fixed; inset: 0; height: fit-content; margin: auto; }
 
+/* Saída: o diálogo encolhe e some; a gaveta volta deslizando para a direita; o fundo escurecido some junto */
+.dialog.closing { animation: grin-scale-out var(--dur) var(--ease) forwards; pointer-events: none; }
+.drawer.closing { animation: grin-slide-in var(--dur) var(--ease) reverse forwards; pointer-events: none; }
+.dialog.closing::backdrop, .drawer.closing::backdrop { animation: grin-fade var(--dur) ease-out reverse forwards; }
+
 /* ---------- components/drawer/drawer.css ---------- */
 /* Grin drawer: view and edit a record without leaving the list. A floating panel that slides in from the right,
    over a blurred veil. Uses dialog.js. */
@@ -2044,11 +2049,11 @@ body.tour-open .menu, body.tour-open .popover { z-index: 125; }
 .field-filter-add { flex-shrink: 0; }
 </style>
 <script>
-/* Grin 3.17 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
+/* Grin 3.18 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 'use strict';
 const Grin = (window.Grin = window.Grin || {});
-Grin.version = '3.17';
+Grin.version = '3.18';
 
 // ---------- scripts/utils.js ----------
 {
@@ -2628,13 +2633,28 @@ Object.assign(Grin, { initSidebar });
 {
 // Grin dialog and drawer behavior, for any <dialog class="dialog|drawer">.
 // [data-open="id"] opens it as modal, [data-close] closes the dialog it is in. Esc and a click on the backdrop also close.
+// Closing has an exit animation too: the dialog shrinks and fades, the drawer slides back out; then the dialog closes.
+const { reducedMotion } = Grin;
+function closeDialog(dlg) {
+  if (!dlg || !dlg.open || dlg.classList.contains('closing')) return;
+  if (reducedMotion()) { dlg.close(); return; }
+  dlg.classList.add('closing');
+  setTimeout(() => { dlg.classList.remove('closing'); dlg.close(); }, 180);
+}
+
 document.addEventListener('click', (e) => {
   const opener = e.target.closest?.('[data-open]');
   if (opener) { document.getElementById(opener.dataset.open)?.showModal(); return; }
   const closer = e.target.closest?.('[data-close]');
-  if (closer) { closer.closest('dialog')?.close(); return; }
-  if (e.target.tagName === 'DIALOG') e.target.close(); // click on the backdrop
+  if (closer) { closeDialog(closer.closest('dialog')); return; }
+  if (e.target.tagName === 'DIALOG') closeDialog(e.target); // click on the backdrop
 });
+// Esc: the browser closes at once; Grin animates first
+document.addEventListener('cancel', (e) => {
+  const d = e.target;
+  if (d.tagName === 'DIALOG' && (d.classList.contains('dialog') || d.classList.contains('drawer'))) { e.preventDefault(); closeDialog(d); }
+}, true);
+Object.assign(Grin, { closeDialog });
 }
 
 // ---------- components/tabs/tabs.js ----------
@@ -4629,7 +4649,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.9.5'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.9.6'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5017,7 +5037,7 @@ function htmlLateral() {
   } else itens = `<button type="button" class="nav-item" aria-current="page" data-a="ir" data-tela="${S.tela}"${rot(rotuloImport())}>${ic('importar')}<span class="label">${rotuloImport()}</span></button>`;
   // painel Ajuda do Grin: o tour e, no fim, a assinatura
   const aj = document.getElementById('ajuda');
-  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.17</a></span></div>`;
+  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.18</a></span></div>`;
   return `<nav class="sidebar" id="lateral" aria-label="Navegação principal"><div class="app-logo">${marca}<span>Laika</span><span class="tag">${VERSAO}</span></div>${itens}<div class="sidebar-footer">${pe}<button type="button" class="nav-item small" data-popover="ajuda" aria-expanded="false">${ic('ajuda')}<span class="label">Ajuda</span></button><button type="button" class="nav-item small" data-theme-toggle>${ic(tema === 'dark' ? 'sol' : 'lua')}<span class="label">${tema === 'dark' ? 'Tema claro' : 'Tema escuro'}</span></button><button type="button" class="nav-item small" data-popover="aparencia" aria-expanded="false">${ic('ajustes')}<span class="label">Aparência</span></button></div></nav>`;
 }
 // Arquivo aberto e desfazer/refazer: no cabeçalho de cada tela de trabalho (Grin: as telas do app não têm barra superior)
