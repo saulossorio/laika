@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.9.5] - 2026-12-05
+
+### Alterado
+- **Grin 3.17.** O terceiro nível de saúde aparece por extenso: Observação.
+
 ## [1.9.4] - 2026-12-05
 
 ### Alterado
