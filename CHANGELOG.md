@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.9.3] - 2026-12-05
+
+### Alterado
+- **Grin 3.15, a mesma versão do Vezen e do Canis.** O botão Colunas da barra da tabela mostra só o ícone, com o nome na dica, como pede o Grin 3.15.
+
 ## [1.9.2] - 2026-12-04
 
 ### Alterado
