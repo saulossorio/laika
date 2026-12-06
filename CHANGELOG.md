@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.12.3] - 2026-12-06
+
+### Alterado
+- **Visão geral mais compacta.** Roscas menores, com a legenda ao lado. Sai a linha com as contagens embaixo do título; "Salvo neste navegador" fica à direita do nome do arquivo, e nome longo é cortado com reticências.
+- **Últimas alterações.** Até 5 registros, com data e hora completas e o número de células alteradas.
+
 ## [1.12.2] - 2026-12-06
 
 ### Alterado
