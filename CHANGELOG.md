@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.12.0] - 2026-12-06
+
+### Alterado
+- **Exemplo maior, igual ao do Canis.** A planilha de exemplo passa de 36 para cerca de 2.200 pessoas, em 414 empresas, com receita e investimento em TI. As linhas novas vêm da mesma base de exemplo do Canis, e uma parte pequena delas tem erros comuns (e-mail pessoal, nome em maiúsculas, cargo vazio, celular sem DDD, inscrição repetida). As linhas do tour continuam as primeiras.
+- **Limpar cache reinicia o exemplo.** Com Grin 3.22, o Limpar cache apaga a sessão do exemplo e o que foi feito com ele; ao abrir de novo, o exemplo vem como era. Planilhas importadas ficam.
+
 ## [1.11.1] - 2026-12-06
 
 ### Alterado

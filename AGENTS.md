@@ -26,6 +26,7 @@ Está publicado no GitHub Pages: https://saulossorio.github.io/laika/. O site é
 | Primeiro `<style>` e primeiro `<script>` | O design system Grin, copiado de `dist/grin.inline.css` e `dist/grin.js` de uma release, com as fontes Geist e Geist Mono embutidas. A versão está no comentário do topo do arquivo. Não edite: para mudar de versão, rode `node tools/atualizar-grin.cjs X.Y` (veja “Grin”, abaixo) |
 | Segundo `<style>` | O CSS próprio do Laika, só com tokens do Grin |
 | `<script id="regras">` | As regras compartilhadas com o Canis: listas, campos, validações, duplicados, gênero e dados financeiros. Não toca na tela; o teste o roda no Node. Cada regra está em `docs/regras.md` |
+| `<script id="exemplo-base">` | A base de exemplo compartilhada com o Canis (cerca de 400 empresas e 2.200 pessoas fictícias, sempre iguais). Cópia idêntica de `codigo/src/lib/exemplo/exemplo-base.js` do Canis: muda lá e cola aqui. `exemploCSV()` junta as linhas feitas à mão, com os erros do tour, e as linhas da base, com uma parte pequena de erros. Limpar cache (evento `grin:clear-cache`) apaga a sessão do exemplo. |
 | Último `<script>` | A ferramenta, em seções numeradas: 1 ícones e utilidades, 2 diferenças de uso do Laika, 3 modelos de colunas, 4 leitura de CSV, XLSX e HTML, 5 escrita de CSV e XLSX, 6 estado, histórico e gravação, 7 análise, 8 telas, 9 ações e eventos, 10 dados de exemplo, tour e início |
 
 ## Como a interface funciona
