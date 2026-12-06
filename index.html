@@ -3785,7 +3785,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 /* Painel de filtro e de colunas (menu do Grin com listas que rolam) */
 .laika-pop { position: fixed; gap: 6px; overflow: hidden; }
 /* Visão geral (logo com tabela carregada): roscas de saúde lado a lado e, embaixo, as últimas alterações; na altura da janela */
-.painel { max-width: 960px; padding: 16px var(--page-x, 56px) 32px; display: flex; flex-direction: column; gap: 36px; }
+.painel-tela { display: flex; flex-direction: column; justify-content: center; min-height: 100dvh; padding: 32px var(--page-x, 56px); }
+.painel-tela > * { width: 100%; max-width: 900px; margin-inline: auto; }
+.painel-tela .page-header { padding: 0 0 20px; }
+.painel { display: flex; flex-direction: column; gap: 32px; }
 #principal.entra { animation: grin-fade var(--dur) var(--ease); }
 #principal.entra .painel { animation: grin-rise var(--dur-slow) var(--ease); }
 .painel h2 { font-size: var(--text-lg); font-weight: var(--weight-semibold); margin: 0; }
@@ -3799,10 +3802,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .rosca-leg { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; font-size: var(--text-sm); }
 .rosca-leg li { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 8px; }
 .rosca-leg i { width: 10px; height: 10px; border-radius: 3px; display: block; }
-.painel-hist { list-style: none; margin: 12px 0 0; padding: 0; }
-.painel-hist li { display: grid; grid-template-columns: 16px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border-soft); font-size: var(--text-sm); }
-.painel-hist li svg { color: var(--muted-foreground); }
-.painel-hist li span:last-child { color: var(--muted-foreground); }
+.painel-hist { margin-top: 12px; }
+.painel-hist table { table-layout: fixed; width: 100%; }
+.painel-hist .table td { white-space: normal; overflow-wrap: anywhere; padding-block: 10px; }
+.painel-hist .table td:first-child { color: var(--muted-foreground); }
 @media (max-width: 900px) { .roscas { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { #principal.entra, #principal.entra .painel, #principal.entra .rosca-arco { animation: none; } }
 .sidebar .nav-heading { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* nome da tabela importada como título do grupo */
@@ -4788,7 +4791,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.12.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.12.1'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5207,12 +5210,12 @@ function htmlPainel() {
       <div class="rosca-info"><ul class="rosca-leg">${['critico', 'atencao', 'info', 'ok'].map(n => `<li><i style="background:${COR[n]}"></i>${ROT[n]}<b class="tabular">${fmtInt(d.c[n])}</b></li>`).join('')}</ul></div></div>`; };
   const hoje = new Date().toDateString(), quando = t => { const d = new Date(t); return d.toDateString() === hoje ? pad(d.getHours()) + ':' + pad(d.getMinutes()) : pad(d.getDate()) + '/' + pad(d.getMonth() + 1); };
   const ult = (P.log || []).slice(-4).reverse();
-  return `<div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>${esc(P.nome)}</h1></div><div class="page-meta"><span>${dados.map(d => plural(d.vivas, d.k === 'empresas' ? 'empresa' : d.k === 'pessoas' ? 'pessoa' : 'linha', d.k === 'empresas' ? 'empresas' : d.k === 'pessoas' ? 'pessoas' : 'linhas')).join(' e ')}</span><span class="salvo" id="salvo">${textoSalvo()}</span></div></div><div class="toolbar">${btnExportar()}</div></div></div>
+  return `<div class="painel-tela"><div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>${esc(P.nome)}</h1></div><div class="page-meta"><span>${dados.map(d => plural(d.vivas, d.k === 'empresas' ? 'empresa' : d.k === 'pessoas' ? 'pessoa' : 'linha', d.k === 'empresas' ? 'empresas' : d.k === 'pessoas' ? 'pessoas' : 'linhas')).join(' e ')}</span><span class="salvo" id="salvo">${textoSalvo()}</span></div></div><div class="toolbar">${btnExportar()}</div></div></div>
   <div class="painel">
     <section><h2>Saúde da tabela</h2><div class="roscas">${dados.map(rosca).join('')}</div></section>
-    <section><h2>Últimas alterações</h2>${ult.length ? `<ul class="painel-hist">${ult.map(e => `<li>${ic('lapis', 14)}<span>${esc(e.acao)}</span><span class="tabular">${quando(e.em)}</span></li>`).join('')}</ul>` : '<p class="sub" style="margin:8px 0 0">Sem alterações desde a carga.</p>'}
+    <section><h2>Últimas alterações</h2>${ult.length ? `<div class="table-wrap painel-hist"><table class="table"><colgroup><col style="width:96px"><col><col style="width:96px"></colgroup><thead><tr><th>Quando</th><th>Alteração</th><th class="numeric">Células</th></tr></thead><tbody>${ult.map(e => `<tr><td class="tabular">${quando(e.em)}</td><td>${esc(e.acao)}</td><td class="numeric tabular">${e.itens.length ? fmtInt(e.itens.length) : '–'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="sub" style="margin:8px 0 0">Sem alterações desde a carga.</p>'}
       <button type="button" class="link" data-a="ir" data-tela="historico" style="margin-top:12px">Ver o histórico</button></section>
-  </div>`;
+  </div></div>`;
 }
 function htmlInicio() {
   const s = S.sessao;
@@ -6001,7 +6004,7 @@ function carregar() {
   P = { nome: imp.nome, planilha: imp.tipo === 'xlsx' ? imp.folhas[imp.planilha].nome : '', combinado: comb, t: comb ? sep.t : { tabela: novaTabela('tabela', imp.modelo, colunasDe(imp, imp.modelo, ''), linhas) } };
   if (comb) { sincronizarPessoas(); sincronizarVinculo('financeiro'); contarPessoas(); }
   for (const T of Object.values(P.t)) larguras(T.cols, T.rows);
-  S.imp = null; S.tela = 'tabela'; S.sessao = null;
+  S.imp = null; S.tela = 'painel'; S.sessao = null; // ao abrir um arquivo, a tela inicial é a visão geral
   Object.assign(S, VISTA_PADRAO(), { ent: comb ? 'pessoas' : 'tabela', vistas: {}, gaveta: null, trocando: null, hist: [], refazer: [], topo: true, histAberto: new Set(), histPag: 1 });
   analisarTudo();
   P.inicio = Object.fromEntries(Object.keys(P.t).map(k => { const a = cache(k).A; return [k, { linhas: P.t[k].rows.length, comProblema: a.comProblema, grupos: a.grupos.length, tipos: Object.fromEntries([...a.tipos].map(([rot, t]) => [rot, [t.n, t.nivel]])) }]; })); // para o Resumo da limpeza
@@ -6289,7 +6292,7 @@ const AC = { // cliques: data-a="nome"
   importarOutro: () => $('#arquivo').click(), // a confirmação vem ao carregar, quando a tabela atual seria substituída
   nada: () => { },
   exemplo: async () => { S.carregando = 'Preparando o exemplo…'; draw(); try { await abrirMapeamento(await lerArquivo(new TextEncoder().encode(exemploCSV()).buffer, EXEMPLO_NOME)); } catch (e) { console.error(e); } S.carregando = ''; if (S.imp) AC.carregar(); else render(); }, // o exemplo abre direto na tabela, sem as perguntas da importação
-  continuarSessao: () => { const s = S.sessao; if (!s) return; P = s.dados; migrarSessao(); S.sessao = null; Object.assign(S, VISTA_PADRAO(), { tela: 'tabela', ent: Object.keys(P.t)[0], vistas: {}, salvo: 'ok', topo: true, histAberto: new Set(), histPag: 1 }); analisarTudo(); registrar('Sessão retomada'); render(); },
+  continuarSessao: () => { const s = S.sessao; if (!s) return; P = s.dados; migrarSessao(); S.sessao = null; Object.assign(S, VISTA_PADRAO(), { tela: 'painel', ent: Object.keys(P.t)[0], vistas: {}, salvo: 'ok', topo: true, histAberto: new Set(), histPag: 1 }); analisarTudo(); registrar('Sessão retomada'); render(); },
   descartarSessao: () => confirmar('Descartar a sessão salva?', 'A cópia guardada neste navegador será apagada.', 'Descartar', true, () => { apagarSessao(); S.sessao = null; render(); }),
   fechar: () => confirmar('Fechar a tabela?', 'A cópia guardada neste navegador e o histórico de alterações serão apagados. A exportação guarda uma cópia antes.', 'Fechar tabela', true, fecharTabela, true),
   logo: () => { S.tela = P && S.tela !== 'mapear' ? 'painel' : (S.tela === 'mapear' ? 'mapear' : 'inicio'); S.gaveta = null; S.pop = null; render(); },
@@ -6641,6 +6644,8 @@ const TOUR = [
       'Quer conhecer o básico? O tour leva poucos minutos e usa uma planilha de exemplo.'] },
   { titulo: 'Dados de exemplo', texto: 'Uma lista de inscritos com os erros mais comuns.',
     acao: 'Clique em abra os dados de exemplo', alvo: ['#app [data-a="exemplo"]'], tarefa: () => !!P && S.tela !== 'inicio' && S.tela !== 'mapear' },
+  { titulo: 'Visão geral', texto: 'Ao abrir um arquivo, o Laika mostra a saúde de cada tabela e as últimas alterações. O logo volta a esta tela.', alvo: ['#app .roscas', '#app .painel'] },
+  { titulo: 'Pessoas', texto: 'Cada tabela fica na barra lateral.', acao: 'Clique em Pessoas, na barra lateral', alvo: ['.sidebar [data-tela="tabela"][data-ent="pessoas"]', '.sidebar [data-tela="tabela"]'], clique: true, tarefa: () => S.tela === 'tabela' },
   { titulo: 'Tabela', texto: 'Cada linha é um registro. Vermelho indica problema crítico; amarelo, atenção.', alvo: ['#app .wrap'] },
   { titulo: 'Saúde', texto: 'O problema mais grave de cada linha. O ✓ ao lado marca as linhas já conferidas.', alvo: ['#app .wrap thead th:nth-child(2)'] },
   { titulo: 'Abrir uma linha', texto: 'Os problemas da linha aparecem junto de cada campo.',

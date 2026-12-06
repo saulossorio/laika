@@ -2,6 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.12.1] - 2026-12-06
+
+### Alterado
+- **Arquivo abre na visão geral.** Ao carregar uma planilha ou retomar a sessão, a primeira tela é a visão geral, não mais a tabela de Pessoas. O tour ganhou os passos Visão geral e Pessoas.
+- **Visão geral centrada.** O conteúdo fica numa coluna de até 900 px, no centro da área principal.
+- **Últimas alterações em tabela.** Colunas Quando, Alteração e Células.
+
 ## [1.12.0] - 2026-12-06
 
 ### Alterado
