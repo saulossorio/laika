@@ -2,6 +2,10 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.9.8] - 2026-12-06
+### Alterado
+- Grin 3.19 → 3.20: barras de rolagem finas, em cinza de baixo contraste e sem trilho.
+
 ## [1.9.7] - 2026-12-05
 
 ### Adicionado
