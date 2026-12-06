@@ -3777,6 +3777,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 /* Painel de filtro e de colunas (menu do Grin com listas que rolam) */
 .laika-pop { position: fixed; gap: 6px; overflow: hidden; }
+.sidebar .nav-heading { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* nome da tabela importada como título do grupo */
+.laika-pop .menu-header { display: flex; align-items: center; gap: 6px; padding: 8px 10px 4px; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
+.laika-pop .menu-header.crit { color: var(--crit-fg); } .laika-pop .menu-header.warn { color: var(--warn-fg); } .laika-pop .menu-header.info { color: var(--info-fg); }
 .laika-pop.filter-panel { overflow: auto; gap: 16px; }
 .laika-pop .menu-header.row { flex-wrap: nowrap; padding: 4px 6px; color: var(--foreground); }
 .laika-pop .input, .laika-pop .select { flex-shrink: 0; }
@@ -4675,7 +4678,7 @@ function baixar(blob, nome) {
 
 /* ---------- 6. Estado, histórico e gravação no navegador ---------- */
 /* Busca, filtros, ordem, seleção e página: cada tabela guarda os seus (S.vistas) ao trocar de tabela */
-const VISTA_PADRAO = () => ({ q: '', qIn: '', filtros: [], soProblemas: false, naoConferidas: false, verExcluidas: false, probs: [], ord: [], pagina: 1, sel: new Set(), dupMotivo: null, dupPag: 1 });
+const VISTA_PADRAO = () => ({ q: '', qIn: '', filtros: [], soProblemas: false, naoConferidas: false, verExcluidas: false, probs: [], ord: [], pagina: 1, sel: new Set(), dupMotivos: [], dupPag: 1 });
 const S = { // estado da tela
   tela: 'inicio', imp: null, carregando: '', sessao: null, salvo: '', arrastando: false, ent: 'tabela', vistas: {}, ...VISTA_PADRAO(),
   tamanho: +(lerLS('laika-tamanho') || 50), densidade: lerLS('laika-densidade') || 'compacta',
@@ -4687,7 +4690,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.9.8'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.10.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5037,6 +5040,7 @@ function draw() {
   const foco = ae && ae.id ? { id: ae.id, v: ae.value, v0: ae.getAttribute('data-v0'), s: ae.selectionStart, e: ae.selectionEnd } : null;
   const rolagem = [...document.querySelectorAll('[data-scroll]')].map(el => [el.dataset.scroll, el.scrollTop, el.scrollLeft]);
   $('#app').dataset.density = S.densidade === 'compacta' ? 'compact' : 'comfortable';
+  if (P && P.combinado && S.ent === 'financeiro') trocarEnt('pessoas'); // Dados financeiros saiu da navegação (06/12/2026)
   $('#app').innerHTML = htmlApp();
   for (const [k, t, l] of rolagem) { const el = document.querySelector('[data-scroll="' + k + '"]'); if (el) { el.scrollTop = S.topo && (k === 'tabela' || k === 'dups') ? 0 : t; el.scrollLeft = l; } }
   S.topo = false;
@@ -5067,15 +5071,16 @@ function htmlLateral() {
   if (P && S.tela !== 'mapear') {
     const soma = f => Object.keys(P.t).reduce((s, k) => s + f(cache(k).A), 0), crit = soma(a => a.cont.critico), grupos = soma(a => a.grupos.length);
     const qtd = k => { const n = P.t[k].rows.filter(r => !r.del).length; return `<span class="nav-count" title="${plural(n, 'registro', 'registros')}">${fmtInt(n)}</span>`; };
-    const tabelas = P.combinado ? nav('tabela', 'Pessoas', 'pessoas', qtd('pessoas'), 'pessoas') + nav('tabela', 'Empresas', 'empresas', qtd('empresas'), 'empresas') + (P.t.financeiro ? nav('tabela', 'Dados financeiros', 'financeiro', qtd('financeiro'), 'financeiro') : '') : nav('tabela', 'Tabela', 'tabela');
+    const tabelas = P.combinado ? nav('tabela', 'Pessoas', 'pessoas', qtd('pessoas'), 'pessoas') + nav('tabela', 'Empresas', 'empresas', qtd('empresas'), 'empresas') : nav('tabela', 'Tabela', 'tabela');
     const nLog = (P.log || []).length;
-    itens = tabelas + nav('revisao', 'Revisão', 'revisao', cont(crit, plural(crit, 'registro crítico', 'registros críticos'))) + nav('duplicados', 'Duplicados', 'duplicados', cont(grupos, plural(grupos, 'grupo', 'grupos') + ' de duplicados'))
-      + nav('historico', 'Histórico', 'historico', nLog ? `<span class="nav-count" title="${plural(nLog, 'registro', 'registros')} no histórico">${fmtInt(nLog)}</span>` : '');
-    pe = `<button type="button" class="nav-item small" data-a="importarOutro"${rot('Importar outro arquivo')}>${ic('importar')}<span class="label">Importar outro arquivo</span></button><button type="button" class="nav-item small" data-a="fechar"${rot('Fechar tabela')}>${ic('x')}<span class="label">Fechar tabela</span></button>`;
+    // como o Canis: Revisão e Duplicados no alto; depois o nome da tabela importada como título, com Pessoas e Empresas (06/12/2026)
+    itens = nav('revisao', 'Revisão', 'revisao', cont(crit, plural(crit, 'registro crítico', 'registros críticos'))) + nav('duplicados', 'Duplicados', 'duplicados', cont(grupos, plural(grupos, 'grupo', 'grupos') + ' de duplicados'))
+      + `<span class="nav-heading" title="${esc(P.nome)}">${esc(P.nome)}</span>` + tabelas;
+    pe = `<button type="button" class="nav-item small" data-a="ir" data-tela="historico"${S.tela === 'historico' ? ' aria-current="page"' : ''}>${ic('historico')}<span class="label">Histórico</span>${nLog ? `<span class="nav-count" title="${plural(nLog, 'registro', 'registros')} no histórico">${fmtInt(nLog)}</span>` : ''}</button>`;
   } else itens = `<button type="button" class="nav-item" aria-current="page" data-a="ir" data-tela="${S.tela}"${rot(rotuloImport())}>${ic('importar')}<span class="label">${rotuloImport()}</span></button>`;
   // painel Ajuda do Grin: o tour e, no fim, a assinatura
   const aj = document.getElementById('ajuda');
-  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button><button type="button" class="menu-item" data-clear-cache>${Grin.icon('brush-cleaning')}<span class="menu-label">Limpar cache<small>Apaga a cópia da página guardada pelo navegador e recarrega; os dados salvos ficam</small></span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.20</a></span></div>`;
+  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button>${P && S.tela !== 'mapear' ? `<button type="button" class="menu-item" data-a="fechar">${ic('x')}<span class="menu-label">Fechar tabela<small>Apaga a cópia guardada neste navegador e volta à importação</small></span></button>` : ''}<button type="button" class="menu-item" data-clear-cache>${Grin.icon('brush-cleaning')}<span class="menu-label">Limpar cache<small>Apaga a cópia da página guardada pelo navegador e recarrega; os dados salvos ficam</small></span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.20</a></span></div>`;
   return `<nav class="sidebar" id="lateral" aria-label="Navegação principal"><div class="app-logo">${marca}<span>Laika</span><span class="tag">${VERSAO}</span></div>${itens}<div class="sidebar-footer">${pe}<button type="button" class="nav-item small" data-popover="ajuda" aria-expanded="false">${ic('ajuda')}<span class="label">Ajuda</span></button><button type="button" class="nav-item small" data-theme-toggle>${ic(tema === 'dark' ? 'sol' : 'lua')}<span class="label">${tema === 'dark' ? 'Tema claro' : 'Tema escuro'}</span></button><button type="button" class="nav-item small" data-popover="aparencia" aria-expanded="false">${ic('ajustes')}<span class="label">Aparência</span></button></div></nav>`;
 }
 // Arquivo aberto e desfazer/refazer: no cabeçalho de cada tela de trabalho (Grin: as telas do app não têm barra superior)
@@ -5274,8 +5279,8 @@ const tituloDe = T => MODELOS[T.modelo].titulo || P.nome.replace(/\.[^.]+$/, '')
 const tituloTabela = () => tituloDe(D);
 function abasEnt(n, dica) { // Revisão e Duplicados no modelo combinado: escolher entre Pessoas e Empresas
   if (!P.combinado) return '';
-  // só ícone e contagem: o nome da tabela fica no tooltip, para os filtros caberem em duas linhas (Grin 2.47, Busca e filtros)
-  return `<div class="types" role="group" aria-label="Tabela">${ordemTabelas().map(k => { const x = n(cache(k).A), nome = MODELOS[k].titulo; return `<button type="button" class="btn" aria-pressed="${S.ent === k}" data-a="ent" data-ent="${k}" aria-label="${nome}, ${plural(x, ...dica)}" data-tooltip="${nome}: ${plural(x, ...dica)}">${ic(k)}<span class="count-inline">${fmtInt(x)}</span></button>`; }).join('')}</div>`;
+  // ícone, nome e contagem; Dados financeiros saiu da Revisão e dos Duplicados (pedido do dono do produto, 06/12/2026)
+  return `<div class="types" role="group" aria-label="Tabela">${ordemTabelas().filter(k => k !== 'financeiro').map(k => { const x = n(cache(k).A), nome = MODELOS[k].titulo; return `<button type="button" class="btn" aria-pressed="${S.ent === k}" data-a="ent" data-ent="${k}" title="${nome}: ${plural(x, ...dica)}">${ic(k)}${nome}<span class="count-inline">${fmtInt(x)}</span></button>`; }).join('')}</div>`;
 }
 function htmlLista() {
   S.probs = S.probs.filter(p => A.tipos.has(p)); // o tipo some do filtro junto com o último problema dele
@@ -5285,7 +5290,7 @@ function htmlLista() {
   const vivas = D.rows.filter(r => !r.del).length, excluidas = D.rows.length - vivas, editadas = D.rows.filter(r => !r.del && Object.keys(r.o).length).length;
   const conferidas = D.rows.filter(r => !r.del && r.conf).length;
   const filtrando = S.filtros.length || S.q || S.soProblemas || S.naoConferidas || S.probs.length || S.verExcluidas;
-  const contagem = revisao ? plural(total, 'linha com problema', 'linhas com problemas') + (S.probs.length || S.filtros.length || S.q || S.naoConferidas ? ' no filtro' : '')
+  const contagem = revisao ? ''
     : filtrando ? fmtInt(total) + ' de ' + plural(S.verExcluidas ? D.rows.length : vivas, 'linha', 'linhas')
     : [plural(vivas, 'linha', 'linhas'), A.comProblema ? plural(A.comProblema, 'com problema', 'com problemas') : 'nenhum problema', editadas ? plural(editadas, 'editada', 'editadas') : '', excluidas ? plural(excluidas, 'excluída', 'excluídas') : '', conferidas ? plural(conferidas, 'conferida', 'conferidas') + ' de ' + fmtInt(vivas) : ''].filter(Boolean).join(' · ');
   // resumo da Revisão: níveis e tipos de problema, clicáveis (como no protótipo)
@@ -5390,10 +5395,14 @@ function rotuloFiltro(f) {
 /* Duplicados: grupos de linhas parecidas, para comparar e mesclar à mão */
 function htmlDuplicados() {
   const motivos = new Map(); for (const g of A.grupos) for (const [m, n] of g.motivos) { const x = motivos.get(m) || { n: 0, nivel: null }; x.n++; x.nivel = maior(x.nivel, n); motivos.set(m, x); }
-  const gs = S.dupMotivo ? A.grupos.filter(g => g.motivos.has(S.dupMotivo)) : A.grupos, porPag = 20;
+  S.dupMotivos = (S.dupMotivos || []).filter(m => motivos.has(m));
+  const gs = S.dupMotivos.length ? A.grupos.filter(g => S.dupMotivos.some(m => g.motivos.has(m))) : A.grupos, porPag = 20;
   const paginas = Math.max(1, Math.ceil(gs.length / porPag)); if (S.dupPag > paginas) S.dupPag = paginas;
   const lista = gs.slice((S.dupPag - 1) * porPag, S.dupPag * porPag), nLinhas = A.grupos.reduce((s, g) => s + g.ids.length, 0);
-  const filtros = A.grupos.length ? `<div class="types"><button type="button" class="btn" aria-pressed="${!S.dupMotivo}" data-a="dupMotivo" data-m="">Todos <span class="count-inline">${fmtInt(A.grupos.length)}</span></button>${[...motivos].map(([m, x]) => `<button type="button" class="btn" aria-pressed="${S.dupMotivo === m}" data-a="dupMotivo" data-m="${esc(m)}"><span class="dot ${TOM[x.nivel]}"></span>${esc(m)} <span class="count-inline">${fmtInt(x.n)}</span></button>`).join('')}</div>` : '';
+  // Tipos de duplicado: um menu de escolha múltipla por nível, como Tipos de problema; os escolhidos aparecem à direita do botão
+  const nSel = S.dupMotivos.length;
+  const filtros = A.grupos.length ? `<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-a="menuDup" aria-haspopup="menu">${ic('duplicados')}Tipos de duplicado${nSel ? `<span class="count-inline">${nSel}</span>` : ''}</button>${S.dupMotivos.map(m => `<span class="chip"><span class="chip-label">${esc(m)}</span><button type="button" class="chip-remove" data-a="tirarDup" data-m="${esc(m)}" aria-label="Remover filtro ${esc(m)}">${ic('x')}</button></span>`).join('')}</div>` : '';
+  S._dupMotivos = motivos;
   return `<div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>Duplicados</h1></div>${metaArquivo(plural(A.grupos.length, 'grupo', 'grupos') + ' · ' + plural(nLinhas, 'linha', 'linhas'))}</div><div class="toolbar">${btnsHistorico()}${btnExportar()}</div></div>${(() => { const ents = abasEnt(a => a.grupos.length, ['grupo de duplicados', 'grupos de duplicados']); return ents || filtros ? `<div class="row filtros-rev">${ents}${ents && filtros ? '<span class="divider-v"></span>' : ''}${filtros}</div>` : ''; })()}
       <p class="sub" style="margin:0 0 12px;line-height:1.5">Nada é mesclado sozinho. As linhas ficam lado a lado, com a escolha do valor de cada campo. Linhas que não são a mesma pessoa ou empresa ficam marcadas com “Não são duplicados”.${P.combinado && D.k === 'empresas' ? ' Ao mesclar empresas, as pessoas e os dados financeiros delas passam para a empresa que fica.' : ''}</p></div>
     <div class="dups" data-scroll="dups">${lista.length ? lista.map(cartaoGrupo).join('') : `<div class="empty-state"><span class="empty-state-icon">${ic('ok', 24)}</span><h3>Nenhum duplicado encontrado.</h3></div>`}</div>
@@ -5790,6 +5799,10 @@ function htmlPop() {
     const situacao = (!revisao ? op('fSoProblemas', S.soProblemas, 'Com problemas', A.comProblema) : '') + op('fNaoConferidas', S.naoConferidas, 'Não conferidas', naoConf) + (excl ? op('fExcluidas', S.verExcluidas, 'Mostrar excluídas', excl) : '');
     const niveis = ['critico', 'atencao', 'info'].filter(n => A.cont[n]).map(n => `<fieldset class="filter-group"><legend class="${TOM[n]}">${icNivel(n, 14)}${NIVEL[n]}</legend>${tiposDoNivel(n).map(t => op('nivelTipo', S.probs.includes(t), esc(t), A.tipos.get(t).n, ` data-p="${esc(t)}"`)).join('')}</fieldset>`).join('');
     return `<div class="popover filter-panel open laika-pop" role="dialog" aria-label="Filtros" data-draggable${p.movido ? ' data-moved' : ''} style="left:${x}px;top:${p.y}px;max-height:calc(100vh - ${p.y + 12}px)"><div class="popover-title">Filtros<button type="button" class="btn icon xs ghost" data-a="fecharPop" aria-label="Fechar">${ic('x')}</button></div><fieldset class="filter-group"><legend>Situação</legend>${situacao}</fieldset>${niveis}<div class="popover-footer"><button type="button" class="btn sm" data-a="novoFiltro" data-pop-anchor>${ic('mais')}<span>Filtro por coluna</span></button><span class="spacer"></span><button type="button" class="link" data-a="limparTudo">Limpar filtros</button></div></div>`;
+  }
+  if (p.tipo === 'dup') {
+    const mot = S._dupMotivos || new Map(), por = n => [...mot].filter(([, x]) => x.nivel === n);
+    return caixa(`<div class="menu-list" role="group" aria-label="Tipos de duplicado">${['critico', 'atencao', 'info'].filter(n => por(n).length).map(n => `<div class="menu-header ${TOM[n]}">${icNivel(n, 14)}${NIVEL[n]}</div>${por(n).map(([m, x]) => `<label class="menu-item"><input type="checkbox" data-ch="dupTipo" data-m="${esc(m)}"${S.dupMotivos.includes(m) ? ' checked' : ''}><span class="menu-label">${esc(m)}</span><span class="count-inline">${fmtInt(x.n)}</span></label>`).join('')}`).join('')}</div>`);
   }
   if (p.tipo === 'nivel') {
     const ts = tiposDoNivel(p.n), sel = ts.filter(t => S.probs.includes(t)).length;
@@ -6275,7 +6288,8 @@ const AC = { // cliques: data-a="nome"
   loteMesclar: () => abrirMescla(D.rows.filter(r => S.sel.has(r.id) && !r.del).map(r => r.id)),
   loteEditar: () => abrirFerramentas('sel'),
   loteExportar: () => abrirExportar('sel'),
-  dupMotivo: el => { S.dupMotivo = el.dataset.m || null; S.dupPag = 1; S.topo = true; render(); },
+  menuDup: el => abrirPop(el, { tipo: 'dup' }),
+  tirarDup: el => { S.dupMotivos = S.dupMotivos.filter(m => m !== el.dataset.m); S.dupPag = 1; S.topo = true; render(); },
   dupPagina: el => { S.dupPag += +el.dataset.d; S.topo = true; render(); },
   abrirMescla: el => abrirMescla(el.dataset.ids.split(',').map(Number)),
   naoDup: el => marcarNaoDup(el.dataset.ids.split(',').map(Number), el.dataset.so ? +el.dataset.so : null),
@@ -6319,6 +6333,7 @@ const CH = { // mudanças em campos de formulário: data-ch="nome"
   fSoProblemas: () => { S.soProblemas = !S.soProblemas; mudouVista(); },
   fNaoConferidas: () => { S.naoConferidas = !S.naoConferidas; mudouVista(); },
   fExcluidas: () => { S.verExcluidas = !S.verExcluidas; mudouVista(); },
+  dupTipo: el => { const m = el.dataset.m; S.dupMotivos = S.dupMotivos.includes(m) ? S.dupMotivos.filter(x => x !== m) : [...S.dupMotivos, m]; S.dupPag = 1; render(); },
   nivelTipo: el => { const t = el.dataset.p; S.probs = S.probs.includes(t) ? S.probs.filter(x => x !== t) : [...S.probs, t]; mudouVista(); },
   pcLinha: el => { D.verLinha = el.checked; S.foco = 'pc-linha'; salvarDepois(); render(); },
   pcVis: el => { if (el.checked) D.ocultas.delete(el.dataset.k); else D.ocultas.add(el.dataset.k); salvarDepois(); render(); },

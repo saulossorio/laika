@@ -2,6 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.10.0] - 2026-12-06
+
+### Alterado
+- **Barra lateral como a do Canis.** No alto, Revisão e Duplicados; depois o nome da tabela importada como título, com Pessoas e Empresas. Histórico vai para o rodapé, acima de Ajuda. Saem Dados financeiros e Importar outro arquivo; Fechar tabela passa para o menu Ajuda.
+- **Revisão e Duplicados.** Os botões de tabela mostram o nome (Pessoas, Empresas) além do ícone, e Dados financeiros sai deles. A Revisão não repete mais "N linhas com problemas" sob o título.
+- **Tipos de duplicado.** "Todos", "Mesmo nome" e "Mesmo e-mail" viram um menu só, de escolha múltipla por nível, como Tipos de problema; os tipos escolhidos aparecem à direita do botão, cada um com o X para tirar.
+
 ## [1.9.8] - 2026-12-06
 ### Alterado
 - Grin 3.19 → 3.20: barras de rolagem finas, em cinza de baixo contraste e sem trilho.
