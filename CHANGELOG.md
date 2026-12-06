@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.11.0] - 2026-12-06
+
+### Adicionado
+- **Visão geral da tabela.** Com uma tabela carregada, o logo do Laika abre a visão geral: a saúde de Pessoas e de Empresas em duas roscas lado a lado (Crítico, Atenção, Observação e Sem problema, nas cores do Grin), as últimas alterações e o próximo passo, com o botão que leva até ele. Cabe na altura da janela. Sem tabela, o logo leva à importação.
+- **Troca de tela com movimento.** O conteúdo de cada tela nova entra com o movimento do Grin, uma vez só por troca.
+
 ## [1.10.0] - 2026-12-06
 
 ### Alterado

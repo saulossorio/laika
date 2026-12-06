@@ -3777,6 +3777,32 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 /* Painel de filtro e de colunas (menu do Grin com listas que rolam) */
 .laika-pop { position: fixed; gap: 6px; overflow: hidden; }
+/* Visão geral (logo com tabela carregada): roscas de saúde, últimas alterações e próximo passo, na altura da janela */
+.painel { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 40px; padding: 8px var(--page-x, 56px) 32px; align-items: start; }
+#principal.entra { animation: grin-fade var(--dur) var(--ease); }
+#principal.entra .painel { animation: grin-rise var(--dur-slow) var(--ease); }
+.painel h2 { font-size: var(--text-base); font-weight: var(--weight-semibold); margin: 0; }
+.roscas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 14px; }
+.rosca { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.rosca-info { width: 100%; max-width: 300px; }
+.rosca-leg li { white-space: nowrap; }
+#principal.entra .rosca-arco { animation: rosca-entra 700ms var(--ease) both; }
+@keyframes rosca-entra { from { stroke-dasharray: 0 999; } }
+.rosca-tit { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 8px; }
+.rosca-leg { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: var(--text-sm); }
+.rosca-leg li { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 8px; }
+.rosca-leg i { width: 10px; height: 10px; border-radius: 3px; display: block; }
+.painel-hist { list-style: none; margin: 8px 0 0; padding: 0; }
+.painel-hist li { display: grid; grid-template-columns: 16px 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--border-soft); font-size: var(--text-sm); }
+.painel-hist li svg { color: var(--muted-foreground); }
+.painel-hist li span:last-child { color: var(--muted-foreground); }
+.painel-passo { padding: 24px; }
+.painel-passo > .btn { width: 100%; justify-content: center; }
+.painel-passos { margin-top: 12px; }
+.painel-p { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border-soft); }
+.painel-p .mut { color: var(--muted-foreground); display: inline-flex; }
+@media (max-width: 1000px) { .painel { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { #principal.entra, #principal.entra .painel, #principal.entra .rosca-arco { animation: none; } }
 .sidebar .nav-heading { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* nome da tabela importada como título do grupo */
 .laika-pop .menu-header { display: flex; align-items: center; gap: 6px; padding: 8px 10px 4px; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
 .laika-pop .menu-header.crit { color: var(--crit-fg); } .laika-pop .menu-header.warn { color: var(--warn-fg); } .laika-pop .menu-header.info { color: var(--info-fg); }
@@ -4690,7 +4716,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.10.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.11.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5042,6 +5068,7 @@ function draw() {
   $('#app').dataset.density = S.densidade === 'compacta' ? 'compact' : 'comfortable';
   if (P && P.combinado && S.ent === 'financeiro') trocarEnt('pessoas'); // Dados financeiros saiu da navegação (06/12/2026)
   $('#app').innerHTML = htmlApp();
+  { const tk = S.tela + '|' + S.ent; if (tk !== draw.ultima) { draw.ultima = tk; const m = document.getElementById('principal'); if (m && !matchMedia('(prefers-reduced-motion: reduce)').matches) m.classList.add('entra'); } } // troca de tela: o conteúdo novo entra com o movimento do Grin, uma vez só
   for (const [k, t, l] of rolagem) { const el = document.querySelector('[data-scroll="' + k + '"]'); if (el) { el.scrollTop = S.topo && (k === 'tabela' || k === 'dups') ? 0 : t; el.scrollLeft = l; } }
   S.topo = false;
   if (S.foco) { const el = document.getElementById(S.foco); S.foco = null; if (el) { el.focus(); if (el.select && el.type === 'text') el.select(); } }
@@ -5058,9 +5085,10 @@ function draw() {
   const pt = document.getElementById('pn-todos'); if (pt) pt.indeterminate = pt.dataset.ind === '1';
 }
 function htmlApp() {
-  const telas = { inicio: htmlInicio, mapear: htmlMapear, tabela: htmlLista, revisao: htmlLista, duplicados: htmlDuplicados, historico: htmlHistorico };
+  const telas = { painel: htmlPainel, inicio: htmlInicio, mapear: htmlMapear, tabela: htmlLista, revisao: htmlLista, duplicados: htmlDuplicados, historico: htmlHistorico };
   return `<div class="app"${S.dlg || S.gaveta ? ' inert' : ''}>${htmlLateral()}<div class="app-main"><main class="main" id="principal">${telas[S.tela]()}</main></div></div>${htmlGaveta()}${htmlDialogo()}${htmlPop()}${htmlAvisos()}${S.carregando ? `<div class="loading-overlay" role="status"><div class="loading-overlay-card"><span class="spinner" aria-hidden="true"></span>${esc(S.carregando)}</div></div>` : ''}`;
 }
+document.addEventListener('keydown', e => { const l = e.target.closest?.('.app-logo[role="button"]'); if (l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); l.click(); } });
 const MARCA = '<svg viewBox="0 0 102 58.89" aria-hidden="true" focusable="false"><polygon points="0,29.44 34,29.44 17,0"/><polygon points="68,29.44 102,29.44 85,0"/><polygon points="34,29.44 68,29.44 51,58.89"/></svg>'; // três triângulos iguais: orelhas e rosto
 function htmlLateral() {
   const marca = MARCA.replace('<svg ', '<svg class="app-logo-mark" ');
@@ -5081,7 +5109,7 @@ function htmlLateral() {
   // painel Ajuda do Grin: o tour e, no fim, a assinatura
   const aj = document.getElementById('ajuda');
   if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button>${P && S.tela !== 'mapear' ? `<button type="button" class="menu-item" data-a="fechar">${ic('x')}<span class="menu-label">Fechar tabela<small>Apaga a cópia guardada neste navegador e volta à importação</small></span></button>` : ''}<button type="button" class="menu-item" data-clear-cache>${Grin.icon('brush-cleaning')}<span class="menu-label">Limpar cache<small>Apaga a cópia da página guardada pelo navegador e recarrega; os dados salvos ficam</small></span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.20</a></span></div>`;
-  return `<nav class="sidebar" id="lateral" aria-label="Navegação principal"><div class="app-logo">${marca}<span>Laika</span><span class="tag">${VERSAO}</span></div>${itens}<div class="sidebar-footer">${pe}<button type="button" class="nav-item small" data-popover="ajuda" aria-expanded="false">${ic('ajuda')}<span class="label">Ajuda</span></button><button type="button" class="nav-item small" data-theme-toggle>${ic(tema === 'dark' ? 'sol' : 'lua')}<span class="label">${tema === 'dark' ? 'Tema claro' : 'Tema escuro'}</span></button><button type="button" class="nav-item small" data-popover="aparencia" aria-expanded="false">${ic('ajustes')}<span class="label">Aparência</span></button></div></nav>`;
+  return `<nav class="sidebar" id="lateral" aria-label="Navegação principal"><a class="app-logo" role="button" tabindex="0" data-a="logo" aria-label="Laika, visão geral da tabela">${marca}<span>Laika</span><span class="tag">${VERSAO}</span></a>${itens}<div class="sidebar-footer">${pe}<button type="button" class="nav-item small" data-popover="ajuda" aria-expanded="false">${ic('ajuda')}<span class="label">Ajuda</span></button><button type="button" class="nav-item small" data-theme-toggle>${ic(tema === 'dark' ? 'sol' : 'lua')}<span class="label">${tema === 'dark' ? 'Tema claro' : 'Tema escuro'}</span></button><button type="button" class="nav-item small" data-popover="aparencia" aria-expanded="false">${ic('ajustes')}<span class="label">Aparência</span></button></div></nav>`;
 }
 // Arquivo aberto e desfazer/refazer: no cabeçalho de cada tela de trabalho (Grin: as telas do app não têm barra superior)
 // linha de dados sob o título (Grin 3.0, .page-meta): arquivo, contagem e gravação, com altura fixa
@@ -5095,6 +5123,30 @@ function btnsHistorico() {
 }
 const btnExportar = () => `<button type="button" class="btn primary" data-a="exportar">${ic('exportar')}<span>Exportar</span></button>`;
 
+/* Visão geral da tabela importada (logo da barra lateral, com tabela carregada): saúde de Pessoas e Empresas em rosca,
+   o próximo passo e as últimas alterações. Cabe na altura da janela. */
+function htmlPainel() {
+  const ks = P.combinado ? ['pessoas', 'empresas'].filter(k => P.t[k]) : Object.keys(P.t).slice(0, 2);
+  const COR = { critico: 'var(--crit-solid)', atencao: 'var(--warn-solid)', info: 'var(--info-fg)', ok: 'var(--primary)' };
+  const ROT = { critico: 'Crítico', atencao: 'Atenção', info: 'Observação', ok: 'Sem problema' };
+  const dados = ks.map(k => { const a = cache(k).A, vivas = P.t[k].rows.filter(r => !r.del).length, c = { critico: a.cont.critico, atencao: a.cont.atencao, info: a.cont.info }; c.ok = Math.max(0, vivas - c.critico - c.atencao - c.info); return { k, titulo: tituloDe(P.t[k]), vivas, c }; });
+  const rosca = d => { const R = 62, C = 2 * Math.PI * R; let off = 0; const arcos = ['critico', 'atencao', 'info', 'ok'].filter(n => d.c[n]).map(n => { const len = d.vivas ? C * d.c[n] / d.vivas : 0, gap = len > 3 ? 2 : 0; const a = `<circle class="rosca-arco" r="${R}" cx="80" cy="80" fill="none" stroke="${COR[n]}" stroke-width="20" stroke-dasharray="${Math.max(0, len - gap)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`; off += len; return a; }).join('');
+    return `<div class="rosca"><b class="rosca-tit">${ic(d.k === 'empresas' ? 'empresas' : 'pessoas')}${esc(d.titulo)}</b><svg width="150" height="150" viewBox="0 0 160 160" role="img" aria-label="${esc(d.titulo)}: ${plural(d.vivas, 'linha', 'linhas')}, ${['critico', 'atencao', 'info', 'ok'].map(n => ROT[n] + ' ' + d.c[n]).join(', ')}"><circle r="62" cx="80" cy="80" fill="none" stroke="var(--muted)" stroke-width="20"/>${arcos}<text x="80" y="80" text-anchor="middle" font-size="30" font-weight="700" fill="var(--foreground)">${fmtInt(d.vivas)}</text><text x="80" y="101" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">linhas</text></svg>
+      <div class="rosca-info"><ul class="rosca-leg">${['critico', 'atencao', 'info', 'ok'].map(n => `<li><i style="background:${COR[n]}"></i>${ROT[n]}<b class="tabular">${fmtInt(d.c[n])}</b></li>`).join('')}</ul></div></div>`; };
+  const soma = f => Object.keys(P.t).reduce((s, k) => s + f(cache(k).A), 0), crit = soma(a => a.cont.critico), aten = soma(a => a.cont.atencao), grupos = soma(a => a.grupos.length);
+  const passos = [crit && ['revisao', `Corrigir ${plural(crit, 'linha crítica', 'linhas críticas')}`, 'critico'], grupos && ['duplicados', `Conferir ${plural(grupos, 'grupo de duplicados', 'grupos de duplicados')}`, 'duplicados'], aten && ['revisao', `Revisar ${plural(aten, 'linha de atenção', 'linhas de atenção')}`, 'atencao'], ['exportar', 'Exportar para o Canis', 'exportar']].filter(Boolean);
+  const btnPasso = (p, prim) => p[0] === 'exportar' ? `<button type="button" class="btn ${prim ? 'primary' : 'sm ghost'}" data-a="exportar">${prim ? ic('exportar') + p[1] : 'Exportar'}</button>` : `<button type="button" class="btn ${prim ? 'primary' : 'sm ghost'}" data-a="ir" data-tela="${p[0]}">${prim ? ic(p[2]) + p[1] : 'Abrir'}</button>`;
+  const hoje = new Date().toDateString(), quando = t => { const d = new Date(t); return d.toDateString() === hoje ? pad(d.getHours()) + ':' + pad(d.getMinutes()) : pad(d.getDate()) + '/' + pad(d.getMonth() + 1); };
+  const ult = (P.log || []).slice(-5).reverse();
+  return `<div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>${esc(P.nome)}</h1></div><div class="page-meta"><span>${dados.map(d => plural(d.vivas, d.k === 'empresas' ? 'empresa' : d.k === 'pessoas' ? 'pessoa' : 'linha', d.k === 'empresas' ? 'empresas' : d.k === 'pessoas' ? 'pessoas' : 'linhas')).join(' e ')}</span><span class="salvo" id="salvo">${textoSalvo()}</span></div></div><div class="toolbar">${btnExportar()}</div></div></div>
+  <div class="painel">
+    <div class="painel-saude"><h2>Saúde da tabela</h2><div class="roscas">${dados.map(rosca).join('')}</div>
+      <h2 style="margin-top:24px">Últimas alterações</h2>${ult.length ? `<ul class="painel-hist">${ult.map(e => `<li>${ic('lapis', 14)}<span>${esc(e.acao)}</span><span class="tabular">${quando(e.em)}</span></li>`).join('')}</ul>` : '<p class="sub" style="margin:8px 0 0">Sem alterações desde a carga.</p>'}
+      <button type="button" class="link" data-a="ir" data-tela="historico" style="margin-top:10px">Ver o histórico</button></div>
+    <div class="painel-passo card"><h2>Próximo passo</h2><p class="sub" style="margin:6px 0 16px">${crit ? 'Linhas críticas não entram no Canis. Comece por elas.' : grupos ? 'Sem linhas críticas. Falta conferir os duplicados.' : 'A tabela está pronta para exportar.'}</p>${btnPasso(passos[0], true)}
+      <div class="painel-passos">${passos.slice(1).map(p => `<div class="painel-p"><span class="mut">${ic(p[2], 16)}</span><span>${p[1]}</span>${btnPasso(p, false)}</div>`).join('')}</div></div>
+  </div>`;
+}
 function htmlInicio() {
   const s = S.sessao;
   // padrão Tela inicial do Grin: cabeçalho e margens iguais aos das outras telas
@@ -6173,6 +6225,7 @@ const AC = { // cliques: data-a="nome"
   continuarSessao: () => { const s = S.sessao; if (!s) return; P = s.dados; migrarSessao(); S.sessao = null; Object.assign(S, VISTA_PADRAO(), { tela: 'tabela', ent: Object.keys(P.t)[0], vistas: {}, salvo: 'ok', topo: true, histAberto: new Set(), histPag: 1 }); analisarTudo(); registrar('Sessão retomada'); render(); },
   descartarSessao: () => confirmar('Descartar a sessão salva?', 'A cópia guardada neste navegador será apagada.', 'Descartar', true, () => { apagarSessao(); S.sessao = null; render(); }),
   fechar: () => confirmar('Fechar a tabela?', 'A cópia guardada neste navegador e o histórico de alterações serão apagados. A exportação guarda uma cópia antes.', 'Fechar tabela', true, fecharTabela, true),
+  logo: () => { S.tela = P && S.tela !== 'mapear' ? 'painel' : (S.tela === 'mapear' ? 'mapear' : 'inicio'); S.gaveta = null; S.pop = null; render(); },
   ir: el => { if (!P) return;
     // Revisão e Duplicados abrem numa tabela que tem o que mostrar: com zero na tabela atual, vão para a primeira que tem
     const conta = { revisao: a => a.comProblema, duplicados: a => a.grupos.length }[el.dataset.tela];
