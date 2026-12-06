@@ -9,12 +9,12 @@
   Laika: ferramenta para analisar, limpar e exportar tabelas importadas.
   Um único arquivo. Abra no Chrome, Edge, Firefox ou Safari recentes. Funciona sem internet.
   Os dados ficam só neste computador, no armazenamento do navegador, até você fechar a tabela.
-  Visual: Grin 3.20, copiado de https://github.com/saulossorio/grin/releases/tag/v3.20 (dist/grin.inline.css e dist/grin.js).
+  Visual: Grin 3.21, copiado de https://github.com/saulossorio/grin/releases/tag/v3.21 (dist/grin.inline.css e dist/grin.js).
   Regras e listas: as do Canis (docs/regras.md).
 -->
-<!-- Grin 3.20, copiado de https://github.com/saulossorio/grin/releases/tag/v3.20 -->
+<!-- Grin 3.21, copiado de https://github.com/saulossorio/grin/releases/tag/v3.21 -->
 <style>
-/* Grin 3.20 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
+/* Grin 3.21 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 /* ---------- styles/fonts.css ---------- */
 /* Grin: fonts. Geist and Geist Mono, variable weight 100 to 900, from the official release
@@ -1164,13 +1164,13 @@ a.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md);
 /* Action card: a big choice that starts something (import a file, start blank, use an example). A button, not a radio. */
 .action-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: var(--space-3); }
 .action-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 20px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-sm); color: var(--foreground); font: inherit; text-align: left; text-decoration: none; cursor: pointer; transition: border-color var(--dur-fast), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease); }
-.action-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); transform: translateY(-2px); }
+.action-card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); } /* sem translate: o card subindo tirava o mouse da borda de baixo e tremia */
 .action-card:active { transform: scale(0.99); }
 .action-card > svg { box-sizing: content-box; width: 20px; height: 20px; padding: 10px; border-radius: var(--radius-md); background: var(--brand-bg); color: var(--brand-fg); }
 .action-card b { font-size: var(--text-base); }
 .action-card span { color: var(--muted-foreground); font-size: var(--text-sm); line-height: var(--leading-ui); }
 .action-card.primary { border-color: var(--primary); background: var(--brand-bg); }
-.action-card:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+.action-card:disabled, .action-card[aria-disabled="true"] { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; border-color: var(--border); }
 
 /* ---------- components/table/table.css ---------- */
 /* Grin data table: a card with the table inside. Sticky header, rows that follow the density (--row-h), hover and selection,
@@ -1839,6 +1839,10 @@ body.tour-open .menu, body.tour-open .popover { z-index: 125; }
 
 /* Logo: the drawing fits a 24 × 24 px square, keeps its proportion and is centered in it (width and height of 24 px on the svg, with the drawing's viewBox) */
 .app-logo { display: flex; align-items: center; gap: 0.45em; margin-bottom: 16px; padding: 6px 10px; color: var(--foreground); font-size: var(--text-xl); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-display); line-height: 1; text-decoration: none; }
+/* O logo leva à página inicial da ferramenta: parece clicável, com o mesmo fundo do item de navegação ao passar o mouse */
+a.app-logo, .app-logo[role="button"] { cursor: pointer; border-radius: var(--radius-md); transition: background-color var(--dur) var(--ease); }
+a.app-logo:hover, .app-logo[role="button"]:hover { background: var(--hover); }
+a.app-logo:focus-visible, .app-logo[role="button"]:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .app-logo .tag { align-self: center; margin-left: 2px; letter-spacing: 0; }
 .app-logo-mark { width: 24px; height: 24px; flex-shrink: 0; fill: var(--primary); }
 
@@ -2062,11 +2066,11 @@ body.tour-open .menu, body.tour-open .popover { z-index: 125; }
 .field-filter-add { flex-shrink: 0; }
 </style>
 <script>
-/* Grin 3.20 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
+/* Grin 3.21 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 'use strict';
 const Grin = (window.Grin = window.Grin || {});
-Grin.version = '3.20';
+Grin.version = '3.21';
 
 // ---------- scripts/utils.js ----------
 {
@@ -3777,31 +3781,26 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 /* Painel de filtro e de colunas (menu do Grin com listas que rolam) */
 .laika-pop { position: fixed; gap: 6px; overflow: hidden; }
-/* Visão geral (logo com tabela carregada): roscas de saúde, últimas alterações e próximo passo, na altura da janela */
-.painel { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 40px; padding: 8px var(--page-x, 56px) 32px; align-items: start; }
+/* Visão geral (logo com tabela carregada): roscas de saúde lado a lado e, embaixo, as últimas alterações; na altura da janela */
+.painel { max-width: 960px; padding: 16px var(--page-x, 56px) 32px; display: flex; flex-direction: column; gap: 36px; }
 #principal.entra { animation: grin-fade var(--dur) var(--ease); }
 #principal.entra .painel { animation: grin-rise var(--dur-slow) var(--ease); }
-.painel h2 { font-size: var(--text-base); font-weight: var(--weight-semibold); margin: 0; }
-.roscas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 14px; }
-.rosca { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.rosca-info { width: 100%; max-width: 300px; }
+.painel h2 { font-size: var(--text-lg); font-weight: var(--weight-semibold); margin: 0; }
+.roscas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: 20px; }
+.rosca { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); }
+.rosca-info { width: 100%; max-width: 320px; }
 .rosca-leg li { white-space: nowrap; }
 #principal.entra .rosca-arco { animation: rosca-entra 700ms var(--ease) both; }
 @keyframes rosca-entra { from { stroke-dasharray: 0 999; } }
-.rosca-tit { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 8px; }
-.rosca-leg { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: var(--text-sm); }
+.rosca-tit { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: var(--text-base); }
+.rosca-leg { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; font-size: var(--text-sm); }
 .rosca-leg li { display: grid; grid-template-columns: 10px 1fr auto; align-items: center; gap: 8px; }
 .rosca-leg i { width: 10px; height: 10px; border-radius: 3px; display: block; }
-.painel-hist { list-style: none; margin: 8px 0 0; padding: 0; }
-.painel-hist li { display: grid; grid-template-columns: 16px 1fr auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--border-soft); font-size: var(--text-sm); }
+.painel-hist { list-style: none; margin: 12px 0 0; padding: 0; }
+.painel-hist li { display: grid; grid-template-columns: 16px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border-soft); font-size: var(--text-sm); }
 .painel-hist li svg { color: var(--muted-foreground); }
 .painel-hist li span:last-child { color: var(--muted-foreground); }
-.painel-passo { padding: 24px; }
-.painel-passo > .btn { width: 100%; justify-content: center; }
-.painel-passos { margin-top: 12px; }
-.painel-p { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-top: 1px solid var(--border-soft); }
-.painel-p .mut { color: var(--muted-foreground); display: inline-flex; }
-@media (max-width: 1000px) { .painel { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .roscas { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { #principal.entra, #principal.entra .painel, #principal.entra .rosca-arco { animation: none; } }
 .sidebar .nav-heading { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* nome da tabela importada como título do grupo */
 .laika-pop .menu-header { display: flex; align-items: center; gap: 6px; padding: 8px 10px 4px; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
@@ -4716,7 +4715,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.11.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.11.1'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5108,7 +5107,7 @@ function htmlLateral() {
   } else itens = `<button type="button" class="nav-item" aria-current="page" data-a="ir" data-tela="${S.tela}"${rot(rotuloImport())}>${ic('importar')}<span class="label">${rotuloImport()}</span></button>`;
   // painel Ajuda do Grin: o tour e, no fim, a assinatura
   const aj = document.getElementById('ajuda');
-  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button>${P && S.tela !== 'mapear' ? `<button type="button" class="menu-item" data-a="fechar">${ic('x')}<span class="menu-label">Fechar tabela<small>Apaga a cópia guardada neste navegador e volta à importação</small></span></button>` : ''}<button type="button" class="menu-item" data-clear-cache>${Grin.icon('brush-cleaning')}<span class="menu-label">Limpar cache<small>Apaga a cópia da página guardada pelo navegador e recarrega; os dados salvos ficam</small></span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.20</a></span></div>`;
+  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button>${P && S.tela !== 'mapear' ? `<button type="button" class="menu-item" data-a="fechar">${ic('x')}<span class="menu-label">Fechar tabela<small>Apaga a cópia guardada neste navegador e volta à importação</small></span></button>` : ''}<button type="button" class="menu-item" data-clear-cache>${Grin.icon('brush-cleaning')}<span class="menu-label">Limpar cache<small>Apaga a cópia da página guardada pelo navegador e recarrega; os dados salvos ficam</small></span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.21</a></span></div>`;
   return `<nav class="sidebar" id="lateral" aria-label="Navegação principal"><a class="app-logo" role="button" tabindex="0" data-a="logo" aria-label="Laika, visão geral da tabela">${marca}<span>Laika</span><span class="tag">${VERSAO}</span></a>${itens}<div class="sidebar-footer">${pe}<button type="button" class="nav-item small" data-popover="ajuda" aria-expanded="false">${ic('ajuda')}<span class="label">Ajuda</span></button><button type="button" class="nav-item small" data-theme-toggle>${ic(tema === 'dark' ? 'sol' : 'lua')}<span class="label">${tema === 'dark' ? 'Tema claro' : 'Tema escuro'}</span></button><button type="button" class="nav-item small" data-popover="aparencia" aria-expanded="false">${ic('ajustes')}<span class="label">Aparência</span></button></div></nav>`;
 }
 // Arquivo aberto e desfazer/refazer: no cabeçalho de cada tela de trabalho (Grin: as telas do app não têm barra superior)
@@ -5123,28 +5122,23 @@ function btnsHistorico() {
 }
 const btnExportar = () => `<button type="button" class="btn primary" data-a="exportar">${ic('exportar')}<span>Exportar</span></button>`;
 
-/* Visão geral da tabela importada (logo da barra lateral, com tabela carregada): saúde de Pessoas e Empresas em rosca,
-   o próximo passo e as últimas alterações. Cabe na altura da janela. */
+/* Visão geral da tabela importada (logo da barra lateral, com tabela carregada): saúde de Pessoas e Empresas em rosca
+   e as últimas alterações. Cabe na altura da janela. */
 function htmlPainel() {
   const ks = P.combinado ? ['pessoas', 'empresas'].filter(k => P.t[k]) : Object.keys(P.t).slice(0, 2);
   const COR = { critico: 'var(--crit-solid)', atencao: 'var(--warn-solid)', info: 'var(--info-fg)', ok: 'var(--primary)' };
   const ROT = { critico: 'Crítico', atencao: 'Atenção', info: 'Observação', ok: 'Sem problema' };
   const dados = ks.map(k => { const a = cache(k).A, vivas = P.t[k].rows.filter(r => !r.del).length, c = { critico: a.cont.critico, atencao: a.cont.atencao, info: a.cont.info }; c.ok = Math.max(0, vivas - c.critico - c.atencao - c.info); return { k, titulo: tituloDe(P.t[k]), vivas, c }; });
   const rosca = d => { const R = 62, C = 2 * Math.PI * R; let off = 0; const arcos = ['critico', 'atencao', 'info', 'ok'].filter(n => d.c[n]).map(n => { const len = d.vivas ? C * d.c[n] / d.vivas : 0, gap = len > 3 ? 2 : 0; const a = `<circle class="rosca-arco" r="${R}" cx="80" cy="80" fill="none" stroke="${COR[n]}" stroke-width="20" stroke-dasharray="${Math.max(0, len - gap)} ${C}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)"/>`; off += len; return a; }).join('');
-    return `<div class="rosca"><b class="rosca-tit">${ic(d.k === 'empresas' ? 'empresas' : 'pessoas')}${esc(d.titulo)}</b><svg width="150" height="150" viewBox="0 0 160 160" role="img" aria-label="${esc(d.titulo)}: ${plural(d.vivas, 'linha', 'linhas')}, ${['critico', 'atencao', 'info', 'ok'].map(n => ROT[n] + ' ' + d.c[n]).join(', ')}"><circle r="62" cx="80" cy="80" fill="none" stroke="var(--muted)" stroke-width="20"/>${arcos}<text x="80" y="80" text-anchor="middle" font-size="30" font-weight="700" fill="var(--foreground)">${fmtInt(d.vivas)}</text><text x="80" y="101" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">linhas</text></svg>
+    return `<div class="rosca"><b class="rosca-tit">${ic(d.k === 'empresas' ? 'empresas' : 'pessoas')}${esc(d.titulo)}</b><svg width="176" height="176" viewBox="0 0 160 160" role="img" aria-label="${esc(d.titulo)}: ${plural(d.vivas, 'linha', 'linhas')}, ${['critico', 'atencao', 'info', 'ok'].map(n => ROT[n] + ' ' + d.c[n]).join(', ')}"><circle r="62" cx="80" cy="80" fill="none" stroke="var(--muted)" stroke-width="20"/>${arcos}<text x="80" y="80" text-anchor="middle" font-size="30" font-weight="700" fill="var(--foreground)">${fmtInt(d.vivas)}</text><text x="80" y="101" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">linhas</text></svg>
       <div class="rosca-info"><ul class="rosca-leg">${['critico', 'atencao', 'info', 'ok'].map(n => `<li><i style="background:${COR[n]}"></i>${ROT[n]}<b class="tabular">${fmtInt(d.c[n])}</b></li>`).join('')}</ul></div></div>`; };
-  const soma = f => Object.keys(P.t).reduce((s, k) => s + f(cache(k).A), 0), crit = soma(a => a.cont.critico), aten = soma(a => a.cont.atencao), grupos = soma(a => a.grupos.length);
-  const passos = [crit && ['revisao', `Corrigir ${plural(crit, 'linha crítica', 'linhas críticas')}`, 'critico'], grupos && ['duplicados', `Conferir ${plural(grupos, 'grupo de duplicados', 'grupos de duplicados')}`, 'duplicados'], aten && ['revisao', `Revisar ${plural(aten, 'linha de atenção', 'linhas de atenção')}`, 'atencao'], ['exportar', 'Exportar para o Canis', 'exportar']].filter(Boolean);
-  const btnPasso = (p, prim) => p[0] === 'exportar' ? `<button type="button" class="btn ${prim ? 'primary' : 'sm ghost'}" data-a="exportar">${prim ? ic('exportar') + p[1] : 'Exportar'}</button>` : `<button type="button" class="btn ${prim ? 'primary' : 'sm ghost'}" data-a="ir" data-tela="${p[0]}">${prim ? ic(p[2]) + p[1] : 'Abrir'}</button>`;
   const hoje = new Date().toDateString(), quando = t => { const d = new Date(t); return d.toDateString() === hoje ? pad(d.getHours()) + ':' + pad(d.getMinutes()) : pad(d.getDate()) + '/' + pad(d.getMonth() + 1); };
-  const ult = (P.log || []).slice(-5).reverse();
+  const ult = (P.log || []).slice(-4).reverse();
   return `<div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>${esc(P.nome)}</h1></div><div class="page-meta"><span>${dados.map(d => plural(d.vivas, d.k === 'empresas' ? 'empresa' : d.k === 'pessoas' ? 'pessoa' : 'linha', d.k === 'empresas' ? 'empresas' : d.k === 'pessoas' ? 'pessoas' : 'linhas')).join(' e ')}</span><span class="salvo" id="salvo">${textoSalvo()}</span></div></div><div class="toolbar">${btnExportar()}</div></div></div>
   <div class="painel">
-    <div class="painel-saude"><h2>Saúde da tabela</h2><div class="roscas">${dados.map(rosca).join('')}</div>
-      <h2 style="margin-top:24px">Últimas alterações</h2>${ult.length ? `<ul class="painel-hist">${ult.map(e => `<li>${ic('lapis', 14)}<span>${esc(e.acao)}</span><span class="tabular">${quando(e.em)}</span></li>`).join('')}</ul>` : '<p class="sub" style="margin:8px 0 0">Sem alterações desde a carga.</p>'}
-      <button type="button" class="link" data-a="ir" data-tela="historico" style="margin-top:10px">Ver o histórico</button></div>
-    <div class="painel-passo card"><h2>Próximo passo</h2><p class="sub" style="margin:6px 0 16px">${crit ? 'Linhas críticas não entram no Canis. Comece por elas.' : grupos ? 'Sem linhas críticas. Falta conferir os duplicados.' : 'A tabela está pronta para exportar.'}</p>${btnPasso(passos[0], true)}
-      <div class="painel-passos">${passos.slice(1).map(p => `<div class="painel-p"><span class="mut">${ic(p[2], 16)}</span><span>${p[1]}</span>${btnPasso(p, false)}</div>`).join('')}</div></div>
+    <section><h2>Saúde da tabela</h2><div class="roscas">${dados.map(rosca).join('')}</div></section>
+    <section><h2>Últimas alterações</h2>${ult.length ? `<ul class="painel-hist">${ult.map(e => `<li>${ic('lapis', 14)}<span>${esc(e.acao)}</span><span class="tabular">${quando(e.em)}</span></li>`).join('')}</ul>` : '<p class="sub" style="margin:8px 0 0">Sem alterações desde a carga.</p>'}
+      <button type="button" class="link" data-a="ir" data-tela="historico" style="margin-top:12px">Ver o histórico</button></section>
   </div>`;
 }
 function htmlInicio() {

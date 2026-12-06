@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.11.1] - 2026-12-06
+
+### Alterado
+- **Visão geral mais leve.** Sai o quadro Próximo passo. As duas roscas ficam lado a lado em quadros com mais espaço, e as últimas alterações ficam embaixo, em toda a largura.
+- **Grin 3.21.** O logo da barra lateral reage ao mouse como um link.
+
 ## [1.11.0] - 2026-12-06
 
 ### Adicionado
