@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.12.2] - 2026-12-06
+
+### Alterado
+- **Grin 3.23** (tela de opções). Nada muda nas telas do Laika.
+
 ## [1.12.1] - 2026-12-06
 
 ### Alterado
