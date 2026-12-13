@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.13.0] - 2026-12-13
+
+### Alterado
+- **Limpar cache apaga tudo** o que o Laika guardou neste navegador, inclusive a planilha em edição, com confirmação quando há uma planilha que não é o exemplo. Grin 3.24, a mesma versão do Vezen.
+
 ## [1.12.3] - 2026-12-06
 
 ### Alterado

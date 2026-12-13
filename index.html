@@ -4,17 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Laika</title>
+<meta name="grin-storage" content="laika-* idb:laika">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-2 -23.56 106 106'%3E%3Cg fill='%238dc63f'%3E%3Cpolygon points='0,29.44 34,29.44 17,0'/%3E%3Cpolygon points='68,29.44 102,29.44 85,0'/%3E%3Cpolygon points='34,29.44 68,29.44 51,58.89'/%3E%3C/g%3E%3C/svg%3E">
 <!--
   Laika: ferramenta para analisar, limpar e exportar tabelas importadas.
   Um único arquivo. Abra no Chrome, Edge, Firefox ou Safari recentes. Funciona sem internet.
   Os dados ficam só neste computador, no armazenamento do navegador, até você fechar a tabela.
-  Visual: Grin 3.23, copiado de https://github.com/saulossorio/grin/releases/tag/v3.23 (dist/grin.inline.css e dist/grin.js).
+  Visual: Grin 3.24, copiado de https://github.com/saulossorio/grin/releases/tag/v3.24 (dist/grin.inline.css e dist/grin.js).
   Regras e listas: as do Canis (docs/regras.md).
 -->
-<!-- Grin 3.23, copiado de https://github.com/saulossorio/grin/releases/tag/v3.23 -->
+<!-- Grin 3.24, copiado de https://github.com/saulossorio/grin/releases/tag/v3.24 -->
 <style>
-/* Grin 3.23 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
+/* Grin 3.24 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 /* ---------- styles/fonts.css ---------- */
 /* Grin: fonts. Geist and Geist Mono, variable weight 100 to 900, from the official release
@@ -2087,11 +2088,11 @@ a.app-logo:focus-visible, .app-logo[role="button"]:focus-visible { outline: 2px 
 .field-filter-add { flex-shrink: 0; }
 </style>
 <script>
-/* Grin 3.23 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
+/* Grin 3.24 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 'use strict';
 const Grin = (window.Grin = window.Grin || {});
-Grin.version = '3.23';
+Grin.version = '3.24';
 
 // ---------- scripts/utils.js ----------
 {
@@ -2770,19 +2771,71 @@ Object.assign(Grin, { toast });
 
 // ---------- scripts/cache.js ----------
 {
-// Grin: Limpar cache. O GitHub Pages deixa o navegador guardar a página por alguns minutos, e o Safari às vezes segura mais.
-// clearCache() apaga o que a página pode apagar (Cache Storage e service workers) e recarrega com um endereço novo (?r=...),
-// que o navegador não tem guardado. Não toca nos dados salvos da ferramenta (localStorage e IndexedDB).
-// Antes de recarregar, avisa a ferramenta com o evento 'grin:clear-cache' no document: quem tem dados de exemplo
-// apaga ali o que foi feito com eles, e o exemplo volta como era. Os dados próprios da pessoa ficam.
+// Grin: Limpar cache. Apaga tudo o que a ferramenta guardou neste navegador e recarrega com um endereço novo (?r=...),
+// que o navegador não tem guardado: a cópia da página (Cache Storage e service workers) e os dados da ferramenta,
+// inclusive os salvos.
+// Várias ferramentas podem dividir o mesmo endereço de origem (por exemplo, um usuário do GitHub Pages), e com ele o
+// mesmo localStorage. Por isso a ferramenta declara o que é dela, e só isso sai:
+//   <meta name="grin-storage" content="chave-exata prefixo.* idb:nome-do-banco">
+// Chave exata, prefixo terminado em * (localStorage e sessionStorage) ou banco IndexedDB com idb:. As preferências do
+// Grin (tema, contraste, densidade, fonte, barra lateral) valem para todas as ferramentas da origem e ficam.
+// Antes de apagar, o evento 'grin:clear-cache-check' pede à ferramenta o que há de salvo: ela acrescenta textos em
+// e.detail.saved (por exemplo, '3 empresas'). Com algum texto, um diálogo pede confirmação. Depois, o evento
+// 'grin:clear-cache' avisa a ferramenta, que pode apagar o que a declaração não cobre.
 // Markup: um .menu-item com [data-clear-cache] dentro do .help-menu. Depois de recarregar, o ?r= sai do endereço e um toast confirma.
 const { toast } = Grin;
+const { closeDialog } = Grin;
+const { paintIcons } = Grin;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const joinPt = (l) => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1]);
+
+// o que a ferramenta declarou como dela
+function toolStorage() {
+  const m = document.querySelector('meta[name="grin-storage"]');
+  const items = (m?.content || '').split(/\s+/).filter(Boolean);
+  return { keys: items.filter((x) => !x.startsWith('idb:') && !x.endsWith('*')), prefixes: items.filter((x) => x.endsWith('*')).map((x) => x.slice(0, -1)), dbs: items.filter((x) => x.startsWith('idb:')).map((x) => x.slice(4)) };
+}
+
+function eraseToolData() {
+  const { keys, prefixes, dbs } = toolStorage();
+  for (const st of [window.localStorage, window.sessionStorage]) {
+    try {
+      const all = []; for (let i = 0; i < st.length; i++) all.push(st.key(i));
+      for (const k of all) if (keys.includes(k) || prefixes.some((p) => k.startsWith(p))) st.removeItem(k);
+    } catch (e) { /* sem acesso ao armazenamento */ }
+  }
+  return Promise.all(dbs.map((n) => new Promise((ok) => { try { const r = indexedDB.deleteDatabase(n); r.onsuccess = r.onerror = r.onblocked = () => ok(); } catch (e) { ok(); } })));
+}
+
+// diálogo do Grin: o título e o botão destrutivo dizem o que sai; o foco começa em Cancelar
+function confirmErase(saved) {
+  return new Promise((resolve) => {
+    const dlg = document.createElement('dialog');
+    dlg.className = 'dialog'; dlg.id = 'grin-clear-cache'; dlg.setAttribute('aria-labelledby', 'grin-clear-cache-title');
+    dlg.innerHTML = `<div class="dialog-header"><h2 id="grin-clear-cache-title">Limpar cache e apagar os dados salvos?</h2><button type="button" class="btn icon ghost xs" aria-label="Fechar" data-close><i data-icon="x"></i></button></div>
+      <div class="dialog-body"><p>Também são apagados os dados salvos neste navegador (${esc(joinPt(saved))}). A ação não pode ser desfeita.</p></div>
+      <div class="dialog-footer"><button type="button" class="btn" data-close autofocus>Cancelar</button><button type="button" class="btn danger" data-grin-erase>Apagar tudo</button></div>`;
+    let yes = false;
+    dlg.addEventListener('click', (e) => { if (e.target.closest('[data-grin-erase]')) { yes = true; closeDialog(dlg); } });
+    dlg.addEventListener('close', () => { dlg.remove(); resolve(yes); });
+    document.body.appendChild(dlg);
+    paintIcons(dlg);
+    dlg.showModal();
+  });
+}
+
 function clearCache() { return (async () => {
+  const check = { saved: [] };
+  try { document.dispatchEvent(new CustomEvent('grin:clear-cache-check', { detail: check })); } catch (e) { /* ouvinte da ferramenta falhou: segue sem a lista */ }
+  const saved = check.saved.filter(Boolean);
+  if (saved.length && !(await confirmErase(saved))) return false;
+  await eraseToolData();
   try { document.dispatchEvent(new CustomEvent('grin:clear-cache')); } catch (e) { /* ouvinte da ferramenta falhou: recarrega mesmo assim */ }
   try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) { /* sem Cache Storage */ }
   try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) { /* sem service worker */ }
   const u = new URL(location.href); u.searchParams.set('r', Date.now().toString(36));
   location.replace(u.toString());
+  return true;
 })(); }
 
 document.addEventListener('click', (e) => { if (e.target.closest?.('[data-clear-cache]')) { e.preventDefault(); clearCache(); } });
@@ -2792,7 +2845,7 @@ if (new URLSearchParams(location.search).has('r')) {
   history.replaceState(null, '', u.pathname + u.search + u.hash);
   setTimeout(() => toast('Cache limpo.'), 300);
 }
-Object.assign(Grin, { clearCache });
+Object.assign(Grin, { toolStorage, clearCache });
 }
 
 // ---------- components/accordion/accordion.js ----------
@@ -4817,7 +4870,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.12.3'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.13.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5209,7 +5262,7 @@ function htmlLateral() {
   } else itens = `<button type="button" class="nav-item" aria-current="page" data-a="ir" data-tela="${S.tela}"${rot(rotuloImport())}>${ic('importar')}<span class="label">${rotuloImport()}</span></button>`;
   // painel Ajuda do Grin: o tour e, no fim, a assinatura
   const aj = document.getElementById('ajuda');
-  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button>${P && S.tela !== 'mapear' ? `<button type="button" class="menu-item" data-a="fechar">${ic('x')}<span class="menu-label">Fechar tabela<small>Apaga a cópia guardada neste navegador e volta à importação</small></span></button>` : ''}<button type="button" class="menu-item" data-clear-cache>${Grin.icon('brush-cleaning')}<span class="menu-label">Limpar cache<small>Apaga a cópia da página guardada pelo navegador e recarrega; o exemplo volta ao estado inicial, e as planilhas importadas ficam</small></span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.23</a></span></div>`;
+  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button>${P && S.tela !== 'mapear' ? `<button type="button" class="menu-item" data-a="fechar">${ic('x')}<span class="menu-label">Fechar tabela<small>Apaga a cópia guardada neste navegador e volta à importação</small></span></button>` : ''}<button type="button" class="menu-item" data-clear-cache>${Grin.icon('brush-cleaning')}<span class="menu-label">Limpar cache<small>Apaga a cópia da página e tudo o que o Laika guardou neste navegador, inclusive a planilha em edição, e recarrega; o exemplo volta ao estado inicial</small></span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.24</a></span></div>`;
   return `<nav class="sidebar" id="lateral" aria-label="Navegação principal"><a class="app-logo" role="button" tabindex="0" data-a="logo" aria-label="Laika, visão geral da tabela">${marca}<span>Laika</span><span class="tag">${VERSAO}</span></a>${itens}<div class="sidebar-footer">${pe}<button type="button" class="nav-item small" data-popover="ajuda" aria-expanded="false">${ic('ajuda')}<span class="label">Ajuda</span></button><button type="button" class="nav-item small" data-theme-toggle>${ic(tema === 'dark' ? 'sol' : 'lua')}<span class="label">${tema === 'dark' ? 'Tema claro' : 'Tema escuro'}</span></button><button type="button" class="nav-item small" data-popover="aparencia" aria-expanded="false">${ic('ajustes')}<span class="label">Aparência</span></button></div></nav>`;
 }
 // Arquivo aberto e desfazer/refazer: no cabeçalho de cada tela de trabalho (Grin: as telas do app não têm barra superior)
@@ -6705,6 +6758,8 @@ AC.tour = () => abrirTour(0);
 /* Limpar cache (Grin 3.22, evento grin:clear-cache): a sessão do exemplo é apagada, e o exemplo volta como era.
    A marca em localStorage garante a limpeza depois de recarregar, mesmo se o IndexedDB não terminar antes. Planilha da pessoa fica. */
 const EXEMPLO_NOME = 'exemplo-inscritos.csv', LS_REINICIAR = 'laika-reiniciar-exemplo';
+// Limpar cache (Grin 3.24) apaga tudo o que o Laika guarda; antes, o diálogo do Grin cita a planilha em edição
+document.addEventListener('grin:clear-cache-check', e => { if (P && P.nome !== EXEMPLO_NOME) e.detail.saved.push('a planilha ' + P.nome); });
 document.addEventListener('grin:clear-cache', () => { gravarLS(LS_REINICIAR, '1'); if (P && P.nome === EXEMPLO_NOME) { clearTimeout(tSalvar); P = null; apagarSessao(); } });
 (async () => { // procura uma sessão salva neste navegador
   let s = await lerSessao();
