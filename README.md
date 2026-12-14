@@ -43,11 +43,12 @@ Cada problema tem um nível de severidade. A lista completa, com exemplos e a fu
 
 | Caminho | O que é |
 |---|---|
-| `index.html` | O Laika inteiro: o Grin 3.24 (estilos e scripts, copiados da release), as regras (`<script id="regras">`) e a tela |
+| `index.html` | O Laika inteiro: o Grin 3.25 (estilos e scripts, copiados da release), as regras (`<script id="regras">`) e a tela |
 | `docs/regras.md` | Todas as regras, agrupadas por severidade |
 | `docs/formato-sirius.md` | Como é o relatório do Sirius e como o Laika o lê |
 | `docs/decisoes.md` | Por que o Laika é assim, e de onde vêm os IDs (`RN-*`, `D-*`) |
 | `tools/atualizar-grin.cjs` | Troca o Grin embutido no `index.html` por outra versão publicada |
+| `tools/check-tone.cjs` | Verificador de tom dos textos da tela, copiado do Grin (`dist/check-tone.cjs`). Roda antes de cada commit |
 | `AGENTS.md` | Instruções para agentes de IA que forem mudar o código. O `CLAUDE.md` aponta para ele |
 | `tests/` | Testes das regras e dados fictícios. Veja [tests/README.md](tests/README.md) |
 | `assets/laika-logo.svg` | Logo |

@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.14.0] - 2026-12-14
+
+### Alterado
+- **Grin 3.25**, a mesma versão do Vezen.
+- **Visão geral com o cabeçalho no lugar de sempre.** O título fica na mesma posição das outras telas, a 48 px do topo; o conteúdo deixa de ser centrado na vertical e numa coluna de 900 px. No celular, o nome do arquivo aparece inteiro e a tabela das últimas alterações fica legível.
+- **Troca de tela com o movimento do Grin** (`Grin.swapView`): o conteúdo novo entra pela direita e o cabeçalho fica no lugar. Sem movimento com "reduzir movimento".
+- **Aviso ao carregar:** só "Arquivo carregado.". Empresas sem pessoas, pessoas sem empresa e linhas que não viraram pessoa vão para o registro da carga no Histórico; nome e razão social vazios continuam na Revisão.
+- **Textos mais curtos.** Saem as frases sobre a cópia da exportação (erro ao salvar, Fechar tabela, Substituir), "O aviso não volta para essas linhas", as segundas linhas de Fechar tabela e Limpar cache na Ajuda, e a descrição da tela inicial fica "Planilhas de contatos em CSV ou XLSX.". "Edições à mão" passa a "Edições de célula" no Resumo.
+- **Ajuda na ordem das outras ferramentas:** Tour guiado, Fechar tabela, Código e documentação (novo, leva ao repositório), Limpar cache e a assinatura.
+- **Verificador de tom do Grin** (`tools/check-tone.cjs`, copiado de `dist/check-tone.cjs`), que também recusa explicação depois do dado. `tools/atualizar-grin.cjs` o copia a cada atualização.
+
 ## [1.13.0] - 2026-12-13
 
 ### Alterado
