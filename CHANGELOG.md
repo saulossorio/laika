@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.14.1] - 2026-12-14
+
+### Alterado
+- **Grin 3.26**, a mesma versão do Vezen: controles `.sm` com a altura padrão na densidade compacta, barra lateral no celular sem a faixa da gaveta fechada, nomes da barra ocultos enquanto ela se expande, véu do tour na página inteira.
+- **Visão geral:** o nome do arquivo usa o título de página do Grin, com o mesmo tamanho das outras telas; nome longo quebra em linhas, sem reticências.
+
 ## [1.14.0] - 2026-12-14
 
 ### Alterado

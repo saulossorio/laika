@@ -10,12 +10,12 @@
   Laika: ferramenta para analisar, limpar e exportar tabelas importadas.
   Um único arquivo. Abra no Chrome, Edge, Firefox ou Safari recentes. Funciona sem internet.
   Os dados ficam só neste computador, no armazenamento do navegador, até você fechar a tabela.
-  Visual: Grin 3.25, copiado de https://github.com/saulossorio/grin/releases/tag/v3.25 (dist/grin.inline.css e dist/grin.js).
+  Visual: Grin 3.26, copiado de https://github.com/saulossorio/grin/releases/tag/v3.26 (dist/grin.inline.css e dist/grin.js).
   Regras e listas: as do Canis (docs/regras.md).
 -->
-<!-- Grin 3.25, copiado de https://github.com/saulossorio/grin/releases/tag/v3.25 -->
+<!-- Grin 3.26, copiado de https://github.com/saulossorio/grin/releases/tag/v3.26 -->
 <style>
-/* Grin 3.25 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
+/* Grin 3.26 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 /* ---------- styles/fonts.css ---------- */
 /* Grin: fonts. Geist and Geist Mono, variable weight 100 to 900, from the official release
@@ -780,6 +780,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 @keyframes grin-spin { to { transform: rotate(360deg); } }
 @keyframes grin-fade-out { to { opacity: 0; } }
 @keyframes grin-slide-in-back { from { opacity: 0; transform: translateX(-24px); } to { opacity: 1; transform: none; } }
+/* Value that changes (a recalculated total, a count, a field filled by a search): .value-changed fades the new text in
+   (--dur) and marks its background with --highlight, which fades out (--dur-slow). updateValue() and markChanged() in
+   scripts/animations.js put and remove the class. Element that appears (a badge, a source seal): .appear scales and
+   fades in (--dur); appear() replays it on an element already on the page. */
+@keyframes grin-value-in { from { opacity: 0.2; } to { opacity: 1; } }
+@keyframes grin-value-mark { from { background-color: var(--highlight); } to { background-color: transparent; } }
+.value-changed { border-radius: var(--radius-xs); animation: grin-value-in var(--dur) var(--ease), grin-value-mark var(--dur-slow) var(--ease-in-out); }
+.appear { animation: grin-scale-in var(--dur) var(--ease) both; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
@@ -847,8 +855,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .btn.dashed { border-style: dashed; box-shadow: none; }
 .btn.xs { height: var(--size-control-xs); padding: 0 10px; gap: 6px; border-radius: var(--radius-sm); font-size: var(--text-sm); }
 .btn.xs svg { width: 16px; height: 16px; }
-.btn.sm { height: var(--size-control-sm); padding: 0 14px; font-size: var(--text-sm); }
-.btn.icon.sm { width: var(--size-control-sm); padding: 0; }
+/* .sm is never taller than the default of the density: 40 px in the comfortable density and 32 px (the default) in the
+   compact one. The name stays because tools already use it. */
+.btn.sm { height: min(var(--size-control-sm), var(--control-h)); padding: 0 14px; font-size: var(--text-sm); }
+.btn.icon.sm { width: min(var(--size-control-sm), var(--control-h)); padding: 0; }
 .btn.lg { height: calc(var(--control-h) + 4px); padding: 0 20px; font-size: var(--text-base); }
 .btn.icon { width: var(--control-h); padding: 0; }
 .btn.icon.xs { width: var(--size-control-xs); }
@@ -896,9 +906,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 }
 .input:hover, .select:hover, .textarea:hover { border-color: var(--muted-foreground); }
 .input:focus-visible, .select:focus-visible, .textarea:focus-visible { outline: 0; border-color: var(--ring); box-shadow: 0 0 0 4px var(--highlight); }
-.input.sm, .select.sm { height: var(--size-control-sm); font-size: var(--text-sm); }
+.input.sm, .select.sm { height: min(var(--size-control-sm), var(--control-h)); font-size: var(--text-sm); }
 .input-group.sm .input, .search.sm .input { font-size: var(--text-sm); }
-.search.sm .input { height: var(--size-control-sm); }
+.search.sm .input { height: min(var(--size-control-sm), var(--control-h)); }
 .textarea { height: auto; min-height: 112px; padding: 10px 14px; line-height: var(--leading-body); resize: vertical; }
 .select {
   appearance: none; -webkit-appearance: none; padding-right: 40px; cursor: pointer; text-overflow: ellipsis;
@@ -976,16 +986,21 @@ input[type="checkbox"]:disabled, input[type="radio"]:disabled { opacity: 0.5; cu
 
 /* Input group: a field with a fixed prefix or suffix (R$, %, kg) and, optionally, an action inside it (search a CNPJ, copy).
    The addon is text, not part of the value. */
-/* The group has the same outer height as .input and .select (--control-h, or --size-control-sm with .sm), border
+/* The group has the same outer height as .input and .select (--control-h, or with .sm the smaller of --size-control-sm and --control-h), border
    included, so it lines up with the fields beside it. */
 .input-group {
   --inline-inset: 3px; --inline-action: calc(var(--control-h) - 2px - 2 * var(--inline-inset));
   display: flex; align-items: stretch; width: 100%; min-width: 0; height: var(--control-h);
   border: 1px solid var(--input); border-radius: var(--radius-md); background: var(--field); box-shadow: var(--shadow-xs); transition: border-color var(--dur-fast), box-shadow var(--dur-fast);
 }
-.input-group.sm { --inline-action: calc(var(--size-control-sm) - 2px - 2 * var(--inline-inset)); height: var(--size-control-sm); }
+.input-group.sm { --inline-action: calc(min(var(--size-control-sm), var(--control-h)) - 2px - 2 * var(--inline-inset)); height: min(var(--size-control-sm), var(--control-h)); }
 .input-group:hover { border-color: var(--muted-foreground); }
 .input-group:focus-within { border-color: var(--ring); box-shadow: 0 0 0 4px var(--highlight); }
+/* Focus on the action inside the field: only the button shows the focus outline, 1 px away from it, inside the 3 px gap
+   (the gap keeps the outline visible on a primary button); the group keeps its normal border, so the two rings do not stack. */
+.input-group:has(> .btn:focus-visible) { box-shadow: var(--shadow-xs); }
+.input-group:has(> .btn:focus-visible):not(:has([aria-invalid="true"])) { border-color: var(--input); }
+.input-group > .btn.btn:focus-visible { outline-offset: 1px; }
 .input-group:has([aria-invalid="true"]) { border-color: var(--crit-fg); }
 .input-group .input { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .input-group .input:focus-visible { box-shadow: none; }
@@ -1247,7 +1262,8 @@ a.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md);
    cell states, pagination and a floating bulk-action bar. Rows can lead with a person or company (.cell-main).
    The table is the main content of the screen: the bar above it holds one line of controls, and the filters open in a
    floating panel (.filter-panel) over the table, so the table keeps its height and width. */
-.table-wrap { max-width: 100%; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-sm); }
+/* position: relative keeps absolute content inside the cells (.sr-only, markers) clipped by the scroll box, so it never widens the page */
+.table-wrap { position: relative; max-width: 100%; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--surface); box-shadow: var(--shadow-sm); }
 .table-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 16px 20px; border-bottom: 1px solid var(--border); }
 /* Table bar: one line of controls (search, filters, active filter chips; display options on the right).
    Outside the card it sits right above the table, without a border; inside the card it is the first row. */
@@ -1715,7 +1731,11 @@ a.tab { text-decoration: none; }
 /* strips around the cut-out hold the clicks; the cut-out lets them through while the step waits for an action */
 .tour-block { position: fixed; pointer-events: auto; }
 .tour-spot { position: fixed; pointer-events: none; border-radius: var(--radius-md); box-shadow: 0 0 0 3px var(--primary), 0 0 0 200vmax var(--overlay); transition: top var(--dur-slow) var(--ease), left var(--dur-slow) var(--ease), width var(--dur-slow) var(--ease), height var(--dur-slow) var(--ease); }
-.tour-spot.none { box-shadow: 0 0 0 200vmax var(--overlay); }
+/* Step without a target (the welcome, a card in the center): a full veil, the same as behind a dialog, over the whole
+   page, sidebar included. */
+.tour::before { content: ''; position: fixed; inset: 0; background: var(--overlay); backdrop-filter: blur(2px); opacity: 0; transition: opacity var(--dur) var(--ease); }
+.tour.centered::before { opacity: 1; }
+.tour-spot.none { box-shadow: none; }
 .tour-spot.pulse { animation: tour-pulse 1.6s var(--ease-in-out) infinite; }
 @keyframes tour-pulse { 0%, 100% { box-shadow: 0 0 0 3px var(--primary), 0 0 0 200vmax var(--overlay); } 50% { box-shadow: 0 0 0 7px var(--highlight), 0 0 0 200vmax var(--overlay); } }
 .tour-card { position: fixed; display: flex; flex-direction: column; gap: 10px; width: min(360px, calc(100vw - 32px)); padding: 18px 20px 16px; border: 1px solid var(--border); border-radius: var(--radius-xl); background: var(--popover); color: var(--foreground); box-shadow: var(--shadow-lg); pointer-events: auto; transition: top var(--dur-slow) var(--ease), left var(--dur-slow) var(--ease), opacity var(--dur-fast), transform var(--dur-fast) var(--ease); }
@@ -1957,7 +1977,10 @@ a.app-logo:focus-visible, .app-logo[role="button"]:focus-visible { outline: 2px 
 .sidebar.collapsed { width: var(--size-sidebar-collapsed); padding: 20px 12px; }
 .sidebar.collapsed .label, .sidebar.collapsed .nav-count, .sidebar.collapsed .app-logo > :not(.app-logo-mark), .sidebar.collapsed .account > div, .sidebar.collapsed .search, .sidebar.collapsed .sidebar-search-label { display: none; }
 .sidebar.collapsed .nav-heading { height: 1px; margin: 12px 8px; padding: 0; overflow: hidden; background: var(--border); color: transparent; }
+/* Expanding: the width grows for --dur-slow. Names and counts stay hidden while it grows and fade in once it settles
+   (.expanding, set by sidebar.js), so no name shows cut with an ellipsis during the movement. */
 .sidebar .label, .sidebar .nav-count { animation: grin-fade var(--dur-slow) var(--ease); }
+.sidebar.expanding .label, .sidebar.expanding .nav-count, .sidebar.expanding .nav-heading, .sidebar.expanding .app-logo > :not(.app-logo-mark), .sidebar.expanding .account > div { text-overflow: clip; animation: grin-fade var(--dur) var(--ease) var(--dur-slow) both; }
 .sidebar-search-icon { display: none; }
 .sidebar.collapsed .sidebar-search-icon { display: flex; }
 /* Toggle: a small round button on the sidebar edge */
@@ -1990,7 +2013,10 @@ a.app-logo:focus-visible, .app-logo[role="button"]:focus-visible { outline: 2px 
 .page-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px 24px; flex-wrap: wrap; }
 .page-title-row > :first-child { flex: 1 1 320px; min-width: 0; }
 .page-title { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
-.page-title h1 { font-size: var(--text-3xl); }
+/* A long title wraps onto more lines, never cut with an ellipsis; a long word breaks. Up to 1000 px the size steps
+   down to --text-2xl, and on phones to --text-xl. */
+.page-title h1 { font-size: var(--text-3xl); overflow-wrap: break-word; text-wrap: balance; min-width: 0; max-width: 100%; }
+@media (max-width: 1000px) { .page-title h1 { font-size: var(--text-2xl); } }
 .page-description { margin-top: 6px; color: var(--muted-foreground); font-size: var(--text-lg); }
 /* Page meta: one line of facts under the title (file name, row count, problems, save state), separated by a middle dot.
    It has a fixed height, so the title and the actions do not move when the facts change. */
@@ -2023,7 +2049,10 @@ a.app-logo:focus-visible, .app-logo[role="button"]:focus-visible { outline: 2px 
   .sidebar-toggle, [data-sidebar-toggle] { display: none !important; }
   .app { flex-direction: column; }
   .app > .sidebar:not([data-docs-nav]) { position: fixed; inset: 0 auto 0 0; z-index: 60; width: min(300px, 86vw); height: 100vh; padding: 20px 16px; border-right: 1px solid var(--border); box-shadow: var(--shadow-lg); transform: translateX(-102%); transition: transform var(--dur-slow) var(--ease); }
-  .app > .sidebar.open { transform: none; }
+  /* Closed, the drawer has no shadow and is hidden: no grey band at the left edge and out of the Tab order.
+     visibility waits for the end of the closing movement. */
+  .app > .sidebar:not([data-docs-nav]):not(.open) { box-shadow: none; visibility: hidden; transition: transform var(--dur-slow) var(--ease), visibility 0s linear var(--dur-slow), box-shadow 0s linear var(--dur-slow); }
+  .app > .sidebar.open { transform: none; visibility: visible; }
   .sidebar-menu-button { position: fixed; top: 12px; left: 12px; z-index: 50; display: inline-grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--surface); color: var(--foreground); box-shadow: var(--shadow-sm); }
   .sidebar-menu-button svg { width: 20px; height: 20px; }
   .app:has(.sidebar-menu-button) .app-main { padding-top: 52px; }
@@ -2108,7 +2137,7 @@ a.app-logo:focus-visible, .app-logo[role="button"]:focus-visible { outline: 2px 
 /* ---------- components/datefield/datefield.css ---------- */
 /* Grin date field: typed as dd/mm/aaaa, with a calendar under the field. Uses datefield.js. */
 .date-field { position: relative; display: flex; align-items: center; width: 100%; max-width: calc(10ch + 72px); }
-.date-field .input { padding-right: calc(var(--size-control-sm) + 12px); font-variant-numeric: tabular-nums; }
+.date-field .input { padding-right: calc(min(var(--size-control-sm), var(--control-h)) + 12px); font-variant-numeric: tabular-nums; }
 .date-field > .btn { position: absolute; right: 4px; }
 .calendar { position: absolute; z-index: 80; top: calc(100% + 6px); left: 0; display: flex; flex-direction: column; gap: 8px; width: 288px; padding: 12px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--popover); color: var(--foreground); box-shadow: var(--shadow-lg); animation: grin-scale-in var(--dur) var(--ease); transform-origin: top left; }
 .calendar-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -2165,11 +2194,11 @@ a.app-logo:focus-visible, .app-logo[role="button"]:focus-visible { outline: 2px 
 .field-filter-add { flex-shrink: 0; }
 </style>
 <script>
-/* Grin 3.25 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
+/* Grin 3.26 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 'use strict';
 const Grin = (window.Grin = window.Grin || {});
-Grin.version = '3.25';
+Grin.version = '3.26';
 
 // ---------- scripts/utils.js ----------
 {
@@ -2466,6 +2495,32 @@ function flash(el) {
   el.animate([{ backgroundColor: cssVar('--highlight') }, { backgroundColor: 'transparent' }], { duration: 900, easing: 'ease-out' });
 }
 
+// Value that changes. updateValue(el, text) writes the text and, when it differs from the one on the screen, plays
+// .value-changed (the new text fades in and the background marks the change). Returns true when the text changed.
+// markChanged(el) plays the same movement on an element the page has already redrawn with the new value.
+// With "reduce motion" on, the text changes at once.
+function markChanged(el) {
+  if (!el || reducedMotion()) return;
+  el.classList.remove('value-changed'); void el.offsetWidth; el.classList.add('value-changed');
+  const done = (e) => { if (e.target !== el || e.animationName !== 'grin-value-mark') return; el.classList.remove('value-changed'); el.removeEventListener('animationend', done); };
+  el.addEventListener('animationend', done);
+}
+function updateValue(el, text) {
+  if (!el) return false;
+  const next = String(text ?? '');
+  if (el.textContent === next) return false;
+  el.textContent = next;
+  markChanged(el);
+  return true;
+}
+// Element that appears on a screen already shown (a badge, a source seal): plays .appear once.
+function appear(el) {
+  if (!el || reducedMotion()) return;
+  el.classList.remove('appear'); void el.offsetWidth; el.classList.add('appear');
+  const done = (e) => { if (e.target !== el) return; el.classList.remove('appear'); el.removeEventListener('animationend', done); };
+  el.addEventListener('animationend', done);
+}
+
 // Entrance of a new element (toast, item added to a list).
 function enter(el, { y = 6 } = {}) {
   if (reducedMotion() || !el) return;
@@ -2486,7 +2541,7 @@ function closeMenu(el, { remove = false } = {}) {
   el.classList.add('closing');
   setTimeout(done, 140);
 }
-Object.assign(Grin, { reducedMotion, flash, enter, scrollToElement, closeMenu });
+Object.assign(Grin, { reducedMotion, flash, markChanged, updateValue, appear, enter, scrollToElement, closeMenu });
 }
 
 // ---------- scripts/view.js ----------
@@ -2691,6 +2746,14 @@ let menuOpen = false;
 function apply() {
   const sidebar = bar(); if (!sidebar) return;
   const collapsed = wanted() && !phone();
+  // collapsed → expanded: names stay hidden while the width grows (.expanding in sidebar.css)
+  if (!collapsed && sidebar.classList.contains('collapsed') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const ms = (n) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue(n)) || 0;
+    sidebar.classList.add('expanding');
+    clearTimeout(sidebar._grinExpand);
+    sidebar._grinExpand = setTimeout(() => sidebar.classList.remove('expanding'), ms('--dur-slow') + ms('--dur') + 40);
+  }
+  if (collapsed) sidebar.classList.remove('expanding');
   sidebar.classList.toggle('collapsed', collapsed);
   sidebar.classList.toggle('open', menuOpen);
   sidebar.closest('.app')?.classList.toggle('sidebar-collapsed', collapsed);
@@ -3307,7 +3370,7 @@ function startTour(steps, { onEnd } = {}) {
     if (r && covered(T.el, r)) r = null;
     const f = r ? { x: r.left - pad, y: r.top - pad, w: r.width + 2 * pad, h: r.height + 2 * pad } : { x: vw / 2, y: vh / 2, w: 0, h: 0 };
     if (r) { const x2 = Math.min(vw - 4, f.x + f.w), y2 = Math.min(vh - 4, f.y + f.h); f.x = Math.max(4, f.x); f.y = Math.max(4, f.y); f.w = Math.max(0, x2 - f.x); f.h = Math.max(0, y2 - f.y); }
-    spot.classList.toggle('none', !r);
+    spot.classList.toggle('none', !r); root.classList.toggle('centered', !r);
     Object.assign(spot.style, { left: `${f.x}px`, top: `${f.y}px`, width: `${f.w}px`, height: `${f.h}px` });
     // four strips around the cut-out hold the clicks; the cut-out itself lets clicks through only while the step waits for an action
     const px = (k, x, y, w, h) => Object.assign($(`[data-side="${k}"]`).style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(0, w)}px`, height: `${Math.max(0, h)}px` });
@@ -3960,10 +4023,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 /* Painel de filtro e de colunas (menu do Grin com listas que rolam) */
 .laika-pop { position: fixed; gap: 6px; overflow: hidden; }
 /* Visão geral (logo com tabela carregada): roscas de saúde lado a lado e, embaixo, as últimas alterações; na altura da janela */
-.painel-titulo { display: flex; align-items: baseline; gap: 16px; min-width: 0; flex: 1; }
-.painel-titulo h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.painel-titulo .salvo { flex: none; color: var(--muted-foreground); font-size: var(--text-sm); white-space: nowrap; }
-.painel-cab .page-title-row { flex-wrap: nowrap; gap: 16px; }
+.painel-titulo .salvo { /* título da página do Grin: quebra em linhas, nunca reticências (Grin 3.26) */ color: var(--muted-foreground); font-size: var(--text-sm); white-space: nowrap; }
 .painel { display: flex; flex-direction: column; gap: 32px; }
 .painel h2 { font-size: var(--text-lg); font-weight: var(--weight-semibold); margin: 0; }
 .roscas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: 20px; }
@@ -3983,7 +4043,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .painel-hist .table td { white-space: normal; overflow-wrap: anywhere; padding-block: 10px; }
 .painel-hist .table td:first-child { color: var(--muted-foreground); }
 @media (max-width: 900px) { .roscas { grid-template-columns: 1fr; } }
-@media (max-width: 760px) { .painel-cab .page-title-row { flex-wrap: wrap; } .painel-hist .c-data { width: 96px; } .painel-hist .c-cel { width: 84px; } .painel-hist th { white-space: normal; } .painel-hist .table td:first-child { overflow-wrap: normal; } .painel-titulo { flex-wrap: wrap; row-gap: 4px; } .painel-titulo h1 { white-space: normal; overflow-wrap: anywhere; } } /* celular: o nome do arquivo inteiro e a coluna Alteração legível */
+@media (max-width: 760px) { .painel-hist .c-data { width: 96px; } .painel-hist .c-cel { width: 84px; } .painel-hist th { white-space: normal; } .painel-hist .table td:first-child { overflow-wrap: normal; } } /* celular: o nome do arquivo inteiro e a coluna Alteração legível */
 @media (prefers-reduced-motion: reduce) { #principal.entra .rosca-arco { animation: none; } }
 /* troca de tela com Grin.swapView (Grin 3.25): o corpo da tela (#principal, .view-swap) entra pela direita; o cabeçalho tem nome próprio na transição e fica no lugar */
 .main > .page-header { view-transition-name: laika-cab; }
@@ -4970,7 +5030,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.14.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.14.1'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5367,7 +5427,7 @@ function htmlLateral() {
   } else itens = `<button type="button" class="nav-item" aria-current="page" data-a="ir" data-tela="${S.tela}"${rot(rotuloImport())}>${ic('importar')}<span class="label">${rotuloImport()}</span></button>`;
   // painel Ajuda do Grin, na ordem das outras ferramentas: tour, Fechar tabela, código e documentação, Limpar cache e a assinatura
   const aj = document.getElementById('ajuda');
-  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button>${P && S.tela !== 'mapear' ? `<button type="button" class="menu-item" data-a="fechar">${ic('x')}<span class="menu-label">Fechar tabela</span></button>` : ''}<a class="menu-item" href="https://github.com/saulossorio/laika" target="_blank" rel="noopener">${Grin.icon('book')}<span class="menu-label">Código e documentação</span></a><button type="button" class="menu-item" data-clear-cache>${Grin.icon('brush-cleaning')}<span class="menu-label">Limpar cache</span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.25</a></span></div>`;
+  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button>${P && S.tela !== 'mapear' ? `<button type="button" class="menu-item" data-a="fechar">${ic('x')}<span class="menu-label">Fechar tabela</span></button>` : ''}<a class="menu-item" href="https://github.com/saulossorio/laika" target="_blank" rel="noopener">${Grin.icon('book')}<span class="menu-label">Código e documentação</span></a><button type="button" class="menu-item" data-clear-cache>${Grin.icon('brush-cleaning')}<span class="menu-label">Limpar cache</span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.26</a></span></div>`;
   return `<nav class="sidebar" id="lateral" aria-label="Navegação principal"><a class="app-logo" role="button" tabindex="0" data-a="logo" aria-label="Laika, visão geral da tabela">${marca}<span>Laika</span><span class="tag">${VERSAO}</span></a>${itens}<div class="sidebar-footer">${pe}<button type="button" class="nav-item small" data-popover="ajuda" aria-expanded="false">${ic('ajuda')}<span class="label">Ajuda</span></button><button type="button" class="nav-item small" data-theme-toggle>${ic(tema === 'dark' ? 'sol' : 'lua')}<span class="label">${tema === 'dark' ? 'Tema claro' : 'Tema escuro'}</span></button><button type="button" class="nav-item small" data-popover="aparencia" aria-expanded="false">${ic('ajustes')}<span class="label">Aparência</span></button></div></nav>`;
 }
 // Arquivo aberto e desfazer/refazer: no cabeçalho de cada tela de trabalho (Grin: as telas do app não têm barra superior)
@@ -5393,7 +5453,7 @@ function htmlPainel() {
     return `<div class="rosca"><b class="rosca-tit">${ic(d.k === 'empresas' ? 'empresas' : 'pessoas')}${esc(d.titulo)}</b><svg width="124" height="124" viewBox="0 0 160 160" role="img" aria-label="${esc(d.titulo)}: ${plural(d.vivas, 'linha', 'linhas')}, ${['critico', 'atencao', 'info', 'ok'].map(n => ROT[n] + ' ' + d.c[n]).join(', ')}"><circle r="62" cx="80" cy="80" fill="none" stroke="var(--muted)" stroke-width="20"/>${arcos}<text x="80" y="80" text-anchor="middle" font-size="30" font-weight="700" fill="var(--foreground)">${fmtInt(d.vivas)}</text><text x="80" y="101" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">linhas</text></svg>
       <div class="rosca-info"><ul class="rosca-leg">${['critico', 'atencao', 'info', 'ok'].map(n => `<li><i style="background:${COR[n]}"></i>${ROT[n]}<b class="tabular">${fmtInt(d.c[n])}</b></li>`).join('')}</ul></div></div>`; };
   const ult = (P.log || []).slice(-5).reverse(); // as 5 mais recentes
-  return `<div class="page-header painel-cab"><div class="page-title-row"><div class="painel-titulo"><h1 title="${esc(P.nome)}">${esc(P.nome)}</h1><span class="salvo" id="salvo">${textoSalvo()}</span></div><div class="toolbar">${btnExportar()}</div></div></div>
+  return `<div class="page-header"><div class="page-title-row"><div class="page-title painel-titulo"><h1>${esc(P.nome)}</h1><span class="salvo" id="salvo">${textoSalvo()}</span></div><div class="toolbar">${btnExportar()}</div></div></div>
   <div class="page" data-scroll="painel"><div class="secao painel">
     <section><h2>Saúde da tabela</h2><div class="roscas">${dados.map(rosca).join('')}</div></section>
     <section><h2>Últimas alterações</h2>${ult.length ? `<div class="table-wrap painel-hist"><table class="table"><colgroup><col class="c-data"><col><col class="c-cel"></colgroup><thead><tr><th>Data e hora</th><th>Alteração</th><th class="numeric">Células alteradas</th></tr></thead><tbody>${ult.map(e => `<tr><td class="tabular">${dataHora(e.em)}</td><td>${esc(e.acao)}</td><td class="numeric tabular">${e.itens.length ? fmtInt(e.itens.length) : '–'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="sub" style="margin:8px 0 0">Sem alterações desde a carga.</p>'}
