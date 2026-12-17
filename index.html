@@ -4008,6 +4008,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .prob { display: flex; gap: 10px; align-items: flex-start; font-size: var(--text-sm); line-height: var(--leading-ui); }
 .prob > svg { margin-top: 2px; }
 .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.acoes-rapidas { display: flex; gap: 6px; flex-wrap: nowrap; }
 .vinc { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; font-size: var(--text-sm); }
 .pessoas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--text-sm); }
 .pessoas li { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
@@ -4559,6 +4560,8 @@ function gerarBaseExemplo() {
   const vistos = ['Acme Energia', 'Beta Cloud', 'Gama Seguros', 'Delta Saúde', 'Fênix Telecom', 'Kappa Segurança', 'Lumen Dados', 'Vale Solar Energia', 'Íris Educação', 'Cometa Alimentos', 'Ômega Têxtil', 'Andes Retail', 'Pacífico Logística', 'Lakeview Analytics', 'Rede Gestores TI', 'Zeta Construções', 'Nova Fintech'].map(tri);
   const nomesOk = [];
   for (const c of combos) { if (nomesOk.length === 400) break; const g = tri(c[0] + ' ' + c[1][0]); if (vistos.some(v => parece(g, v))) continue; vistos.push(g); nomesOk.push(c); }
+  // valores gerados em reais e passados para a moeda do país (cotação aproximada e fixa, só para a escala do exemplo)
+  const naMoeda = (v, pais) => pais === 'Brasil' ? v : pais === 'Colômbia' ? Math.round(v * 750 / 1e8) * 1e8 : Math.round(v * 0.18 / 1e4) * 1e4;
   const empresas = [], pessoas = [], linkedins = new Set(), nomesUsados = new Set(); // nome completo único na base: senão a regra de duplicados acusa homônimos
   for (let i = 0; i < nomesOk.length; i++) {
     const [pre, [suf, seg]] = nomesOk[i], nome = pre + ' ' + suf, x = rnd();
@@ -4572,8 +4575,8 @@ function gerarBaseExemplo() {
       idTipo: pais === 'Brasil' ? 'CNPJ' : pais === 'Colômbia' ? 'NIT' : 'EIN',
       ident: pais === 'Brasil' ? String(60000000 + i * 7919).slice(0, 8) + '0001' : pais === 'Colômbia' ? String(900100000 + i * 37) : String(74 + (i % 20)) + '-' + String(1000000 + i * 4111).slice(0, 7),
       moeda: pais === 'Brasil' ? 'BRL' : pais === 'Colômbia' ? 'COP' : 'USD', porte, porteAno: rnd() < 0.7 ? 2025 : 2024,
-      naoDivulga: rnd() < 0.06, receita: rnd() < 0.62 ? { 2024: receita24, 2025: receita25 } : null,
-      investTI: rnd() < 0.4 ? { 2025: Math.round(receita25 * (0.015 + rnd() * 0.035) / 1e5) * 1e5 } : null,
+      naoDivulga: rnd() < 0.06, receita: rnd() < 0.62 ? { 2024: naMoeda(receita24, pais), 2025: naMoeda(receita25, pais) } : null,
+      investTI: rnd() < 0.4 ? { 2025: naMoeda(Math.round(receita25 * (0.015 + rnd() * 0.035) / 1e5) * 1e5, pais) } : null,
     });
     const nPes = 2 + Math.floor(rnd() * 8); // 2 a 9 pessoas por empresa
     const usados = new Set();
@@ -5030,7 +5033,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.14.2'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.15.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5342,6 +5345,9 @@ function passa(r, f) {
   return true;
 }
 let VISTA = { chave: '', rows: [] };
+// Revisão: sem ordenação escolhida, das linhas mais graves às mais leves e, dentro do nível, na ordem da planilha (como no Canis, 17/12/2026)
+const ORD_REVISAO = [{ key: '$saude', dir: 'asc' }];
+const ordVista = () => S.ord.length || S.tela !== 'revisao' ? S.ord : ORD_REVISAO;
 function linhasDaVista() { // filtros, busca e ordenação da tabela (guardado até algo mudar)
   const k = D.k + '|' + versao + '|' + JSON.stringify([S.tela === 'revisao', S.verExcluidas, S.soProblemas, S.naoConferidas, S.probs, S.filtros, S.q, S.ord]);
   if (VISTA.chave === k) return VISTA.rows;
@@ -5354,10 +5360,11 @@ function linhasDaVista() { // filtros, busca e ordenação da tabela (guardado a
   if (S.probs.length) rows = rows.filter(r => ((resDe(r) || {}).probs || []).some(p => S.probs.includes(p.rotulo))); // os tipos marcados nos menus dos níveis
   for (const f of S.filtros) rows = rows.filter(r => passa(r, f));
   const toks = tokens(S.q); if (toks.length) rows = rows.filter(r => { const h = palheiro(r); return toks.every(t => h.includes(t)); });
-  if (S.ord.length) {
+  const ord = ordVista();
+  if (ord.length) {
     const val = (r, key) => key === '$saude' ? -(RANK[nv(r)] || 0) : key === '$linha' ? r.linha : String(r.v[key] ?? '').trim();
     rows = rows.slice().sort((a, b) => {
-      for (const o of S.ord) {
+      for (const o of ord) {
         const x = val(a, o.key), y = val(b, o.key);
         if (typeof x === 'string' && !x !== !y) return x ? -1 : 1; // vazios sempre por último
         const c = typeof x === 'number' ? x - y : COMPARAR(x, y);
@@ -5647,6 +5654,24 @@ function abasEnt(n, dica) { // Revisão e Duplicados no modelo combinado: escolh
   // ícone, nome e contagem; Dados financeiros saiu da Revisão e dos Duplicados (pedido do dono do produto, 06/12/2026)
   return `<div class="types" role="group" aria-label="Tabela">${ordemTabelas().filter(k => k !== 'financeiro').map(k => { const x = n(cache(k).A), nome = MODELOS[k].titulo; return `<button type="button" class="btn" aria-pressed="${S.ent === k}" data-a="ent" data-ent="${k}" title="${nome}: ${plural(x, ...dica)}">${ic(k)}${nome}<span class="count-inline">${fmtInt(x)}</span></button>`; }).join('')}</div>`;
 }
+/* Revisão: Ações rápidas (como no Canis, 17/12/2026): as ações dos problemas mais graves da linha, as mesmas da gaveta, e Conferir; até 3 */
+const LARG_ACOES = 440;
+function acoesRapidas(r, res) {
+  if (r.del || !res) return '';
+  const bt = (a, rot, icone, extra = '') => `<button type="button" class="btn xs" data-a="${a}" data-id="${r.id}"${extra}>${icone ? ic(icone, 14) : ''}${esc(rot)}</button>`;
+  const vistos = new Set(), lista = [];
+  const por = (chave, html) => { if (!vistos.has(chave)) { vistos.add(chave); lista.push(html); } };
+  for (const p of res.probs.slice().sort((a, b) => (RANK[b.nivel] || 0) - (RANK[a.nivel] || 0))) {
+    if (p.tipo === 'dup') { const ids = [r.id, ...p.outros].join(','); por('mescla' + ids, bt('abrirMescla', 'Comparar e mesclar', 'mesclar', ` data-ids="${ids}"`)); por('naoDup' + ids, bt('naoDup', 'Não é duplicado', '', ` data-so="${r.id}" data-ids="${ids}"`)); }
+    if (p.tipo === 'multi') por('separar' + p.col, bt('separarCelula', 'Separar valores', 'varinha', ` data-k="${esc(p.col)}"`));
+    if (p.tipo === 'lista') por('depara' + p.col, bt('abrirDePara', 'Trocar valores', 'trocar', ` data-k="${esc(p.col)}"`));
+    if (p.tipo === 'generoNome') { por('generoTrocar', bt('generoTrocar', 'Trocar para ' + (GENERO_DE[(sexoDoNome(r.v.nome) || {}).sexo] || ''), 'trocar')); por('generoCerto', bt('generoCerto', 'O gênero está certo', 'check')); }
+    if (p.tipo === 'relacionamento') { por('relTirar', bt('relTirar', 'Tirar da pessoa', 'x')); por('relAcrescentar', bt('relAcrescentar', 'Acrescentar na empresa', 'empresas')); }
+  }
+  const acoes = lista.slice(0, r.conf ? 3 : 2);
+  if (!r.conf) acoes.push(bt('conferir', 'Conferir', 'check'));
+  return `<div class="acoes-rapidas">${acoes.join('')}</div>`;
+}
 function htmlLista() {
   S.probs = S.probs.filter(p => A.tipos.has(p)); // o tipo some do filtro junto com o último problema dele
   const rows = linhasDaVista(), total = rows.length, revisao = S.tela === 'revisao', toks = tokens(S.q);
@@ -5667,8 +5692,11 @@ function htmlLista() {
       const ts = tiposDoNivel(n), sel = ts.filter(t => S.probs.includes(t)).length, aberto = S.pop && S.pop.tipo === 'nivel' && S.pop.n === n;
       return `<button type="button" class="severity ${TOM[n]}" aria-pressed="${sel > 0}" aria-haspopup="menu" aria-expanded="${!!aberto}" data-a="menuNivel" data-i="${n}" data-pop-anchor data-tooltip="${NIVEL[n]}">${icNivel(n, 16)}<span class="btn-text">${NIVEL[n]}</span><span class="severity-count">${fmtInt(A.cont[n])}</span>${sel && sel < ts.length ? `<span>· ${sel} de ${plural(ts.length, 'tipo', 'tipos')}</span>` : ''}${ic('baixo', 14)}</button>`;
     }).join('');
-    // primeira linha: tabela e níveis; a segunda é a barra de busca
-    if (ents) resumo = `<div class="row filtros-rev">${ents}</div>`; void niveis;
+    // Tipos de problema: botão próprio com menu de escolha múltipla por nível, como Tipos de duplicado e como no Canis (17/12/2026); os escolhidos viram chips ao lado
+    const abertoP = S.pop && S.pop.tipo === 'probs';
+    const probs = A.tipos.size ? `<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-a="menuProbs" data-pop-anchor aria-haspopup="menu" aria-expanded="${!!abertoP}">${ic('atencao')}Tipos de problema${S.probs.length ? `<span class="count-inline">${fmtInt(S.probs.length)}</span>` : ''}</button>${S.probs.map(t => `<span class="chip"><span class="chip-label">${esc(t)}</span><button type="button" class="chip-remove" data-a="tirarProb" data-p="${esc(t)}" aria-label="Remover filtro ${esc(t)}">${ic('x', 14)}</button></span>`).join('')}</div>` : '';
+    // primeira linha: tabela e tipos de problema; a segunda é a barra de busca
+    if (ents || probs) resumo = `<div class="row filtros-rev">${ents}${ents && probs ? '<span class="divider-v"></span>' : ''}${probs}</div>`; void niveis;
   }
   const chips = S.filtros.map((f, i) => `<span class="chip"><button type="button" class="chip-label" data-a="editarFiltro" data-i="${i}" data-pop-anchor title="Editar filtro">${esc(rotuloFiltro(f))}</button><button type="button" class="chip-remove" data-a="removerFiltro" data-i="${i}" aria-label="Remover filtro ${esc(rotuloFiltro(f))}">${ic('x', 14)}</button></span>`).join('');
   const nCond = S.filtros.length + (S.q ? 1 : 0) + (S.soProblemas ? 1 : 0) + (S.naoConferidas ? 1 : 0) + (S.verExcluidas ? 1 : 0) + (S.probs.length ? 1 : 0);
@@ -5677,9 +5705,9 @@ function htmlLista() {
     !revisao && S.soProblemas ? chip('Com problemas', 'soProblemas') : '',
     S.naoConferidas ? chip('Não conferidas', 'naoConferidas') : '',
     S.verExcluidas ? chip('Mostrando excluídas', 'verExcluidas') : '',
-    S.probs.length ? chip(S.probs.length === 1 ? S.probs[0] : plural(S.probs.length, 'tipo de problema', 'tipos de problema'), 'limparProbs') : '',
+    !revisao && S.probs.length ? chip(S.probs.length === 1 ? S.probs[0] : plural(S.probs.length, 'tipo de problema', 'tipos de problema'), 'limparProbs') : '',
   ].join('');
-  const nFiltros = nCond - (S.q ? 1 : 0) + Math.max(0, S.probs.length - 1); // cada tipo de problema conta
+  const nFiltros = nCond - (S.q ? 1 : 0) + (revisao ? -(S.probs.length ? 1 : 0) : Math.max(0, S.probs.length - 1)); // cada tipo de problema conta; na Revisão eles têm botão próprio
   const abertoF = S.pop && S.pop.tipo === 'filtros';
   const barra = `<div class="table-toolbar list-toolbar" role="toolbar" aria-label="Busca, filtros e visualização">
     <div class="search">${ic('busca')}<input id="busca" class="input" type="text" role="searchbox" aria-label="Buscar na tabela" placeholder="Buscar" value="${esc(S.qIn)}" data-in="busca" autocomplete="off">${S.qIn ? `<button type="button" class="btn ghost icon xs" data-a="limparBusca" aria-label="Limpar busca">${ic('x')}</button>` : ''}</div>
@@ -5698,17 +5726,23 @@ function htmlLista() {
   const todasPag = pag.length > 0 && pag.every(r => S.sel.has(r.id)), algumaPag = pag.some(r => S.sel.has(r.id));
   let th = `<th class="select-col sticky-col" style="left:0;width:52px"><input type="checkbox" id="sel-pagina" data-ch="selPagina" aria-label="Selecionar as linhas desta página"${todasPag ? ' checked' : ''} data-ind="${algumaPag && !todasPag ? 1 : 0}"></th>`;
   th += thCol('$saude', 'Saúde', 132, L0) + `<th scope="col" class="sticky-col conf-col${!D.verLinha && nFix === 0 ? ' last' : ''}" style="left:${L1}px" aria-label="Conferida"><span data-tooltip="Conferida">${ic('check', 14)}</span></th>` + (D.verLinha ? thCol('$linha', 'Linha', 80, LL, nFix === 0) : '');
-  vis.forEach((c, i) => { const cc = A.colCont[c.key]; th += thCol(c.key, c.label, c.w, esq[i], i === nFix - 1, cc ? `<button type="button" class="badge ${TOM[cc.nivel]} hcount" data-a="filtroColuna" data-k="${esc(c.key)}" title="${plural(cc.n, 'linha com problema', 'linhas com problemas')} nesta coluna. O clique filtra.">${fmtInt(cc.n)}</button>` : ''); });
+  const thAcoes = `<th scope="col" style="width:${LARG_ACOES}px;min-width:${LARG_ACOES}px;max-width:${LARG_ACOES}px"><div class="thw"><span class="tl">Ações rápidas</span></div></th>`;
+  if (revisao && nFix === 0) th += thAcoes;
+  vis.forEach((c, i) => { if (revisao && i === nFix && i > 0) th += thAcoes; const cc = A.colCont[c.key]; th += thCol(c.key, c.label, c.w, esq[i], i === nFix - 1, cc ? `<button type="button" class="badge ${TOM[cc.nivel]} hcount" data-a="filtroColuna" data-k="${esc(c.key)}" title="${plural(cc.n, 'linha com problema', 'linhas com problemas')} nesta coluna. O clique filtra.">${fmtInt(cc.n)}</button>` : ''); });
   const corpo = pag.map(r => {
     const res = resDe(r), sel = S.sel.has(r.id);
     let saude = '';
     if (r.del) saude = `<span class="badge" title="${r.mesclada ? 'Mesclada na linha ' + linhaDe(r.mesclada) : 'Excluída'}">${ic(r.mesclada ? 'mesclar' : 'lixo', 13)}${r.mesclada ? 'Mesclada' : 'Excluída'}</span>`;
     else if (res && res.nivel) saude = `<span class="badge ${TOM[res.nivel]}" title="${esc(res.probs.map(p => NIVEL[p.nivel] + ': ' + p.texto).join('\n'))}">${icNivel(res.nivel)}${NIVEL[res.nivel]}</span>`;
     let tds = `<td class="select-col sticky-col" style="left:0" data-a="nada"><input type="checkbox" data-ch="sel" data-id="${r.id}" aria-label="Selecionar linha ${r.linha}"${sel ? ' checked' : ''}></td><td class="sticky-col" style="left:${L0}px">${saude}</td><td class="sticky-col conf-col${!D.verLinha && nFix === 0 ? ' last' : ''}" style="left:${L1}px">${r.conf ? `<span class="conf" title="Conferida" aria-label="Conferida">${ic('check', 13)}</span>` : ''}</td>${D.verLinha ? `<td class="sticky-col tabular${nFix === 0 ? ' last' : ''}" style="left:${LL}px">${r.linha}</td>` : ''}`;
-    vis.forEach((c, i) => tds += celula(r, c, res, toks, esq[i], i === nFix - 1));
+    const tdAcoes = `<td data-a="nada">${acoesRapidas(r, res)}</td>`; // o clique fora dos botões não abre a gaveta
+    if (revisao && nFix === 0) tds += tdAcoes;
+    vis.forEach((c, i) => { if (revisao && i === nFix && i > 0) tds += tdAcoes; tds += celula(r, c, res, toks, esq[i], i === nFix - 1); });
+    if (revisao && nFix > 0 && nFix === vis.length) tds += tdAcoes;
     return `<tr class="${r.del ? 'row-deleted' : ''}${S.gaveta === r.id ? ' row-current' : ''}"${sel ? ' aria-selected="true"' : ''} tabindex="0" data-a="abrir" data-id="${r.id}">${tds}</tr>`;
   }).join('');
-  const largura = 52 + 132 + 88 + vis.reduce((s, c) => s + c.w, 0);
+  if (revisao && nFix > 0 && nFix === vis.length) th += thAcoes;
+  const largura = 52 + 132 + 88 + vis.reduce((s, c) => s + c.w, 0) + (revisao ? LARG_ACOES : 0);
   const vazioTxt = revisao && !A.comProblema ? `<span class="empty-state-icon">${ic('ok', 24)}</span><h3>Nenhum problema encontrado.</h3>` : `<span class="empty-state-icon">${ic('vazio', 24)}</span><h3>Nenhuma linha corresponde aos filtros.</h3>${nCond ? '<div class="row"><button type="button" class="btn" data-a="limparTudo">Limpar filtros</button></div>' : ''}`;
   const banner = todasPag && total > pag.length ? (rows.every(r => S.sel.has(r.id)) ? `<div class="select-all-banner">Todas as ${fmtInt(total)} linhas estão selecionadas. <button type="button" class="link" data-a="limparSel">Limpar seleção</button></div>` : `<div class="select-all-banner">As ${fmtInt(pag.length)} linhas desta página estão selecionadas. <button type="button" class="link" data-a="selTodasVista">Selecionar todas as ${fmtInt(total)}</button></div>`) : '';
   const nSel = S.sel.size, selRows = nSel ? D.rows.filter(r => S.sel.has(r.id)) : [], nVivasSel = selRows.filter(r => !r.del).length;
@@ -5739,9 +5773,9 @@ function moverColuna(k, alvo, depois) {
   salvarDepois();
 }
 function thCol(key, label, w, left, sombra, extra = '') {
-  const o = S.ord.find(x => x.key === key), oi = S.ord.indexOf(o), col = key[0] !== '$' && D.cols.find(x => x.key === key);
+  const ords = ordVista(), o = ords.find(x => x.key === key), oi = ords.indexOf(o), col = key[0] !== '$' && D.cols.find(x => x.key === key);
   const campo = col && col.campo && norm(col.campo) !== norm(col.label) ? 'Campo padrão: ' + col.campo + '. ' : ''; // a coluna pode ter outro nome
-  return `<th scope="col"${o ? ` aria-sort="${o.dir === 'asc' ? 'ascending' : 'descending'}"` : ''} class="${left != null ? 'sticky-col' : ''}${sombra ? ' last' : ''}" style="width:${w}px;min-width:${w}px;max-width:${w}px${left != null ? ';left:' + left + 'px' : ''}"><div class="thw"><button type="button" data-a="ordenar" data-k="${esc(key)}" title="${esc(campo)}Ordenar por ${esc(label)}. Shift+clique soma uma ordenação."><span class="tl">${esc(label)}</span>${ic(o ? 'setaCima' : 'ordenar', 14)}${o && S.ord.length > 1 ? `<span class="on-n">${oi + 1}</span>` : ''}</button>${extra}${key[0] !== '$' ? `<span class="col-resize" data-resize="${esc(key)}" role="separator" aria-orientation="vertical" aria-label="Redimensionar coluna ${esc(label)}"></span>` : ''}</div></th>`;
+  return `<th scope="col"${o ? ` aria-sort="${o.dir === 'asc' ? 'ascending' : 'descending'}"` : ''} class="${left != null ? 'sticky-col' : ''}${sombra ? ' last' : ''}" style="width:${w}px;min-width:${w}px;max-width:${w}px${left != null ? ';left:' + left + 'px' : ''}"><div class="thw"><button type="button" data-a="ordenar" data-k="${esc(key)}" title="${esc(campo)}Ordenar por ${esc(label)}. Shift+clique soma uma ordenação."><span class="tl">${esc(label)}</span>${ic(o ? 'setaCima' : 'ordenar', 14)}${o && ords.length > 1 ? `<span class="on-n">${oi + 1}</span>` : ''}</button>${extra}${key[0] !== '$' ? `<span class="col-resize" data-resize="${esc(key)}" role="separator" aria-orientation="vertical" aria-label="Redimensionar coluna ${esc(label)}"></span>` : ''}</div></th>`;
 }
 function celula(r, c, res, toks, left, ultimaFixa) {
   const v = String(r.v[c.key] ?? ''), cel = res && res.cells[c.key], ed = c.key in r.o;
@@ -6162,12 +6196,15 @@ function htmlPop() {
     const revisao = S.tela === 'revisao', vivas = D.rows.filter(r => !r.del), naoConf = vivas.filter(r => !r.conf).length, excl = D.rows.length - vivas.length;
     const op = (ch, marcado, rot, n, extra = '') => `<label class="filter-option"><input type="checkbox" data-ch="${ch}"${extra}${marcado ? ' checked' : ''}><span>${rot}</span><span class="filter-count">${fmtInt(n)}</span></label>`;
     const situacao = (!revisao ? op('fSoProblemas', S.soProblemas, 'Com problemas', A.comProblema) : '') + op('fNaoConferidas', S.naoConferidas, 'Não conferidas', naoConf) + (excl ? op('fExcluidas', S.verExcluidas, 'Mostrar excluídas', excl) : '');
-    const niveis = ['critico', 'atencao', 'info'].filter(n => A.cont[n]).map(n => `<fieldset class="filter-group"><legend class="${TOM[n]}">${icNivel(n, 14)}${NIVEL[n]}</legend>${tiposDoNivel(n).map(t => op('nivelTipo', S.probs.includes(t), esc(t), A.tipos.get(t).n, ` data-p="${esc(t)}"`)).join('')}</fieldset>`).join('');
+    const niveis = revisao ? '' : ['critico', 'atencao', 'info'].filter(n => A.cont[n]).map(n => `<fieldset class="filter-group"><legend class="${TOM[n]}">${icNivel(n, 14)}${NIVEL[n]}</legend>${tiposDoNivel(n).map(t => op('nivelTipo', S.probs.includes(t), esc(t), A.tipos.get(t).n, ` data-p="${esc(t)}"`)).join('')}</fieldset>`).join('');
     return `<div class="popover filter-panel open laika-pop" role="dialog" aria-label="Filtros" data-draggable${p.movido ? ' data-moved' : ''} style="left:${x}px;top:${p.y}px;max-height:calc(100vh - ${p.y + 12}px)"><div class="popover-title">Filtros<button type="button" class="btn icon xs ghost" data-a="fecharPop" aria-label="Fechar">${ic('x')}</button></div><fieldset class="filter-group"><legend>Situação</legend>${situacao}</fieldset>${niveis}<div class="popover-footer"><button type="button" class="btn sm" data-a="novoFiltro" data-pop-anchor>${ic('mais')}<span>Filtro por coluna</span></button><span class="spacer"></span><button type="button" class="link" data-a="limparTudo">Limpar filtros</button></div></div>`;
   }
   if (p.tipo === 'dup') {
     const mot = S._dupMotivos || new Map(), por = n => [...mot].filter(([, x]) => x.nivel === n);
     return caixa(`<div class="menu-list" role="group" aria-label="Tipos de duplicado">${['critico', 'atencao', 'info'].filter(n => por(n).length).map(n => `<div class="menu-header ${TOM[n]}">${icNivel(n, 14)}${NIVEL[n]}</div>${por(n).map(([m, x]) => `<label class="menu-item"><input type="checkbox" data-ch="dupTipo" data-m="${esc(m)}"${S.dupMotivos.includes(m) ? ' checked' : ''}><span class="menu-label">${esc(m)}</span><span class="count-inline">${fmtInt(x.n)}</span></label>`).join('')}`).join('')}</div>`);
+  }
+  if (p.tipo === 'probs') { // Revisão: Tipos de problema, agrupados por nível (só os níveis presentes)
+    return caixa(`<div class="menu-list" role="group" aria-label="Tipos de problema">${['critico', 'atencao', 'info'].filter(n => tiposDoNivel(n).length).map(n => `<div class="menu-header ${TOM[n]}">${icNivel(n, 14)}${NIVEL[n]}</div>${tiposDoNivel(n).map(t => `<label class="menu-item"><input type="checkbox" data-ch="nivelTipo" data-p="${esc(t)}"${S.probs.includes(t) ? ' checked' : ''}><span class="menu-label">${esc(t)}</span><span class="count-inline">${fmtInt(A.tipos.get(t).n)}</span></label>`).join('')}`).join('')}</div>`);
   }
   if (p.tipo === 'nivel') {
     const ts = tiposDoNivel(p.n), sel = ts.filter(t => S.probs.includes(t)).length;
@@ -6525,6 +6562,7 @@ function migrarSessao() {
   }
   contarPessoas();
 }
+const idAlvo = el => el && el.dataset && el.dataset.id ? +el.dataset.id : S.gaveta; // a linha de uma Ação rápida da Revisão ou a linha aberta
 const AC = { // cliques: data-a="nome"
   escolherArquivo: () => $('#arquivo').click(),
   importarOutro: () => $('#arquivo').click(), // a confirmação vem ao carregar, quando a tabela atual seria substituída
@@ -6550,7 +6588,7 @@ const AC = { // cliques: data-a="nome"
   mSugestao: el => { usarSugestao(S.imp.mapa[+el.dataset.i], true); render(); },
   mSugestoes: () => { for (const m of S.imp.mapa) if (m.sugestao && m.destino === '$ignorar') usarSugestao(m, false); render(); },
   mManterOutras: () => { manterOutras(S.imp); render(); },
-  conferir: () => { const r = linhaPorId(S.gaveta); if (!r || r.del) return; mudar((r.conf ? 'Desmarcar como conferida' : 'Marcar como conferida') + ' a linha ' + r.linha, [[r, '$conf', !r.conf]]); },
+  conferir: el => { const r = linhaPorId(idAlvo(el)); if (!r || r.del) return; mudar((r.conf ? 'Desmarcar como conferida' : 'Marcar como conferida') + ' a linha ' + r.linha, [[r, '$conf', !r.conf]]); },
   conferirProxima: () => { // marca a linha aberta como conferida e abre a próxima da visualização atual
     commitAtivo();
     const r = linhaPorId(S.gaveta); if (!r || r.del) return;
@@ -6580,20 +6618,20 @@ const AC = { // cliques: data-a="nome"
   histPagina: el => { S.histPag += +el.dataset.d; S.topo = true; render(); },
   exportarHistorico: async () => { try { const nome = await exportarHistorico(); aviso('Arquivo gerado: ' + nome + '.', 'ok'); } catch (e) { console.error(e); aviso('Não foi possível gerar o arquivo.', 'critico'); } },
   abrirDePara: el => abrirDePara(el.dataset.k),
-  separarCelula: el => { const r = linhaPorId(S.gaveta); if (r && !r.del) separarValores([[r, el.dataset.k]], 'Separar valores de ' + rotuloCol(el.dataset.k) + ' na linha ' + r.linha); },
-  generoTrocar: () => { // gênero diferente do nome: troca para o sexo de quase todas as pessoas com esse nome
-    const r = linhaPorId(S.gaveta), n = r && !r.del && sexoDoNome(r.v.nome); if (!n) return;
+  separarCelula: el => { const r = linhaPorId(idAlvo(el)); if (r && !r.del) separarValores([[r, el.dataset.k]], 'Separar valores de ' + rotuloCol(el.dataset.k) + ' na linha ' + r.linha); },
+  generoTrocar: el => { // gênero diferente do nome: troca para o sexo de quase todas as pessoas com esse nome
+    const r = linhaPorId(idAlvo(el)), n = r && !r.del && sexoDoNome(r.v.nome); if (!n) return;
     mudar('Editar ' + rotuloCol('genero') + ' na linha ' + r.linha, [[r, 'genero', GENERO_DE[n.sexo]]]);
     aviso('Gênero trocado para ' + GENERO_DE[n.sexo] + '.', 'ok', true);
   },
-  generoCerto: () => { const r = linhaPorId(S.gaveta); if (r && !r.del) mudar('Confirmar o gênero na linha ' + r.linha, [[r, '$ok:genero', true]]); },
-  relTirar: () => { // relacionamento que a empresa não tem (RN-PES-012): tira da pessoa os valores que faltam na empresa
-    const r = linhaPorId(S.gaveta), ev = r && !r.del && relDaEmpresa(r), p = ev && problemasDoRelacionamento(r.v.relacionamento, ev.tipo_relacionamento)[0]; if (!p) return;
+  generoCerto: el => { const r = linhaPorId(idAlvo(el)); if (r && !r.del) mudar('Confirmar o gênero na linha ' + r.linha, [[r, '$ok:genero', true]]); },
+  relTirar: el => { // relacionamento que a empresa não tem (RN-PES-012): tira da pessoa os valores que faltam na empresa
+    const r = linhaPorId(idAlvo(el)), ev = r && !r.del && relDaEmpresa(r), p = ev && problemasDoRelacionamento(r.v.relacionamento, ev.tipo_relacionamento)[0]; if (!p) return;
     const fica = valoresDeLista(r.v.relacionamento).filter(x => !p.faltam.some(f => norm(f) === norm(x)));
     if (mudar('Tirar ' + p.faltam.join(', ') + ' do relacionamento da pessoa na linha ' + r.linha, [[r, 'relacionamento', juntarLista(fica)]])) aviso('Tirado da pessoa: ' + p.faltam.join(', ') + '.', 'ok', true);
   },
-  relAcrescentar: () => { // ... ou acrescenta na empresa os valores que faltam; vale para todas as pessoas dela
-    const r = linhaPorId(S.gaveta), ev = r && !r.del && relDaEmpresa(r), p = ev && problemasDoRelacionamento(r.v.relacionamento, ev.tipo_relacionamento)[0]; if (!p) return;
+  relAcrescentar: el => { // ... ou acrescenta na empresa os valores que faltam; vale para todas as pessoas dela
+    const r = linhaPorId(idAlvo(el)), ev = r && !r.del && relDaEmpresa(r), p = ev && problemasDoRelacionamento(r.v.relacionamento, ev.tipo_relacionamento)[0]; if (!p) return;
     const e = empresaDe(r);
     if (mudar('Acrescentar ' + p.faltam.join(', ') + ' no relacionamento da empresa ' + nomeEmpresa(e), [[e, 'tipo_relacionamento', juntarLista([...valoresDeLista(e.v.tipo_relacionamento), ...p.faltam])]])) aviso('Acrescentado na empresa ' + nomeEmpresa(e) + ': ' + p.faltam.join(', ') + '.', 'ok', true);
   },
@@ -6614,9 +6652,12 @@ const AC = { // cliques: data-a="nome"
   menuNivel: el => abrirPop(el, { tipo: 'nivel', n: el.dataset.i }),
   menuFiltros: el => { const b = el.closest('.table-toolbar')?.querySelector('[data-a="menuFiltros"].btn') || el; abrirPop(b, { tipo: 'filtros' }); }, // os chips abrem o mesmo painel, preso ao botão Filtros
   limparProbs: () => { S.probs = []; mudouVista(); },
+  menuProbs: el => abrirPop(el, { tipo: 'probs' }),
+  tirarProb: el => { S.probs = S.probs.filter(t => t !== el.dataset.p); mudouVista(); },
   fecharPop: () => { S.pop = null; render(); },
   filtroColuna: el => { const k = el.dataset.k; if (!S.filtros.some(f => f.key === '$colprob' && f.col === k)) S.filtros.push({ key: '$colprob', col: k, op: 'any', valores: [] }); mudouVista(); },
   ordenar: (el, e) => {
+    if (!S.ord.length) S.ord = ordVista().map(o => ({ ...o })); // na Revisão, parte da ordem padrão
     const k = el.dataset.k, cur = S.ord.find(o => o.key === k);
     if (!e.shiftKey) S.ord = cur ? (cur.dir === 'asc' ? [{ key: k, dir: 'desc' }] : []) : [{ key: k, dir: 'asc' }];
     else if (cur) { if (cur.dir === 'asc') cur.dir = 'desc'; else S.ord = S.ord.filter(o => o !== cur); } else S.ord.push({ key: k, dir: 'asc' });
@@ -6894,7 +6935,8 @@ const TOUR = [
     acao: 'Clique em Conferida', alvo: ['#dr-conf'], tarefa: () => { const r = linhaAberta(); return !!r && !!r.conf; } },
   { titulo: 'Fechar a linha', texto: 'A tabela volta com a linha corrigida.', acao: 'Clique no X', alvo: ['#dr-fechar'], tarefa: () => !S.gaveta },
   { titulo: 'Revisão', texto: 'Só as linhas com problema, das mais graves às mais leves.', acao: 'Clique em Revisão', alvo: ['#lateral [data-tela="revisao"]'], clique: true },
-  { titulo: 'Filtros', texto: 'O botão Filtros abre os tipos de problema de cada nível, com o número de linhas. Os filtros ligados aparecem ao lado, e o X de cada um o desliga.', alvo: ['#app [data-a="menuFiltros"].btn'] },
+  { titulo: 'Tipos de problema', texto: 'O botão Tipos de problema lista os tipos de cada nível, com o número de linhas. Os tipos escolhidos aparecem ao lado, e o X de cada um o desliga.', alvo: ['#app [data-a="menuProbs"]', '#app [data-a="menuFiltros"].btn'] },
+  { titulo: 'Ações rápidas', texto: 'As ações dos problemas mais graves de cada linha, sem abrir a linha. Conferir marca a linha como revisada.', alvo: ['#app .wrap tbody tr:first-child .acoes-rapidas', '#app .wrap'] },
   { titulo: 'Duplicados', texto: 'Registros que parecem a mesma pessoa ou empresa.', acao: 'Clique em Duplicados', alvo: ['#lateral [data-tela="duplicados"]'], clique: true },
   { titulo: 'Grupo de duplicados', texto: 'As linhas parecidas aparecem lado a lado. Em Comparar e mesclar, o valor de cada campo pode ser escolhido.', alvo: ['#app .dcard'] },
   { titulo: 'Exportar', texto: 'Baixa a planilha limpa em XLSX ou CSV, pronta para importar.', alvo: ['#app [data-a="exportar"]'] },

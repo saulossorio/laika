@@ -2,6 +2,18 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.15.0] - 2026-12-17
+
+### Alterado
+- **Revisão com as mesmas funções do Canis** (decisão do dono do produto): mesmas ações, filtros, indicadores e ordem nas telas que as duas ferramentas têm.
+- **Tipos de problema:** botão próprio na Revisão, ao lado das tabelas, como Tipos de duplicado. O menu é de escolha múltipla, agrupado por nível (Crítico, Atenção, Observação, só os níveis presentes), com o número de linhas de cada tipo. Os tipos escolhidos aparecem como chips ao lado do botão, e o botão mostra quantos são. No painel Filtros da Revisão ficam Situação e o filtro por coluna.
+- **Ordem da Revisão:** das linhas mais graves às mais leves (Crítico, Atenção, Observação) e, dentro do nível, na ordem da planilha. A ordenação pelas colunas continua.
+- **Tour guiado:** o passo Filtros passa a Tipos de problema, e o passo novo Ações rápidas mostra a coluna.
+- **Exemplo:** receita e investimento em TI das empresas da Colômbia e dos Estados Unidos na escala da moeda delas, como no Canis.
+
+### Adicionado
+- **Ações rápidas na Revisão:** coluna com até 3 botões por linha, as ações dos problemas mais graves (as mesmas da gaveta: Comparar e mesclar, Não é duplicado, Trocar para..., O gênero está certo, Tirar da pessoa, Acrescentar na empresa, Separar valores, Trocar valores) e Conferir, que marca a linha como conferida. O clique numa ação não abre a linha.
+
 ## [1.14.2] - 2026-12-17
 
 ### Corrigido
