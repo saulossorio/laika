@@ -2,6 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.14.2] - 2026-12-17
+
+### Corrigido
+- **Tour guiado com um arquivo já aberto.** O passo Dados de exemplo sai (antes esperava um botão que só existe na tela inicial e mostrava erro). Fora da visão geral, o passo Visão geral pede o clique no logo, que leva até ela.
+- Passo Visão geral destaca a tela inteira (saúde e últimas alterações), não só as roscas.
+- Texto da ação do primeiro passo: "Clique em Abrir dados de exemplo".
+
 ## [1.14.1] - 2026-12-14
 
 ### Alterado

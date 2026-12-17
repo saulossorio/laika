@@ -5030,7 +5030,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.14.1'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.14.2'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -6881,8 +6881,8 @@ const TOUR = [
     texto: ['O Laika revisa planilhas de pessoas e empresas antes da importação. Ele aponta erros, duplicados e campos fora do padrão, e ajuda a corrigir.',
       'Quer conhecer o básico? O tour leva poucos minutos e usa uma planilha de exemplo.'] },
   { titulo: 'Dados de exemplo', texto: 'Uma lista de inscritos com os erros mais comuns.',
-    acao: 'Clique em abra os dados de exemplo', alvo: ['#app [data-a="exemplo"]'], tarefa: () => !!P && S.tela !== 'inicio' && S.tela !== 'mapear' },
-  { titulo: 'Visão geral', texto: 'Ao abrir um arquivo, o Laika mostra a saúde de cada tabela e as últimas alterações. O logo volta a esta tela.', alvo: ['#app .roscas', '#app .painel'] },
+    acao: 'Clique em Abrir dados de exemplo', alvo: ['#app [data-a="exemplo"]'], tarefa: () => !!P && S.tela !== 'inicio' && S.tela !== 'mapear' },
+  { titulo: 'Visão geral', texto: 'Ao abrir um arquivo, o Laika mostra a saúde de cada tabela e as últimas alterações. O logo volta a esta tela.', alvo: ['#app .painel', '#app .roscas'] },
   { titulo: 'Pessoas', texto: 'Cada tabela fica na barra lateral.', acao: 'Clique em Pessoas, na barra lateral', alvo: ['.sidebar [data-tela="tabela"][data-ent="pessoas"]', '.sidebar [data-tela="tabela"]'], clique: true, tarefa: () => S.tela === 'tabela' },
   { titulo: 'Tabela', texto: 'Cada linha é um registro. Vermelho indica problema crítico; amarelo, atenção.', alvo: ['#app .wrap'] },
   { titulo: 'Saúde', texto: 'O problema mais grave de cada linha. O ✓ ao lado marca as linhas já conferidas.', alvo: ['#app .wrap thead th:nth-child(2)'] },
@@ -6904,7 +6904,11 @@ let tourAtual = null;
 function abrirTour(i = 0) {
   if (tourAtual) return tourAtual.go(i);
   S.pop = null; Grin.hideTip?.(); render();
-  tourAtual = Grin.startTour(TOUR.map(p => ({ title: p.titulo, text: p.texto, list: p.lista, mark: p.marca ? MARCA : null, target: p.alvo, action: p.acao, click: p.clique, done: p.tarefa })), {
+  // Com um arquivo já aberto, o passo Dados de exemplo sai; fora da visão geral, o passo Visão geral pede o clique no logo
+  const aberto = !!P && S.tela !== 'inicio' && S.tela !== 'mapear';
+  const passos = TOUR.filter(p => !(aberto && p.titulo === 'Dados de exemplo')).map(p => aberto && S.tela !== 'painel' && p.titulo === 'Visão geral'
+    ? { ...p, texto: 'A visão geral mostra a saúde de cada tabela e as últimas alterações. O logo leva até ela.', acao: 'Clique no logo do Laika', alvo: ['.sidebar [data-a="logo"]'], clique: true, tarefa: () => S.tela === 'painel' } : p);
+  tourAtual = Grin.startTour(passos.map(p => ({ title: p.titulo, text: p.texto, list: p.lista, mark: p.marca ? MARCA : null, target: p.alvo, action: p.acao, click: p.clique, done: p.tarefa })), {
     onEnd: () => { tourAtual = null; gravarLS(TOUR_CHAVE, 'visto'); }
   });
   if (i) tourAtual.go(i);
