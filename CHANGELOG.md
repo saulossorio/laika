@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.16.1] - 2026-12-18
+
+### Alterado
+- **Histórico só com as alterações** (pedido do dono do produto): sai o Resumo da limpeza, que repetia o estado das tabelas já mostrado na tela inicial e ainda contava Dados financeiros. A tela mostra direto a lista de alterações, da mais nova para a mais antiga. O arquivo de Exportar histórico fica só com a aba Alterações.
+
 ## [1.16.0] - 2026-12-18
 
 ### Alterado

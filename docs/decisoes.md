@@ -17,7 +17,7 @@ Os dois compartilham colunas, listas e detecção de erros, e diferem no uso, na
 | Linha só de empresa ou só de pessoa | Exige os campos obrigatórios | Aceita: uma linha pode ter só a empresa ou só a pessoa |
 | Mesmo nome (duplicado) | Só com vínculo atual na mesma empresa | Em todo o arquivo |
 | Identificação repetida | Compara país, tipo e valor | Compara só o valor |
-| Ferramentas de limpeza | Não tem | Separar valores, trocar valores, completar zeros, mesclar, conferência de linhas, histórico com resumo da limpeza |
+| Ferramentas de limpeza | Não tem | Separar valores, trocar valores, completar zeros, mesclar, conferência de linhas, histórico das alterações |
 | Segmento fora da lista (RN-EMP-006, 18/12/2026) | Recusa | Crítico, com a troca de valores. Categoria da lista antiga do Sirius é Atenção, com o segmento novo já escolhido na troca |
 | Segmento diferente do que a CNAE indica | Aceita o informado | Nota Info, o valor fica (quem cadastra decide) |
 

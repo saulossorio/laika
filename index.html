@@ -3979,6 +3979,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 /* Duplicados e histórico */
 .dups { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 4px max(var(--gutter), calc((100% - var(--size-content)) / 2)) 24px; } /* rolagem na largura toda, conteúdo na largura do cabeçalho */
+.dups[data-scroll="hist"] { padding-top: 24px; } /* Histórico: sem barra de ferramentas entre o cabeçalho e a lista */
 .dcard { flex: 0 0 auto; overflow: hidden; }
 .dcard-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--table-head); }
 .dcard-b { overflow-x: auto; }
@@ -3986,18 +3987,6 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .hlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .hitem { padding: 12px 16px; }
 .hdet { margin-top: 12px; }
-.resumo { display: flex; flex-direction: column; gap: 28px; }
-.resumo > p { margin: 0; }
-.rsec { display: flex; flex-direction: column; gap: 12px; }
-.rtit { font-size: var(--text-lg); }
-.rtbl th.numeric, .rtbl td.numeric { width: 140px; }
-.rtbl tr.feito td { color: var(--muted-foreground); }
-.rtbl tr.feito td.numeric b { color: var(--ok-fg); } /* problema que sumiu */
-.rtbl tr.total td { border-top: 1px solid var(--border); }
-.rtbl tr.rgrupo th { background: var(--table-head); color: var(--foreground); font-size: var(--text-sm); text-transform: none; letter-spacing: 0; }
-.rtbl .rc-barra { width: 30%; }
-.rc-b { display: block; height: 6px; overflow: hidden; border-radius: var(--radius-pill); background: var(--border-soft); }
-.rc-b > span { display: block; height: 100%; background: var(--primary); }
 
 /* Gaveta e diálogos: abertos pelo estado da tela, sem a camada superior do navegador */
 .toasts.desvio { right: calc(min(var(--size-drawer), 100vw - 24px) + 36px); }
@@ -5162,14 +5151,14 @@ const S = { // estado da tela
   tela: 'inicio', imp: null, carregando: '', sessao: null, salvo: '', arrastando: false, ent: 'tabela', vistas: {}, ...VISTA_PADRAO(),
   tamanho: +(lerLS('laika-tamanho') || 50), densidade: lerLS('laika-densidade') || 'compacta',
   gaveta: null, gavetaIdx: 0, trocando: null, pop: null, dlg: null, toasts: [], foco: null, topo: false, hist: [], refazer: [],
-  histAberto: new Set(), histPag: 1, histAba: 'resumo', // tela Histórico: aba, registros abertos e página
+  histAberto: new Set(), histPag: 1, // tela Histórico: registros abertos e página
 };
 let P = null;  // tabelas carregadas: { nome, planilha, combinado, t: { tabela } ou { pessoas, empresas }, log: histórico de alterações }
 let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, ocultas }
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.16.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.16.1'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5954,93 +5943,13 @@ function cartaoGrupo(g) {
     <div class="dcard-b"><table class="table compact"><thead><tr><th>Linha</th>${cols.map(c => `<th>${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${corpo}</tbody></table></div></article>`;
 }
 
-/* Histórico: duas abas. "Resumo da limpeza" (padrão) mostra o estado de cada tabela agora, comparado com o da carga;
-   "Todas as alterações" é o registro de tudo o que mudou, do mais novo para o mais antigo */
+/* Histórico: o registro de tudo o que mudou, do mais novo para o mais antigo. O estado da limpeza fica na tela inicial */
 function htmlHistorico() {
-  const log = P.log || [], total = log.length, nCel = log.reduce((s, e) => s + e.itens.length, 0), resumo = S.histAba !== 'registro';
-  const abas = `<div class="types" role="group" aria-label="Visão do histórico"><button type="button" class="btn" aria-pressed="${resumo}" data-a="histAba" data-aba="resumo">${ic('revisao')}<span>Resumo da limpeza</span></button><button type="button" class="btn" aria-pressed="${!resumo}" data-a="histAba" data-aba="registro">${ic('historico')}<span>Todas as alterações</span><span class="count-inline">${fmtInt(total)}</span></button></div>`;
-  const topo = `<div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>Histórico</h1></div>${metaArquivo(plural(total, 'registro', 'registros') + ' · ' + plural(nCel, 'célula alterada', 'células alteradas'))}</div><button type="button" class="btn" data-a="exportarHistorico"${total ? '' : ' disabled'}>${ic('exportar')}<span>Exportar histórico</span></button></div>${abas}</div>`;
-  return topo + (resumo ? `<div class="dups" data-scroll="hist">${htmlResumo()}</div>` : htmlRegistro());
+  const log = P.log || [], total = log.length, nCel = log.reduce((s, e) => s + e.itens.length, 0);
+  const topo = `<div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>Histórico</h1></div>${metaArquivo(plural(total, 'registro', 'registros') + ' · ' + plural(nCel, 'célula alterada', 'células alteradas'))}</div><button type="button" class="btn" data-a="exportarHistorico"${total ? '' : ' disabled'}>${ic('exportar')}<span>Exportar histórico</span></button></div></div>`;
+  return topo + htmlRegistro();
 }
 const ordemTabelas = () => P.combinado ? ['pessoas', 'empresas', ...(P.t.financeiro ? ['financeiro'] : [])] : Object.keys(P.t);
-/* Números de uma tabela para o resumo. P.inicio: contagem de problemas logo depois da carga (não existe em sessões de versões anteriores) */
-function resumoDe(k) {
-  const T = P.t[k], a = cache(k).A, vivas = T.rows.filter(r => !r.del), porCol = new Map();
-  let editadas = 0, celulas = 0, trocasEmp = 0;
-  for (const r of vivas) {
-    const ks = Object.keys(r.o).filter(c => c !== '$emp');
-    if (ks.length || '$emp' in r.o) editadas++;
-    if ('$emp' in r.o) trocasEmp++;
-    celulas += ks.length;
-    for (const c of ks) porCol.set(c, (porCol.get(c) || 0) + 1);
-  }
-  const ini = (P.inicio || {})[k] || null, tipos = new Map(); // tipo de problema: linhas com ele na carga e agora
-  if (ini) for (const [rot, [n, nivel]] of Object.entries(ini.tipos)) tipos.set(rot, { rot, nivel, ini: n, agora: 0 });
-  for (const [rot, t] of a.tipos) { const x = tipos.get(rot) || { rot, nivel: t.nivel, ini: 0, agora: 0 }; x.agora = t.n; x.nivel = maior(x.nivel, t.nivel); tipos.set(rot, x); }
-  return {
-    k, titulo: tituloDe(T), vivas: vivas.length, conferidas: vivas.filter(r => r.conf).length, ini,
-    agora: { comProblema: a.comProblema, info: a.cont.info, grupos: a.grupos.length },
-    tipos: [...tipos.values()].sort((x, y) => RANK[y.nivel] - RANK[x.nivel] || Math.max(y.ini, y.agora) - Math.max(x.ini, x.agora)),
-    editadas, celulas, trocasEmp, excluidas: T.rows.filter(r => r.del && !r.mesclada).length, mescladas: T.rows.filter(r => r.del && r.mesclada).length, naoDup: T.naoDup.size,
-    porCol: [...porCol].sort((x, y) => y[1] - x[1]).map(([c, n]) => [colunaLegivel(k, c), n]),
-  };
-}
-/* Ações do histórico por tipo, pelo texto do registro (a ordem importa). Carga e sessão retomada não contam. */
-const TIPOS_ACAO = [
-  ['Desfeitas', /^Desfeito: /], ['Refeitas', /^Refeito: /],
-  ['Correções em lote', /\(correção em lote\)$/],
-  ['Edições de célula', /^(Editar|Restaurar) .+ na linha \d/],
-  ['Trocas de valores fora da lista', /^Trocar valores de /],
-  ['Separações de valores', /^Separar valores/],
-  ['Mesclas', /^Mesclar /],
-  ['Exclusões de linhas', /^Excluir /],
-  ['Restaurações de linhas', /^Restaurar (a linha|[\d.]+ linhas?$)/],
-  ['Marcações de não duplicados', /^Marcar como não duplicados/],
-  ['Marcações de conferência', /^(Marcar|Desmarcar) como conferidas?/],
-  ['Trocas de empresa', /^(Trocar a empresa|Sem empresa) na linha/],
-  ['Escritas escolhidas', /^Escolher a escrita/],
-  ['Gêneros confirmados', /^Confirmar o gênero/],
-  ['Relacionamentos ajustados', /^(Tirar .+ do relacionamento da pessoa|Acrescentar .+ no relacionamento da empresa)/],
-  ['Exportações', /^Exportado: /],
-  ['', /^(Arquivo carregado: |Sessão retomada)/],
-];
-function acoesPorTipo() {
-  const n = new Map();
-  for (const e of P.log || []) { const t = TIPOS_ACAO.find(([, re]) => re.test(e.acao)), c = t ? t[0] : 'Ferramentas de limpeza'; if (c) n.set(c, (n.get(c) || 0) + 1); }
-  return [...TIPOS_ACAO.map(t => t[0]), 'Ferramentas de limpeza'].filter(c => n.has(c)).map(c => [c, n.get(c)]);
-}
-/* Resumo da limpeza: seções na largura da página, uma por assunto (Grin 2.47, Resumo). As tabelas do arquivo
-   aparecem lado a lado só onde os números são os mesmos para todas: conferidas e alterações */
-function htmlResumo() {
-  const log = P.log || [], carga = log.find(e => /^Arquivo carregado: /.test(e.acao)), ultima = [...log].reverse().find(e => e.itens.length);
-  const info = ['Arquivo <b>' + esc(P.nome) + '</b>' + (P.planilha ? ', planilha ' + esc(P.planilha) : ''), carga ? 'carregado em ' + dataHora(carga.em) : '', ultima ? 'última alteração em ' + dataHora(ultima.em) : 'sem alterações'].filter(Boolean).join(' · ');
-  const xs = ordemTabelas().map(resumoDe), varias = xs.length > 1, icT = x => ic(x.k === 'tabela' ? 'tabela' : x.k, 18);
-  const comIni = xs.some(x => x.ini);
-  // conferidas: um indicador por tabela
-  const conf = `<div class="stat-grid">${xs.map(x => {
-    const pct = x.vivas ? Math.floor(x.conferidas / x.vivas * 100) : 0, falta = x.vivas - x.conferidas;
-    return `<div class="stat"><span class="stat-label"><span class="stat-icon">${icT(x)}</span>${esc(x.titulo)}</span><span class="stat-value">${pct}%</span><div class="progress" role="progressbar" aria-label="Linhas conferidas em ${esc(x.titulo)}" aria-valuemin="0" aria-valuemax="${x.vivas}" aria-valuenow="${x.conferidas}"><i style="width:${x.vivas ? x.conferidas / x.vivas * 100 : 0}%"></i></div><span class="stat-delta">${fmtInt(x.conferidas)} de ${plural(x.vivas, 'linha conferida', 'linhas conferidas')}</span>${falta ? `<button type="button" class="link" style="align-self:flex-start;text-align:left" data-a="verNaoConferidas" data-ent="${x.k}">${falta === 1 ? 'Ver a não conferida' : 'Ver as ' + fmtInt(falta) + ' não conferidas'}</button>` : ''}</div>`;
-  }).join('')}</div>`;
-  // problemas: uma tabela larga, um bloco por tabela do arquivo
-  const linha = (rot, ini, agora, cls = '') => `<tr${cls ? ` class="${cls}"` : ''}><td>${rot}</td>${comIni ? `<td class="numeric">${ini == null ? '—' : fmtInt(ini)}</td>` : ''}<td class="numeric"><b>${fmtInt(agora)}</b></td></tr>`;
-  const blocos = xs.map(x => {
-    const cab = varias || x.agora.comProblema || x.agora.info ? `<tr class="rgrupo"><th colspan="${comIni ? 3 : 2}"><span class="row" style="gap:8px">${icT(x)}${esc(x.titulo)}<span class="spacer"></span>${x.agora.comProblema || x.agora.info ? `<button type="button" class="btn xs" data-a="ir" data-tela="revisao" data-ent="${x.k}">${ic('revisao', 14)}Abrir a Revisão</button>` : ''}</span></th></tr>` : '';
-    const tipos = x.tipos.map(t => linha(`<span class="row" style="gap:8px;flex-wrap:nowrap"><span class="dot ${TOM[t.nivel]}" role="img" aria-label="${NIVEL[t.nivel]}" title="${NIVEL[t.nivel]}"></span><span>${esc(t.rot)}</span></span>`, x.ini ? t.ini : null, t.agora, t.agora ? '' : 'feito')).join('');
-    return cab + (tipos || `<tr><td colspan="${comIni ? 3 : 2}" class="text-secondary">Nenhum problema.</td></tr>`)
-      + linha('<b>Linhas com problema</b> <span class="text-secondary small">(crítico ou atenção)</span>', x.ini && x.ini.comProblema, x.agora.comProblema, 'total')
-      + linha('Grupos de possíveis duplicados', x.ini && x.ini.grupos, x.agora.grupos);
-  }).join('');
-  const probs = `<div class="table-wrap"><table class="table compact rtbl"><thead><tr><th>Linhas com cada problema</th>${comIni ? '<th class="numeric">Na carga</th>' : ''}<th class="numeric">Agora</th></tr></thead><tbody>${blocos}</tbody></table></div>${xs.some(x => !x.ini) ? '<p class="sub small">A contagem da carga não existe nesta sessão: ela foi aberta por uma versão anterior do Laika.</p>' : ''}`;
-  // alterações: uma linha por número, uma coluna por tabela
-  const mud = [['Linhas editadas', x => x.editadas], ['Células alteradas', x => x.celulas], ['Linhas excluídas', x => x.excluidas], ['Linhas mescladas em outra', x => x.mescladas], ...(P.combinado ? [['Pessoas com a empresa trocada', x => x.k === 'pessoas' ? x.trocasEmp : null]] : []), ['Pares marcados como não duplicados', x => x.naoDup]];
-  const alt = `<div class="table-wrap"><table class="table compact rtbl"><thead><tr><th></th>${xs.map(x => `<th class="numeric">${esc(x.titulo)}</th>`).join('')}</tr></thead><tbody>${mud.map(([l, f]) => `<tr><td>${l}</td>${xs.map(x => { const v = f(x); return `<td class="numeric">${v == null ? '<span class="text-secondary">—</span>' : `<b>${fmtInt(v)}</b>`}</td>`; }).join('')}</tr>`).join('')}</tbody></table></div>`;
-  const cols = xs.flatMap(x => x.porCol.map(([c, n]) => [x.titulo, c, n])).sort((a, b) => b[2] - a[2]), max = cols.length ? cols[0][2] : 1;
-  const porCol = cols.length ? `<h3 class="overline sec-t">Células alteradas por coluna</h3><div class="table-wrap"><table class="table compact rtbl"><thead><tr><th>Coluna</th>${varias ? '<th>Tabela</th>' : ''}<th class="rc-barra"></th><th class="numeric">Células</th></tr></thead><tbody>${cols.map(([t, c, n]) => `<tr><td>${esc(c)}</td>${varias ? `<td class="text-secondary">${esc(t)}</td>` : ''}<td class="rc-barra"><span class="rc-b" aria-hidden="true"><span style="width:${Math.max(4, Math.round(n / max * 100))}%"></span></span></td><td class="numeric"><b>${fmtInt(n)}</b></td></tr>`).join('')}</tbody></table></div>` : '';
-  const acoes = acoesPorTipo();
-  const tabAcoes = acoes.length ? `<div class="table-wrap"><table class="table compact rtbl"><thead><tr><th>Tipo de ação</th><th class="numeric">Vezes</th></tr></thead><tbody>${acoes.map(([c, n]) => `<tr><td>${esc(c)}</td><td class="numeric"><b>${fmtInt(n)}</b></td></tr>`).join('')}</tbody></table></div>` : '<p class="sub">Sem ações registradas.</p>';
-  const sec = (t, h) => `<section class="rsec"><h2 class="rtit">${t}</h2>${h}</section>`;
-  return `<div class="resumo"><p class="sub">${info}</p>${sec('Conferidas', conf)}${sec('Problemas', probs)}${sec('Alterações', alt + porCol)}${sec('Ações registradas', tabAcoes)}</div>`;
-}
 function htmlRegistro() {
   const log = P.log || [], total = log.length, porPag = 50;
   const paginas = Math.max(1, Math.ceil(total / porPag)); if (S.histPag > paginas) S.histPag = paginas;
@@ -6060,28 +5969,9 @@ function planoHistorico() { // aba Alterações: uma linha por célula alterada;
   (P.log || []).forEach((e, i) => { const ini = [String(i + 1), dataHoraSeg(e.em), e.acao]; if (!e.itens.length) linhas.push([...ini, '', '', '', '', '']); else for (const x of e.itens) linhas.push([...ini, ...x.map(v => String(v ?? ''))]); });
   return { nome: 'laika_historico_' + base + '_' + carimbo() + '.xlsx', cab: ['registro', 'data_hora', 'acao', 'tabela', 'linha', 'coluna', 'antes', 'depois'], linhas };
 }
-function planoResumo() { // aba Resumo: os números do Resumo da limpeza; na_carga só onde há o que comparar
-  const linhas = [], add = (t, i, v, ini) => linhas.push([t, i, ini == null ? '' : String(ini), String(v)]), log = P.log || [], carga = log.find(e => /^Arquivo carregado: /.test(e.acao));
-  add('', 'Arquivo', P.nome + (P.planilha ? ', planilha ' + P.planilha : ''));
-  if (carga) add('', 'Carregado em', dataHoraSeg(carga.em));
-  add('', 'Resumo gerado em', dataHoraSeg(Date.now()));
-  for (const k of ordemTabelas()) {
-    const x = resumoDe(k), t = x.titulo, ini = v => x.ini ? v : null;
-    add(t, 'Linhas', x.vivas, ini(x.ini && x.ini.linhas)); add(t, 'Linhas conferidas', x.conferidas); add(t, 'Linhas não conferidas', x.vivas - x.conferidas);
-    for (const p of x.tipos) add(t, 'Problema: ' + p.rot + ' (' + NIVEL[p.nivel] + '), linhas', p.agora, ini(p.ini));
-    add(t, 'Linhas com problema (crítico ou atenção)', x.agora.comProblema, ini(x.ini && x.ini.comProblema));
-    add(t, 'Grupos de possíveis duplicados', x.agora.grupos, ini(x.ini && x.ini.grupos));
-    add(t, 'Linhas editadas', x.editadas); add(t, 'Células alteradas', x.celulas); add(t, 'Linhas excluídas', x.excluidas); add(t, 'Linhas mescladas em outra', x.mescladas);
-    if (P.combinado && k === 'pessoas') add(t, 'Pessoas com a empresa trocada', x.trocasEmp);
-    add(t, 'Pares marcados como não duplicados', x.naoDup);
-    for (const [c, n] of x.porCol) add(t, 'Células alteradas em ' + c, n);
-  }
-  for (const [c, n] of acoesPorTipo()) add('Ações registradas', c, n);
-  return { cab: ['tabela', 'indicador', 'na_carga', 'valor'], linhas };
-}
-async function exportarHistorico() { // sempre XLSX: a aba Resumo e a aba Alterações
-  const h = planoHistorico(), r = planoResumo();
-  baixar(await paraXLSXAbas([{ nome: 'Resumo', cab: r.cab, linhas: r.linhas }, { nome: 'Alterações', cab: h.cab, linhas: h.linhas }]), h.nome);
+async function exportarHistorico() { // sempre XLSX: a aba Alterações
+  const h = planoHistorico();
+  baixar(await paraXLSXAbas([{ nome: 'Alterações', cab: h.cab, linhas: h.linhas }]), h.nome);
   return h.nome;
 }
 
@@ -6427,7 +6317,6 @@ function carregar() {
   S.imp = null; S.tela = 'painel'; S.sessao = null; // ao abrir um arquivo, a tela inicial é a visão geral
   Object.assign(S, VISTA_PADRAO(), { ent: comb ? 'pessoas' : 'tabela', vistas: {}, gaveta: null, trocando: null, hist: [], refazer: [], topo: true, histAberto: new Set(), histPag: 1 });
   analisarTudo();
-  P.inicio = Object.fromEntries(Object.keys(P.t).map(k => { const a = cache(k).A; return [k, { linhas: P.t[k].rows.length, comProblema: a.comProblema, grupos: a.grupos.length, tipos: Object.fromEntries([...a.tipos].map(([rot, t]) => [rot, [t.n, t.nivel]])) }]; })); // para o Resumo da limpeza
   salvar();
   const n = k => P.t[k].rows.length;
   const marcadores = Object.values(P.t).reduce((s, T) => s + T.rows.reduce((a, r) => a + (r.vaz ? Object.keys(r.vaz).length : 0), 0), 0);
@@ -6759,7 +6648,6 @@ const AC = { // cliques: data-a="nome"
   },
   naoConferidas: () => { S.naoConferidas = !S.naoConferidas; mudouVista(); },
   verNaoConferidas: el => { trocarEnt(el.dataset.ent); Object.assign(S, { tela: 'tabela', filtros: [], q: '', qIn: '', soProblemas: false, verExcluidas: false, probs: [], naoConferidas: true, pagina: 1, topo: true, gaveta: null, pop: null }); render(); }, // só o filtro de não conferidas: a contagem bate com a do Resumo
-  histAba: el => { S.histAba = el.dataset.aba; S.topo = true; render(); },
   histDetalhes: el => { const n = +el.dataset.n; if (S.histAberto.has(n)) S.histAberto.delete(n); else S.histAberto.add(n); render(); },
   histPagina: el => { S.histPag += +el.dataset.d; S.topo = true; render(); },
   exportarHistorico: async () => { try { const nome = await exportarHistorico(); aviso('Arquivo gerado: ' + nome + '.', 'ok'); } catch (e) { console.error(e); aviso('Não foi possível gerar o arquivo.', 'critico'); } },

@@ -59,4 +59,4 @@ Um arquivo por tabela, no layout de importação do Canis: `laika_empresas_…`,
 
 - As colunas `situacao`, `conferida` e `avisos` são opções da exportação do Laika, desligadas por padrão, e não fazem parte do layout do Canis.
 - Se a planilha de origem não tem o tipo da identificação, o arquivo de empresas sai sem `identificacao_tipo`. A importação do Canis trata como CNPJ a identificação de empresa do Brasil.
-- O histórico (resumo da limpeza e cada alteração) é exportado à parte, sempre em XLSX, com as abas Resumo e Alterações.
+- O histórico (cada alteração) é exportado à parte, sempre em XLSX, na aba Alterações.
