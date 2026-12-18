@@ -33,6 +33,14 @@ Cada problema tem um nível de severidade. A lista completa, com exemplos e a fu
 | Atenção | A importação aceita, mas vale conferir. Por exemplo: e-mail de função, telefone ou CEP fora do padrão, gênero diferente do nome, possível duplicado |
 | Informação | Nota. Por exemplo: espaços extras, nome em maiúsculas |
 
+## Segmentos
+
+As empresas têm Segmento e Subsegmento, dos 20 segmentos oficiais. Os segmentos, os subsegmentos, a tabela CNAE → subsegmento e a equivalência das categorias antigas do Sirius ficam num lugar só: o bloco `<script id="segmentos">` do `index.html` (procurar por `SEGMENTOS`). O começo do bloco explica como mudar um nome, acrescentar ou tirar um segmento e mudar a tabela da CNAE. Depois de mudar, rodar `node tests/regras.test.cjs`, que confere se toda linha aponta para um segmento que existe.
+
+O mesmo bloco existe no Canis (`codigo/src/lib/segmentos.js`) e no Webb, cada um com a sua cópia: para mudar em todos, mudar num e colar o bloco inteiro nos outros.
+
+Na planilha, a coluna CNAE principal indica o segmento quando ele falta (Preencher pela CNAE) e avisa quando o informado é outro; o informado fica. Categoria da lista antiga do Sirius vira o segmento novo pela troca de valores, que já vem com a equivalência escolhida.
+
 ## Privacidade
 
 - O arquivo não faz chamadas de rede e não carrega nada de fora.
@@ -43,7 +51,7 @@ Cada problema tem um nível de severidade. A lista completa, com exemplos e a fu
 
 | Caminho | O que é |
 |---|---|
-| `index.html` | O Laika inteiro: o Grin 3.26 (estilos e scripts, copiados da release), as regras (`<script id="regras">`) e a tela |
+| `index.html` | O Laika inteiro: o Grin 3.26 (estilos e scripts, copiados da release), os segmentos (`<script id="segmentos">`), as regras (`<script id="regras">`) e a tela |
 | `docs/regras.md` | Todas as regras, agrupadas por severidade |
 | `docs/formato-sirius.md` | Como é o relatório do Sirius e como o Laika o lê |
 | `docs/decisoes.md` | Por que o Laika é assim, e de onde vêm os IDs (`RN-*`, `D-*`) |

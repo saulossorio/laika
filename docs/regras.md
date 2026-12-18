@@ -30,7 +30,7 @@ Na tela, cada nível aparece com cor, ícone e texto juntos (círculo com exclam
 | `pessoal` | E-mail pessoal | RN-PES-003 | Na tabela Pessoas, o domínio não pode ser de e-mail pessoal: 21 domínios, como gmail, hotmail, outlook, yahoo, icloud, proton, uol e terra. Fora de Pessoas é só [Atenção](#atenção) | `ana@gmail.com` | | `problemasDoValor`, lista `DOMINIOS_PESSOAIS` | sim |
 | `nome` | Nome fora da regra | RN-PES-001 | Pelo menos 2 letras; só letras com acento, espaço, apóstrofo e hífen; sem números | `An4`, `A`, `Ana@` | | `problemasDoValor`, `erroNome` | sim |
 | `ident` | Identificação inválida | RN-EMP-002 | **CNPJ:** 14 caracteres (12 letras ou números e 2 dígitos), dígitos verificadores em módulo 11; sequência de caracteres iguais é rejeitada. **NIT** e **RUT:** dígito verificador. Sem tipo informado, empresa do Brasil conta como CNPJ e empresa de fora não é validada | CNPJ `48.291.735/0001-49` | Completar zeros à esquerda, quando o Excel tirou os zeros (CNPJ com 11 a 13 dígitos) | `problemasDoValor`, `erroIdent`, `cnpjDV`, `nitDV`, `rutDV` | sim |
-| `lista` | Valor fora da lista | 08 §2 | O valor está na lista controlada da coluna, sem diferenciar acentos e maiúsculas. Vale para todas as listas **menos Categoria** (que é [Info](#info)). A mensagem mostra os valores aceitos | Gênero `Masc` | Trocar valores | `problemasDoValor`, `LISTAS` | sim |
+| `lista` | Valor fora da lista | 08 §2 | O valor está na lista controlada da coluna, sem diferenciar acentos e maiúsculas. Vale para todas as listas, também Segmento e Subsegmento, que vêm do bloco `<script id="segmentos">`. A mensagem mostra os valores aceitos, menos em Segmento e Subsegmento, que são muitos. Categoria da lista antiga em Segmento é `segAntigo`, em [Atenção](#atenção) | Gênero `Masc` | Trocar valores | `problemasDoValor`, `LISTAS` | sim |
 | `lista` | Valor fora da lista | RN-EMP-007, RN-PES-012 | Colunas com vários valores (Relacionamento): cada valor precisa estar na lista; vírgula, ponto e vírgula ou quebra de linha separam. Um problema só por célula | `Evento, Pesquisa` | Trocar valores | `problemasDoValor` (tipo `listas`) | sim |
 | `semNome` | Pessoa sem nome | RN-PES-007 | A pessoa tem nome | linha com telefone e situação, sem nome | A mensagem orienta a conferir o arquivo de origem ou excluir a linha | `problemasDaPessoa` | sim |
 | `relacionamento` | Relacionamento que a empresa não tem | RN-PES-012 | Cada relacionamento da pessoa precisa existir na empresa dela. Empresa sem relacionamento conta como vazia. Pessoa sem relacionamento, ou sem empresa ligada, não é comparada. Não diferencia acentos e maiúsculas | pessoa `Patrocinador` em empresa só de `Evento` | Tirar da pessoa, Acrescentar na empresa | `problemasDoRelacionamento` | sim |
@@ -57,6 +57,9 @@ Na tela, cada nível aparece com cor, ícone e texto juntos (círculo com exclam
 | `site` | Site inválido | RN-FMT-005 | Endereço com domínio; aceita sem `https://` | `abc` | | `problemasDoValor`, `erroSite` | sim |
 | `linkedin` | LinkedIn fora do padrão | RN-FMT-004 | Pessoa: `linkedin.com/in/<perfil>`. Empresa: `linkedin.com/company/<perfil>`. Aceita `https://`, `www.` e subdomínio de país | `facebook.com/ana` | | `problemasDoValor`, `erroLinkedIn` | sim |
 | `dominios` | Domínio inválido | RN-FMT-005 | Domínios de e-mail da empresa, separados por vírgula, no formato `empresa.com.br` | `empresa` | | `problemasDoValor` | sim |
+| `segAntigo` | Categoria antiga | RN-EMP-006 | Na coluna Segmento, um valor da lista antiga de categorias do Sirius (`SEG_ANTIGOS` no bloco de segmentos). Com equivalente, diz o segmento novo e troca com um clique; sem equivalente (Outros, Serviços, Manufatura, Setor Público, Governo), leva à troca de valores | `Varejo` | Trocar para o segmento novo, ou Trocar valores | `problemasDoValor`, `segmentoAntigo` | sim |
+| `subOutroSegmento` | Subsegmento de outro segmento | RN-EMP-006 | O subsegmento é do segmento informado na mesma linha | Finanças + `Varejo` | Trocar valores | `problemasDaEmpresa`, `segmentoDoSub` | sim |
+| `cnae` | CNAE inválida | RN-EMP-006 | A CNAE principal tem 7 dígitos (a CIIU da Colômbia, 4), com ou sem pontuação | `62.01-5` | | `problemasDoValor` | sim |
 | `ano` | Ano inválido | RN-EMP-009 | Ano de referência do porte da empresa, com 4 dígitos (19xx ou 20xx) | `99` | | `problemasDoValor` | sim |
 | `simnao` | Sim ou Não | D-17 | "Não divulga dados financeiros" é Sim ou Não. Aceita também `✗`, `x`, `1`, `true` e `yes` como Sim, e `0`, `false` e `no` como Não | `talvez` | | `problemasDoValor`, `simNaoDe` | sim |
 | `codigo` | Código fora do padrão | 08 §2 | Código no formato `PES-000123` (pessoa) ou `EMP-000123` (empresa) | `PES-12` | | `problemasDoValor` | sim |
@@ -80,7 +83,8 @@ Na tela, cada nível aparece com cor, ícone e texto juntos (círculo com exclam
 |---|---|---|---|---|---|---|---|
 | `espacos` | Espaços extras | RN-GER-003 | Espaços no início ou no fim, repetidos, ou linhas em branco na célula. A quebra de linha entre valores é preservada | `  Diretora ` | | `problemasDoValor`, `semEspacosExtras` | sim |
 | `caixa` | Nome em maiúsculas | sem ID | Nome válido escrito todo em maiúsculas | `ANA` | | `problemasDoValor` | sim |
-| `lista` | Valor novo na lista | RN-EMP-006 | **Categoria** fora da lista é aceita como valor novo. As outras listas são Crítico | `Utilidades` | Trocar valores | `problemasDoValor`, `LISTAS_ABERTAS` | sim |
+| `segmentoPelaCnae` | Segmento pela CNAE | RN-EMP-006 | A empresa tem CNAE e não tem segmento: a tabela da CNAE (`SEG_ATIVIDADE`, prefixo mais longo; órgão público também pelo nome) indica o segmento e o subsegmento | CNAE `6201-5/01` sem segmento | Preencher pela CNAE | `problemasDaEmpresa`, `segmentoDaAtividade` | sim |
+| `segmentoDiferenteCnae` | Segmento diferente da CNAE | RN-EMP-006 | O segmento informado não é o que a CNAE indica. Só avisa: o informado fica (quem cadastra decide) | CNAE `6201-5/01` + Finanças | | `problemasDaEmpresa`, `segmentoDaAtividade` | sim |
 
 ## Duplicados
 
@@ -112,7 +116,7 @@ Antes de exportar, o Laika conta quantas linhas **a importação do Canis recusa
 | Empresas | nome comercial, razão social, país, tipo de relacionamento | RN-EMP-001, D-09 |
 | Dados financeiros | empresa (por código, identificação ou nome), métrica, ano, valor, moeda, fonte, confiança | D-17 |
 
-A identificação da empresa **não** é obrigatória (vira a advertência `semIdentificacao`), e a categoria também não (RN-EMP-006). Afiliação vazia não recusa: o Canis a trata como Pendente ou Empresa.
+A identificação da empresa **não** é obrigatória (vira a advertência `semIdentificacao`), e o segmento também não (RN-EMP-006). Afiliação vazia não recusa: o Canis a trata como Pendente ou Empresa.
 
 ## Ao carregar o arquivo
 

@@ -18,7 +18,8 @@ Os dois compartilham colunas, listas e detecção de erros, e diferem no uso, na
 | Mesmo nome (duplicado) | Só com vínculo atual na mesma empresa | Em todo o arquivo |
 | Identificação repetida | Compara país, tipo e valor | Compara só o valor |
 | Ferramentas de limpeza | Não tem | Separar valores, trocar valores, completar zeros, mesclar, conferência de linhas, histórico com resumo da limpeza |
-| Categoria fora da lista | Entra como categoria nova | Nota Info, o valor fica |
+| Segmento fora da lista (RN-EMP-006, 18/12/2026) | Recusa | Crítico, com a troca de valores. Categoria da lista antiga do Sirius é Atenção, com o segmento novo já escolhido na troca |
+| Segmento diferente do que a CNAE indica | Aceita o informado | Nota Info, o valor fica (quem cadastra decide) |
 
 ## Decisões que valem para o Laika
 
@@ -28,7 +29,7 @@ Os dois compartilham colunas, listas e detecção de erros, e diferem no uso, na
 | Dados só no navegador | Nada é enviado a servidor. A sessão fica salva no armazenamento local do navegador | Não há `fetch`, XHR nem recurso externo |
 | Só sinaliza (D-55) | A análise não corrige nem mescla sozinha: quem limpa decide | Ferramentas de limpeza e botão "Não são duplicados" |
 | Campo vazio não é problema (D-58, 15/10/2026) | Uma linha pode ter só a empresa ou só a pessoa, como no relatório do Sirius. Exceções, que são Crítico desde 20/10/2026: pessoa sem nome, empresa sem razão social, empresa sem relacionamento | [docs/regras.md](regras.md) |
-| Campos obrigatórios do Canis (D-09, 20/10/2026) | Pessoa: nome, sobrenome, e-mail, e cargo quando há empresa. Empresa: nome comercial, razão social, país e relacionamento. Categoria é opcional (RN-EMP-006). Em 21/10/2026 a identificação da empresa deixou de ser obrigatória: vira advertência | Aviso da exportação |
+| Campos obrigatórios do Canis (D-09, 20/10/2026) | Pessoa: nome, sobrenome, e-mail, e cargo quando há empresa. Empresa: nome comercial, razão social, país e relacionamento. Segmento é opcional (RN-EMP-006). Em 21/10/2026 a identificação da empresa deixou de ser obrigatória: vira advertência | Aviso da exportação |
 | Identificação sem tipo (D-10, 20/10/2026) | Empresa do Brasil, ou sem país, sem tipo de identificação é tratada como CNPJ. CNPJ aceita letras (formato alfanumérico de 2026) e usa módulo 11 | `erroIdent`, `cnpjDV` |
 | Dados financeiros (D-17, 21 e 22/10/2026) | Um valor por empresa, métrica e ano, com moeda, fonte e confiança. A moeda padrão é a do país da empresa (Q-20). "Não divulga dados financeiros" é campo da empresa. A porcentagem de investimento em TI não é guardada | Tabela Dados financeiros |
 | Detecção compartilhada (D-58, 18/10/2026) | Aviso de gênero diferente do nome (RN-PES-011), listas ampliadas de e-mail pessoal e de função, e avisos de mesmo site, celular e LinkedIn | [docs/regras.md](regras.md) |
@@ -43,7 +44,7 @@ Os códigos que aparecem no código e nos documentos vêm da especificação do 
 | `RN-GER` | Regra de negócio geral (texto, datas) |
 | `RN-PES` | Pessoas |
 | `RN-VIN` | Vínculos entre pessoa e empresa |
-| `RN-EMP` | Empresas (campos obrigatórios, identificação, categoria, relacionamento, dados financeiros) |
+| `RN-EMP` | Empresas (campos obrigatórios, identificação, segmento, relacionamento, dados financeiros) |
 | `RN-DUP` | Duplicidade |
 | `RN-FMT` | Formatos (endereço, telefone, LinkedIn, site) |
 | `RN-ATU`, `RN-SAU`, `RN-STA`, `RN-ARQ`, `RN-LGP`, `RN-ACE` | Atualidade, saúde do registro, ciclo de vida, arquivo, privacidade e acesso. Não se aplicam ao Laika, exceto `RN-LGP-009` (não guardar exportações com dados reais fora do ambiente) |

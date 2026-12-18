@@ -11,8 +11,10 @@ const RAIZ = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(RAIZ, 'index.html'), 'utf8');
 const bloco = /<script id="regras">([\s\S]*?)<\/script>/.exec(html);
 if (!bloco) { console.error('Bloco <script id="regras"> não encontrado em index.html'); process.exit(1); }
+const blocoSeg = /<script id="segmentos">([\s\S]*?)<\/script>/.exec(html);
+if (!blocoSeg) { console.error('Bloco <script id="segmentos"> não encontrado em index.html'); process.exit(1); }
 const mod = { exports: {} };
-new Function('module', bloco[1])(mod);
+new Function('module', blocoSeg[1] + '\n' + bloco[1])(mod); // como na página: o bloco de segmentos antes das regras
 const R = mod.exports;
 
 let total = 0, falhas = 0;
@@ -111,8 +113,15 @@ ok(tipos(R.problemasDoFinanceiro({ ano: '2024', valor: '100', moeda: 'USD', empr
 
 secao('Info: notas que não contam como problema');
 ok(tem(val('pessoas', 'nome', 'ANA'), 'caixa:info'), 'nome todo em maiúsculas');
-ok(tem(val('empresas', 'categoria', 'Utilidades'), 'lista:info') && val('empresas', 'categoria', 'Utilidades').length === 1, 'RN-EMP-006: categoria fora da lista é valor novo');
-ok(vazia(val('empresas', 'categoria', 'Governo')), 'RN-EMP-006: Governo está na lista');
+ok(vazia(val('empresas', 'segmento', 'Comércio')) && vazia(val('empresas', 'segmento', 'comercio')), 'RN-EMP-006: segmento da lista, sem diferenciar acentos e maiúsculas');
+ok(tipos(R.problemasDoValor(campo('empresas', 'segmento'), 'Varejo')).join() === 'segAntigo:atencao' && R.problemasDoValor(campo('empresas', 'segmento'), 'Varejo')[0].acao === 'segAntigo', 'RN-EMP-006: categoria antiga com equivalente é aviso, com a troca pronta');
+ok(R.problemasDoValor(campo('empresas', 'segmento'), 'Outros')[0].acao === 'trocar', 'RN-EMP-006: categoria antiga sem equivalente vai para a troca de valores');
+ok(tem(val('empresas', 'segmento', 'Utilidades'), 'lista:critico'), 'RN-EMP-006: segmento fora da lista e fora das categorias antigas é erro');
+ok(tem(val('empresas', 'cnae', '62.01-5'), 'cnae:atencao') && vazia(val('empresas', 'cnae', '6201-5/01')), 'RN-EMP-006: CNAE com 7 dígitos');
+ok(JSON.stringify(R.segmentoDaAtividade('6201-5/01')) === '{"seg":"tecnologia","sub":"fornecedoras"}' && R.segmentoDaAtividade('8411-6/00', 'Prefeitura Municipal de Ouro Preto').seg === 'administrativo' && R.segmentoDaAtividade('8411-6/00', 'Tribunal de Contas do Estado').sub === 'contas', 'RN-EMP-006: segmento pela CNAE, pelo prefixo mais longo; órgão público também pelo nome');
+const segEmp = v => tipos(R.problemasDaEmpresa({ razao_social: 'Acme Ltda.', tipo_relacionamento: 'Evento', identificacao: '48.291.735/0001-48', ...v }));
+ok(segEmp({ cnae: '6201501' }).join() === 'segmentoPelaCnae:info' && segEmp({ cnae: '6201501', segmento: 'Finanças' }).join() === 'segmentoDiferenteCnae:info' && !segEmp({ cnae: '6201501', segmento: 'Tecnologia' }).length, 'RN-EMP-006: a CNAE indica o segmento que falta e avisa quando o informado é outro');
+ok(segEmp({ segmento: 'Finanças', subsegmento: 'Varejo' }).join() === 'subOutroSegmento:atencao' && !segEmp({ segmento: 'Comércio', subsegmento: 'Varejo' }).length, 'RN-EMP-006: subsegmento de outro segmento');
 
 secao('Duplicados (RN-DUP-001 e RN-DUP-002): critérios e níveis');
 const D = R.DUPLICIDADE;
@@ -138,6 +147,15 @@ secao('Leitura de valores financeiros e utilidades');
 ok(R.numeroFinanceiro('R$ 1.200.000,00') === 1200000 && R.numeroFinanceiro('1,2 bi') === 1.2e9 && R.numeroFinanceiro('350 mil') === 350000 && R.numeroFinanceiro('abc') === null, 'valor à brasileira, com “mil” e “bi”');
 ok(R.moedaDoPais('') === 'BRL' && R.moedaDoPais('Chile') === 'CLP', 'Q-20: moeda padrão é a do país; país vazio conta como Brasil');
 ok(R.valoresDeLista('Evento; Patrocinador,\nParceiro').length === 3, 'valores de lista separados por ; , ou quebra de linha');
+
+secao('Segmentos (bloco <script id="segmentos">)');
+{
+  const T = R.TS, existe = x => { const [s, b] = x.split('/'), g = T.SEGMENTOS.find(y => y.id === s); return !!g && (b === undefined || g.subs.some(y => y[0] === b)); };
+  const ruins = [...Object.values(T.SEG_ATIVIDADE).flatMap(v => v.split(' ').filter(x => x[0] !== '@')), ...T.SEG_NOME_ORGAO.map(x => x[1]), ...Object.values(T.SEG_ANTIGOS).filter(Boolean)].filter(x => !existe(x));
+  ok(!ruins.length, 'toda linha das tabelas aponta para um segmento e subsegmento que existem', ruins);
+  const ids = T.SEGMENTOS.map(x => x.id);
+  ok(new Set(ids).size === ids.length && T.SEGMENTOS.every(g => new Set(g.subs.map(x => x[0])).size === g.subs.length), 'ids de segmento e de subsegmento sem repetir');
+}
 
 /* Cada tipo de problema que o código emite, e cada ID RN-* que ele cita, precisa estar em docs/regras.md */
 secao('Documentação');

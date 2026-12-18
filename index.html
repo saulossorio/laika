@@ -4063,6 +4063,90 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <div class="popover appearance" id="aparencia" data-appearance></div>
 <div class="popover help-menu" id="ajuda" role="dialog" aria-label="Ajuda"></div>
 <input type="file" id="arquivo" accept=".csv,.txt,.tsv,.xlsx,.xls,.htm,.html,text/csv" hidden>
+<script id="segmentos">
+/* =====================================================================
+   SEGMENTOS — o único lugar para mudar segmentos e subsegmentos desta ferramenta.
+   Só dados: a ferramenta lê estas quatro tabelas e não guarda segmentos em nenhum outro lugar.
+
+   Como mudar
+   - Nome de um segmento ou subsegmento: trocar o texto do nome. O id (primeiro valor, sem acento) fica igual,
+     porque é ele que fica gravado nos registros; assim os registros já salvos mudam de nome sozinhos.
+   - Segmento ou subsegmento novo: acrescentar uma entrada com um id novo, curto e sem acento.
+   - Tirar um segmento ou subsegmento: apagar a entrada e trocar, nas tabelas abaixo, toda linha que apontava para ele.
+   - Que atividade cai em qual subsegmento: SEG_ATIVIDADE. A chave é o começo do código CNAE (2 a 7 dígitos);
+     vale o prefixo mais longo que existir. O valor é 'segmento/subsegmento' com os ids da lista.
+   - Depois de mudar, rodar os testes da ferramenta: eles conferem que toda linha aponta para um segmento que existe.
+
+   As mesmas tabelas existem nas outras ferramentas da família, cada uma com a sua cópia (nenhuma lê a de outra).
+   Para mudar em todas, mudar aqui e colar este bloco inteiro no mesmo lugar das outras.
+   Só nomes e códigos: os textos que explicam cada segmento são dados da empresa e não entram aqui.
+   ===================================================================== */
+
+/* 1. Os 20 segmentos e os subsegmentos: [id, nome] */
+const SEGMENTOS = [
+  { id: 'legislativa', nome: 'Atividade Legislativa', subs: [['camaras', 'Câmaras Municipais'], ['assembleias', 'Assembleias Legislativas e Câmara Legislativa do DF'], ['congresso', 'Congresso Nacional'], ['contas', 'Tribunais de Contas'], ['gestao', 'Gestão Atividade Legislativa']] },
+  { id: 'juridico', nome: 'Jurídico / Funções Essenciais à Justiça / Advocacias', subs: [['judiciario', 'Poder Judiciário'], ['mp', 'Ministério Público'], ['defensorias', 'Defensorias e Advocacia Pública'], ['advocacia', 'Escritórios de Advocacia'], ['cartorios', 'Cartórios'], ['gestao', 'Gestão Jurídico']] },
+  { id: 'agro', nome: 'Agropecuária', subs: [['cultivo', 'Cultivo Florestal / Agricultura / Pecuária / Extrativismo Biológico / Atividades de pós-colheita'], ['insumos', 'Insumos Agrícolas'], ['meteorologia', 'Meteorologia'], ['gestao', 'Gestão Agropecuária']] },
+  { id: 'comercio', nome: 'Comércio', subs: [['ecommerce', 'Comércio Eletrônico'], ['atacado', 'Atacado'], ['varejo', 'Varejo'], ['gestao', 'Gestão Comércio']] },
+  { id: 'educacao', nome: 'Educação', subs: [['ensino', 'Ensino'], ['pesquisa', 'Pesquisa'], ['gestao', 'Gestão Educação']] },
+  { id: 'cultura', nome: 'Cultura e Artes', subs: [['eventos', 'Serviços para Eventos'], ['produtoras', 'Produtoras de Eventos / Instalação Cultural e Artística'], ['gestao', 'Gestão Cultura e Artes']] },
+  { id: 'financas', nome: 'Finanças', subs: [['tradicionais', 'Bancos Tradicionais'], ['digitais', 'Bancos Digitais'], ['cartoes', 'Cartões e Benefícios / Câmbio / Cobranças e Informações cadastrais'], ['trading', 'Trading / Aposentadoria'], ['financeiras', 'Financeiras / Investidoras / Financiadoras / Seguradoras / Consórcios'], ['gestao', 'Gestão Finanças']] },
+  { id: 'leve', nome: 'Indústria Leve', subs: [['alimentos', 'Alimentos e Bebidas (processamento)'], ['textil', 'Têxtil / Calçados / Indústria Papeleira / Brinquedos'], ['farma', 'Indústria Farmacêutica / Laboratórios industriais / Higiene Pessoal / Produtos de limpeza'], ['tabaco', 'Cigarro/Tabaco / Ferramentas / Eletrodomésticos'], ['moveis', 'Móveis / Cerâmica / Indústria Madeireira / Indústria do Vidro'], ['gestao', 'Gestão Indústria Leve']] },
+  { id: 'pesada', nome: 'Indústria Pesada', subs: [['automotiva', 'Indústria Automotiva / Tratores / Colheitadeiras'], ['veiculos', 'Aquaviário / Ferroviário / Aeroviários'], ['construcao', 'Construção'], ['metalurgia', 'Metalurgia e Siderurgia'], ['quimica', 'Química / Refino de combustíveis'], ['gestao', 'Gestão Indústria Pesada']] },
+  { id: 'saude', nome: 'Saúde', subs: [['hospitais', 'Hospitais / Clínicas Médicas / Assistência em saúde / Laboratórios de análises clínicas'], ['animal', 'Saúde animal'], ['planos', 'Planos de saúde e odontológicos'], ['gestao', 'Gestão Saúde']] },
+  { id: 'oleo', nome: 'Óleo, Gás e Mineração', subs: [['extracao', 'Extração de recursos não-renováveis'], ['gestao', 'Gestão Óleo, Gás, Mineração']] },
+  { id: 'tecnologia', nome: 'Tecnologia', subs: [['fornecedoras', 'Fornecedoras de Soluções de Tecnologia'], ['prod', 'PROD'], ['techfins', 'Techfins'], ['gestao', 'Gestão Tecnologia']] },
+  { id: 'utility', nome: 'Utility', subs: [['distribuicao', 'Distribuição de Energia'], ['geracao', 'Geração de energia / Bioenergético / Sucroenergético'], ['saneamento', 'Saneamento / Resíduos / Descontaminação'], ['gestao', 'Gestão Utility']] },
+  { id: 'transito', nome: 'Trânsito, Transporte e Logística', subs: [['armazenamento', 'Armazenamento'], ['transporte', 'Transporte de pessoas e cargas'], ['departamentos', 'Departamentos de Trânsito, Despachantes, Clínicas Credenciadas, Centros de Formação de Condutores'], ['gestao', 'Gestão Trânsito, Transporte e Logística']] },
+  { id: 'infocom', nome: 'Informação e Comunicação', subs: [['callcenter', 'Sistemas de Call Center / Telemarketing'], ['tvs', 'TVs / Rádio / Streamings / Provedores de Conteúdo'], ['graficas', 'Gráficas, Editoras'], ['jornais', 'Jornais, Revistas'], ['telecom', 'Operadoras de Telecomunicações'], ['gestao', 'Gestão Informação e Comunicação']] },
+  { id: 'administrativo', nome: 'Administrativo', subs: [['holdings', 'Holdings'], ['controladoria', 'Controladoria / Contabilidade / Urbanismo / Imóveis'], ['rh', 'RH / Aluguel de máquinas e equipamentos / envase / limpeza'], ['funerarios', 'Serviços Funerários / Despachantes Aduaneiros / Loterias'], ['gestao', 'Gestão Administrativo']] },
+  { id: 'turismo', nome: 'Turismo', subs: [['alojamentos', 'Alojamentos Turísticos'], ['agencias', 'Agências de Turismo'], ['lazer', 'Lazer e Recreação'], ['gestao', 'Gestão Turismo']] },
+  { id: 'alimentacao', nome: 'Serviços de Alimentação', subs: [['estabelecimentos', 'Estabelecimentos e Serviços de alimentação e bebidas'], ['gestao', 'Gestão Serviços Alimentação']] },
+  { id: 'esportes', nome: 'Esportes / Bem-estar', subs: [['academias', 'Academias'], ['jogos', 'Jogos'], ['clubes', 'Clubes Esportivos / Estádios'], ['esteticas', 'Clínicas Estéticas / Medicina Alternativa'], ['gestao', 'Gestão Esportes / Bem-Estar']] },
+  { id: 'seguranca', nome: 'Segurança', subs: [['patrimonial', 'Segurança Patrimonial / espaços públicos / Pessoal'], ['defesa', 'Defesa'], ['gestao', 'Gestão Segurança']] },
+];
+
+/* 2. Atividade principal → 'segmento/subsegmento'. CNAE de 7 dígitos; a CIIU (Colômbia) tem os mesmos 4 primeiros.
+   '@publico' e '@terceiro' marcam órgão público e terceiro setor; sozinhos, não dão segmento. */
+const SEG_ATIVIDADE = {
+  '01': 'agro/cultivo', '02': 'agro/cultivo', '03': 'agro/cultivo', '05': 'oleo/extracao', '06': 'oleo/extracao', '07': 'oleo/extracao', '08': 'oleo/extracao', '09': 'oleo/extracao',
+  '10': 'leve/alimentos', '11': 'leve/alimentos', '12': 'leve/tabaco', '13': 'leve/textil', '14': 'leve/textil', '15': 'leve/textil', '16': 'leve/moveis', '17': 'leve/textil',
+  '18': 'infocom/graficas', '19': 'pesada/quimica', '20': 'pesada/quimica', '2013': 'agro/insumos', '2051': 'agro/insumos', '206': 'leve/farma', '21': 'leve/farma', '22': 'leve/textil',
+  '23': 'leve/moveis', '232': 'pesada/quimica', '24': 'pesada/metalurgia', '25': 'pesada/metalurgia', '2543': 'leve/tabaco', '26': 'leve/tabaco', '27': 'pesada/automotiva', '275': 'leve/tabaco',
+  '28': 'pesada/automotiva', '29': 'pesada/automotiva', '30': 'pesada/veiculos', '31': 'leve/moveis', '32': 'leve/textil', '33': 'pesada/automotiva', '35': 'utility/geracao', '3512': 'utility/distribuicao',
+  '3513': 'utility/distribuicao', '3514': 'utility/distribuicao', '352': 'utility/distribuicao', '36': 'utility/saneamento', '37': 'utility/saneamento', '38': 'utility/saneamento', '39': 'utility/saneamento', '41': 'pesada/construcao',
+  '4110': 'administrativo/controladoria', '42': 'pesada/construcao', '43': 'pesada/construcao', '45': 'comercio/varejo', '46': 'comercio/atacado', '4683': 'agro/insumos', '47': 'comercio/varejo', '49': 'transito/transporte',
+  '50': 'transito/transporte', '51': 'transito/transporte', '52': 'transito/armazenamento', '5250802': 'administrativo/funerarios', '53': 'transito/transporte', '55': 'turismo/alojamentos', '56': 'alimentacao/estabelecimentos', '58': 'infocom/jornais',
+  '5811': 'infocom/graficas', '5821': 'infocom/graficas', '59': 'infocom/tvs', '60': 'infocom/tvs', '61': 'infocom/telecom', '62': 'tecnologia/fornecedoras', '63': 'tecnologia/fornecedoras', '6319': 'infocom/tvs',
+  '6391': 'infocom/jornais', '64': 'financas/tradicionais', '6435': 'financas/financeiras', '6436': 'financas/financeiras', '6437': 'financas/financeiras', '6438': 'financas/cartoes', '644': 'financas/financeiras', '645': 'financas/financeiras',
+  '646': 'administrativo/holdings', '647': 'financas/trading', '649': 'financas/financeiras', '65': 'financas/financeiras', '6511102': 'administrativo/funerarios', '652': 'saude/planos', '654': 'financas/trading', '655': 'saude/planos',
+  '66': 'financas/cartoes', '661': 'financas/trading', '6613': 'financas/cartoes', '6619': 'financas/cartoes', '662': 'financas/financeiras', '663': 'financas/trading', '68': 'administrativo/controladoria', '6911': 'juridico/advocacia',
+  '6912': 'juridico/cartorios', '6920': 'administrativo/controladoria', '70': 'administrativo/controladoria', '7010': 'administrativo/holdings', '71': 'administrativo/controladoria', '72': 'educacao/pesquisa', '73': 'infocom/tvs', '74': 'administrativo/controladoria',
+  '75': 'saude/animal', '77': 'administrativo/rh', '771': 'transito/transporte', '7721': 'turismo/lazer', '7729203': 'saude/hospitais', '7731': 'agro/insumos', '7732': 'pesada/construcao', '7733': 'tecnologia/fornecedoras',
+  '7739001': 'oleo/extracao', '7739002': 'saude/hospitais', '7739003': 'cultura/eventos', '78': 'administrativo/rh', '79': 'turismo/agencias', '80': 'seguranca/patrimonial', '81': 'administrativo/rh', '82': 'administrativo/rh',
+  '8220': 'infocom/callcenter', '8230': 'cultura/eventos', '8291': 'financas/cartoes', '8299706': 'administrativo/funerarios', '84': '@publico', '8411': '@publico administrativo/gestao', '8421': '@publico administrativo/gestao', '8422': '@publico seguranca/defesa',
+  '8423': '@publico juridico/judiciario', '8424': '@publico seguranca/patrimonial', '8425': '@publico seguranca/patrimonial', '8430': '@publico financas/trading', '85': 'educacao/ensino', '86': 'saude/hospitais', '87': 'saude/hospitais', '88': '@terceiro',
+  '90': 'cultura/produtoras', '91': 'cultura/produtoras', '9103': 'turismo/lazer', '92': 'esportes/jogos', '93': 'esportes/clubes', '9313': 'esportes/academias', '932': 'turismo/lazer', '94': '@terceiro',
+  '95': 'administrativo/rh', '951': 'tecnologia/fornecedoras', '96': 'administrativo/rh', '9602': 'esportes/esteticas', '9603': 'administrativo/funerarios', '97': 'administrativo/rh', '99': 'administrativo/gestao',
+};
+
+/* 3. Órgão público (Brasil): a natureza jurídica (4 dígitos) e o nome separam o que a CNAE não separa (poderes, tribunais de contas, Ministério Público) */
+const SEG_NATUREZA = { '1031': 'administrativo/gestao', '1040': 'legislativa/congresso', '1058': 'legislativa/assembleias', '1066': 'legislativa/camaras', '1074': 'juridico/judiciario', '1082': 'juridico/judiciario', '1244': 'administrativo/gestao' };
+const SEG_NOME_ORGAO = [[/tribunal de contas/, 'legislativa/contas'], [/ministerio publico|procuradoria(-| )geral de justica|procuradoria da republica/, 'juridico/mp'],
+  [/defensoria|advocacia(-| )geral|procuradoria(-| )geral do (estado|municipio)|procuradoria do municipio/, 'juridico/defensorias'], [/prefeitura|municipio de/, 'administrativo/gestao'],
+  [/camara municipal|camara de vereadores/, 'legislativa/camaras'], [/assembleia legislativa|camara legislativa/, 'legislativa/assembleias'], [/senado federal|camara dos deputados/, 'legislativa/congresso']];
+
+/* 4. Valores antigos de Categoria (lista do Sirius) → 'segmento' ou 'segmento/subsegmento'. '' = não dá para saber: fica para revisar. */
+const SEG_ANTIGOS = {
+  'Agricultura': 'agro', 'Automotivo': 'pesada/automotiva', 'Químicos': 'pesada/quimica', 'Construção': 'pesada/construcao', 'Educação': 'educacao',
+  'Energia': 'utility', 'Entretenimento': 'cultura', 'Finanças': 'financas', 'Alimentos e Bebidas': 'leve/alimentos', 'Moda': 'leve/textil', 'Saúde': 'saude',
+  'Hospitalidade': 'turismo/alojamentos', 'Logística': 'transito', 'Manufatura': '', 'Mídia': 'infocom', 'Outros': '', 'Setor Público': '', 'Imóveis': 'administrativo/controladoria',
+  'Varejo': 'comercio/varejo', 'Serviços': '', 'Esportes': 'esportes', 'Tecnologia': 'tecnologia', 'Telecomunicações': 'infocom/telecom', 'Viagens': 'turismo/agencias', 'Governo': '',
+};
+
+/* No navegador, module não existe e nada acontece; no Node e no Canis, require e import devolvem as tabelas. */
+if (typeof module !== 'undefined' && module.exports) module.exports = { SEGMENTOS, SEG_ATIVIDADE, SEG_NATUREZA, SEG_NOME_ORGAO, SEG_ANTIGOS };
+</script>
 <script id="regras">
 'use strict';
 /* =====================================================================
@@ -4095,7 +4179,6 @@ const vazio = v => String(v ?? '').trim() === '';
    Comparação sem diferenciar acentos e maiúsculas (08 §2). O teste confere esta lista com a tabela do doc 02. */
 const LISTAS = {
   afiliacao: ['Empresa', 'Sem empresa'],
-  categoria: ['Agricultura', 'Automotivo', 'Químicos', 'Construção', 'Educação', 'Energia', 'Entretenimento', 'Finanças', 'Alimentos e Bebidas', 'Moda', 'Saúde', 'Hospitalidade', 'Logística', 'Manufatura', 'Mídia', 'Outros', 'Setor Público', 'Imóveis', 'Varejo', 'Serviços', 'Esportes', 'Tecnologia', 'Telecomunicações', 'Viagens', 'Governo'],
   relacionamento: ['Evento', 'Patrocinador', 'Fornecedor', 'Parceiro'],
   tipoIdent: ['CNPJ', 'NIT', 'RUT', 'CUIT', 'RFC', 'EIN', 'VAT', 'Outro'],
   tipoCargo: ['CEO', 'COO', 'CFO', 'CIO', 'CTO', 'CISO', 'CDO', 'CMO', 'CHRO', 'Diretor', 'Gerente', 'Coordenador', 'Especialista', 'Outro'],
@@ -4112,8 +4195,37 @@ const LISTAS = {
   confianca: ['Alta', 'Média', 'Baixa'],
 };
 const foraDaLista = (lista, v) => !LISTAS[lista].some(x => norm(x) === norm(v));
-/* Listas abertas: valor de fora entra como valor novo. Categoria (RN-EMP-006): o usuário cria uma categoria nova quando nenhuma serve */
-const LISTAS_ABERTAS = new Set(['categoria']);
+/* Listas abertas: valor de fora entra como valor novo. Nenhuma hoje: a Categoria, que era aberta, virou Segmento (RN-EMP-006, 18/12/2026) */
+const LISTAS_ABERTAS = new Set([]);
+
+/* Segmento e subsegmento (RN-EMP-006): as tabelas ficam no bloco ou arquivo de segmentos (SEGMENTOS, SEG_ATIVIDADE,
+   SEG_NOME_ORGAO, SEG_ANTIGOS), o único lugar para mudá-los; aqui ficam só as funções que as usam. Os registros guardam
+   os ids; as planilhas trazem os nomes. A CNAE (ou a CIIU) é a ligação: indica o segmento, e o que se mostra é o segmento. */
+const TS = typeof SEGMENTOS !== 'undefined' ? { SEGMENTOS, SEG_ATIVIDADE, SEG_NOME_ORGAO, SEG_ANTIGOS } : require('../segmentos.js');
+LISTAS.segmento = TS.SEGMENTOS.map(s => s.nome);
+LISTAS.subsegmento = [...new Set(TS.SEGMENTOS.flatMap(s => s.subs.map(x => x[1])))];
+/* Segmento pelo nome ou pelo id; subsegmento do segmento pelo nome ou pelo id; o segmento dono de um subsegmento (pelo nome) */
+const segmentoDe = v => { const k = norm(String(v ?? '').trim()); return k ? TS.SEGMENTOS.find(s => norm(s.nome) === k || s.id === k) || null : null; };
+const subsegmentoDe = (seg, v) => { const k = norm(String(v ?? '').trim()); return seg && k ? seg.subs.find(x => norm(x[1]) === k || x[0] === k) || null : null; };
+const segmentoDoSub = v => { const k = norm(String(v ?? '').trim()); return k ? TS.SEGMENTOS.find(s => s.subs.some(x => norm(x[1]) === k)) || null : null; };
+/* ids → nomes */
+const nomeSegmento = (seg, sub) => { const s = TS.SEGMENTOS.find(x => x.id === seg); const b = s && s.subs.find(x => x[0] === sub); return { segmento: s ? s.nome : '', subsegmento: b ? b[1] : '' }; };
+/* Atividade principal (CNAE de 7 dígitos ou CIIU de 4) → { seg, sub } em ids, pelo prefixo mais longo da tabela;
+   órgão público (CNAE 84) também pelo nome do órgão. null quando a tabela não dá segmento. */
+function segmentoDaAtividade(cod, nome) {
+  const c = String(cod ?? '').replace(/\D/g, ''); if (c.length < 2) return null;
+  let v = null; for (let n = Math.min(c.length, 7); n >= 2 && v == null; n--) v = TS.SEG_ATIVIDADE[c.slice(0, n)] ?? null;
+  const partes = (v || '').split(' ').filter(Boolean); let alvo = partes.find(x => x[0] !== '@') || '';
+  if (partes.includes('@publico') && nome) { const pn = TS.SEG_NOME_ORGAO.find(([re]) => re.test(norm(nome))); if (pn) alvo = pn[1]; }
+  if (!alvo) return null;
+  const [seg, sub] = alvo.split('/'); return { seg, sub: sub || '' };
+}
+/* Categoria antiga (lista do Sirius) → { seg, sub } em ids; null quando ela não tem equivalente; undefined quando não é categoria antiga */
+function segmentoAntigo(v) {
+  const k = norm(String(v ?? '').trim()), e = k ? Object.entries(TS.SEG_ANTIGOS).find(([a]) => norm(a) === k) : null;
+  if (!e) return undefined; if (!e[1]) return null;
+  const [seg, sub] = e[1].split('/'); return { seg, sub: sub || '' };
+}
 
 /* ---------- 3. Campos do layout de importação e exportação (doc 08, §2) ----------
    tipo: como o valor é validado. dup: critério de duplicado (DUPLICIDADE). sin: outros nomes de cabeçalho
@@ -4151,7 +4263,9 @@ const CAMPOS = {
     F('codigo', 'Código', 'codigo', { prefixo: 'EMP', sin: ['codigo canis'] }),
     F('nome_comercial', 'Nome comercial', 'empresa', { dup: 'empresa', sin: ['nome fantasia', 'fantasia', 'empresa', 'nome da empresa', 'nome', 'company', 'company name', 'organizacao'] }),
     F('pais', 'País', 'texto', { sin: ['country', 'pais empresa', 'pais da empresa', 'pais empresa dados gerais'] }),
-    F('categoria', 'Categoria', 'lista', { lista: 'categoria', sin: ['setor', 'segmento', 'industry', 'category', 'ramo'] }),
+    F('segmento', 'Segmento', 'lista', { lista: 'segmento', sin: ['categoria', 'categoria da empresa', 'setor', 'industry', 'category', 'ramo', 'segmento da empresa'] }),
+    F('subsegmento', 'Subsegmento', 'lista', { lista: 'subsegmento', sin: ['sub segmento', 'subsetor', 'sub setor', 'subcategoria'] }),
+    F('cnae', 'CNAE principal', 'cnae', { sin: ['cnae', 'cnae fiscal', 'atividade principal', 'codigo cnae', 'ciiu', 'codigo da atividade', 'cnae da empresa'] }),
     F('tipo_relacionamento', 'Tipo de relacionamento', 'listas', { lista: 'relacionamento', sin: ['relacionamento', 'relationship', 'relacionamento empresa'] }),
     F('identificacao_tipo', 'Tipo de identificação', 'lista', { lista: 'tipoIdent', sin: ['tipo identificacao', 'tipo de documento', 'tipo documento'] }),
     F('identificacao', 'Identificação', 'ident', { dup: 'ident', tipoDe: 'identificacao_tipo', paisDe: 'pais', sin: ['cnpj', 'documento', 'tax id', 'nit', 'rut', 'cuit', 'rfc', 'ein', 'numero de identificacao', 'cnpj da empresa', 'cnpj empresa', 'identificacao da empresa', 'documento da empresa', 'cnpj identificador equivalente', 'identificador equivalente'] }),
@@ -4195,7 +4309,7 @@ const CAMPOS = {
 /* Colunas de vínculo da pessoa (08 §2): cada uma vem do primeiro campo preenchido da empresa ligada */
 const VINCULO = { empresa_codigo: ['codigo'], empresa_pais: ['pais'], empresa_identificacao_tipo: ['identificacao_tipo'], empresa_identificacao: ['identificacao'], empresa_nome: ['nome_comercial', 'razao_social'] };
 /* Tipos de campo que aceitam um valor só por célula */
-const TIPOS_UM_VALOR = new Set(['nome', 'empresa', 'email', 'telefone', 'cnpj', 'ident', 'cep', 'uf', 'site', 'linkedin', 'lista', 'codigo', 'ano']);
+const TIPOS_UM_VALOR = new Set(['nome', 'empresa', 'email', 'telefone', 'cnpj', 'ident', 'cep', 'uf', 'site', 'linkedin', 'lista', 'codigo', 'ano', 'cnae']);
 
 /* ---------- 4. Validações de valores (doc 03) ---------- */
 const limparIdent = s => (s || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
@@ -4298,11 +4412,19 @@ function problemasDoValor(campo, bruto, ctx = {}) {
       if (t && (e = erroIdent(t, v))) add('ident', 'critico', 'Identificação inválida', e, t === 'CNPJ' && /^\d{11,13}$/.test(limparIdent(v)) ? 'zeros' : '');
       break;
     }
-    case 'lista':
+    case 'lista': {
       if (!foraDaLista(campo.lista, v)) break;
+      const ant = campo.lista === 'segmento' ? segmentoAntigo(v) : undefined; // Categoria da lista antiga (RN-EMP-006)
+      if (ant !== undefined) {
+        const n = ant && nomeSegmento(ant.seg, ant.sub);
+        add('segAntigo', 'atencao', 'Categoria antiga', '“' + v + '” é da lista antiga de categorias. ' + (n ? 'No segmento novo: ' + n.segmento + (n.subsegmento ? ', subsegmento ' + n.subsegmento : '') + '.' : 'Ela não tem um segmento novo certo: escolher um dos ' + LISTAS.segmento.length + '.'), ant ? 'segAntigo' : 'trocar');
+        break;
+      }
+      if (campo.lista === 'segmento' || campo.lista === 'subsegmento') { add('lista', 'critico', 'Valor fora da lista', '“' + v + '” não está na lista de ' + nome + '.', 'trocar'); break; }
       if (LISTAS_ABERTAS.has(campo.lista)) add('lista', 'info', 'Valor novo na lista', '“' + v + '” não está na lista de ' + nome + ': entra como valor novo.', 'trocar');
       else add('lista', 'critico', 'Valor fora da lista', '“' + v + '” não está na lista de ' + nome + '. Aceitos: ' + LISTAS[campo.lista].join(', ') + '.', 'trocar');
       break;
+    }
     case 'listas': { // um ou mais valores da lista na célula (RN-EMP-007, RN-PES-012)
       const fora = valoresDeLista(v).filter(x => foraDaLista(campo.lista, x));
       if (fora.length) add('lista', 'critico', 'Valor fora da lista', fora.map(x => '“' + x + '”').join(', ') + (fora.length > 1 ? ' não estão' : ' não está') + ' na lista de ' + nome + '. Aceitos: ' + LISTAS[campo.lista].join(', ') + '.', 'trocar');
@@ -4322,6 +4444,7 @@ function problemasDoValor(campo, bruto, ctx = {}) {
     case 'site': if ((e = erroSite(v))) add('site', 'atencao', 'Site inválido', e); break;
     case 'linkedin': if ((e = erroLinkedIn(v, campo.li || (/\/company\//i.test(v) ? 'company' : 'in')))) add('linkedin', 'atencao', 'LinkedIn fora do padrão', e); break;
     case 'dominios': if (v.split(/[\s,;]+/).filter(Boolean).some(d => !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(d))) add('dominios', 'atencao', 'Domínio inválido', 'Os domínios vão separados por vírgula, por exemplo empresa.com.br, empresa.com.'); break;
+    case 'cnae': if (!/^(\d{4}|\d{7})$/.test(v.replace(/[\s.\/-]/g, ''))) add('cnae', 'atencao', 'CNAE inválida', 'A CNAE tem 7 dígitos, por exemplo 6201-5/01 (a CIIU, 4).'); break;
     case 'ano': if (!/^(19|20)\d\d$/.test(v)) add('ano', 'atencao', 'Ano inválido', 'O ano precisa de 4 dígitos.'); break;
     case 'simnao': if (simNaoDe(v) === null) add('simnao', 'atencao', 'Sim ou Não', 'Os valores aceitos são Sim e Não.'); break;
     case 'codigo': if (!new RegExp('^' + campo.prefixo + '-\\d{6}$', 'i').test(v)) add('codigo', 'atencao', 'Código fora do padrão', 'O formato esperado é ' + campo.prefixo + '-000123.'); break;
@@ -4381,13 +4504,25 @@ function problemasDaEmpresa(v, tem = () => true) {
     const br = ehPaisBrasil(v.pais);
     out.push({ tipo: 'semIdentificacao', nivel: 'atencao', rotulo: br ? 'Empresa sem CNPJ' : 'Empresa sem identificação', col: 'identificacao', texto: br ? 'A empresa está sem CNPJ. Sem ele, fica mais difícil achar duplicados.' : 'A empresa está sem identificação. Sem ela, fica mais difícil achar duplicados.', acao: 'semIdentificacao' });
   }
+  /* Segmento (RN-EMP-006): subsegmento de outro segmento é aviso; a CNAE indica o segmento quando ele falta e avisa
+     quando o informado é outro, que fica (quem cadastra decide) */
+  const seg = segmentoDe(v.segmento);
+  if (tem('subsegmento') && !vazio(v.subsegmento) && seg && !subsegmentoDe(seg, v.subsegmento)) {
+    const dono = segmentoDoSub(v.subsegmento);
+    if (dono) out.push({ tipo: 'subOutroSegmento', nivel: 'atencao', rotulo: 'Subsegmento de outro segmento', col: 'subsegmento', texto: '“' + String(v.subsegmento).trim() + '” é do segmento ' + dono.nome + ', não de ' + seg.nome + '.' });
+  }
+  if (tem('cnae') && !vazio(v.cnae)) {
+    const a = segmentoDaAtividade(v.cnae, v.razao_social), n = a && nomeSegmento(a.seg, a.sub);
+    if (n && vazio(v.segmento)) out.push({ tipo: 'segmentoPelaCnae', nivel: 'info', rotulo: 'Segmento pela CNAE', col: 'segmento', texto: 'A CNAE indica ' + n.segmento + (n.subsegmento ? ', subsegmento ' + n.subsegmento : '') + '.', acao: 'segmentoPelaCnae' });
+    else if (n && seg && seg.id !== a.seg) out.push({ tipo: 'segmentoDiferenteCnae', nivel: 'info', rotulo: 'Segmento diferente da CNAE', col: 'segmento', texto: 'A CNAE indica ' + n.segmento + '. O segmento informado fica.' });
+  }
   return out;
 }
 
 /* Campos obrigatórios na importação do Canis (D-09, 08 §2): devolve as chaves vazias. Pessoa: nome, sobrenome e
    e-mail, e cargo quando há empresa; afiliação vazia não recusa, vira Pendente ou Empresa (08 §2). Empresa: nome
    comercial, razão social, país e relacionamento. A identificação deixou de ser obrigatória em 21/10/2026: vazia, vira
-   advertência (RN-EMP-001, problemasDaEmpresa). Categoria é opcional (RN-EMP-006). O Laika usa só no aviso da exportação (D-58). */
+   advertência (RN-EMP-001, problemasDaEmpresa). Segmento é opcional (RN-EMP-006). O Laika usa só no aviso da exportação (D-58). */
 function obrigatoriosVazios(ent, v) {
   const g = k => String(v[k] ?? '').trim(), falta = [];
   if (ent === 'pessoas') {
@@ -4522,7 +4657,7 @@ function problemasDoFinanceiro(v, tem = () => true) {
 /* ---------- Para o Canis (Node) ----------
    No navegador, module não existe e nada acontece; no Node, require devolve as regras. */
 if (typeof module === 'object' && module.exports) module.exports = {
-  norm, chave, vazio, LISTAS, foraDaLista, LISTAS_ABERTAS, F, CAMPOS, VINCULO, TIPOS_UM_VALOR,
+  norm, chave, vazio, LISTAS, foraDaLista, LISTAS_ABERTAS, TS, segmentoDe, subsegmentoDe, segmentoDoSub, nomeSegmento, segmentoDaAtividade, segmentoAntigo, F, CAMPOS, VINCULO, TIPOS_UM_VALOR,
   limparIdent, cnpjDV, nitDV, rutDV, erroIdent, emailOk, dominioDe, usuarioDe, erroNome, erroLinkedIn, erroSite,
   DOMINIOS_PESSOAIS, EMAILS_FUNCAO, UFS, UF_NOME, ufDeNome, MARCADORES_VAZIO, ehMarcador, linhaComDados,
   valoresDaCelula, valoresDeLista, juntarLista, semEspacosExtras, ehPaisBrasil, tipoIdentDe, problemasDoValor, problemasDoRelacionamento, problemasDaPessoa, problemasDaEmpresa, obrigatoriosVazios,
@@ -4546,7 +4681,8 @@ function gerarBaseExemplo() {
   const MAS = 'Alexandre André Antônio Arthur Bernardo Bruno Caio Carlos Daniel Davi Diego Eduardo Felipe Fernando Gabriel Guilherme Gustavo Henrique Igor João Jorge José Leandro Leonardo Lucas Luís Marcelo Marcos Mateus Maurício Miguel Nicolas Otávio Paulo Pedro Rafael Renato Ricardo Rodrigo Samuel Sérgio Thiago Vinícius Vítor'.split(' ');
   const SOB = 'Almeida Alves Andrade Araújo Barbosa Barros Batista Bezerra Braga Campos Cardoso Carvalho Castro Correia Costa Cunha Dias Duarte Esteves Farias Fernandes Ferreira Fonseca Freitas Gomes Gonçalves Guimarães Lacerda Leal Lima Lopes Machado Magalhães Marques Martins Medeiros Melo Mendes Miranda Monteiro Moraes Moreira Moura Nascimento Neves Nogueira Nunes Oliveira Pacheco Peixoto Pereira Pinheiro Pinto Prado Queiroz Ramos Rezende Ribeiro Rocha Rodrigues Sales Santana Santos Silva Siqueira Soares Souza Tavares Teixeira Toledo Torres Valente Vasconcelos Vieira Xavier'.split(' ');
   const PRE = 'Aurora Boreal Cedro Dínamo Estrela Farol Granito Horizonte Ipê Jade Lótus Marés Nexo Orion Prisma Quasar Rubi Safira Tâmisa Urbe Vértice Zênite Âmbar Bambu Carvalho Atlas Brisa Cobalto Duna Eixo Fronteira Girassol Hélice Índigo Jatobá Lince Magma Norte Oásis Pampa Quartzo Riacho Sertão Topázio Unidas Vale Verde Vento Alvorada Bússola Cristal Diamante Equador Floresta Gávea Ilhabela Jacarandá Litoral Mirante Nativa Palmeira Sol Nascente Serra Azul'.split(' ');
-  const SUF = [['Energia', 'Energia'], ['Seguros', 'Finanças'], ['Logística', 'Logística'], ['Saúde', 'Saúde'], ['Alimentos', 'Alimentos e Bebidas'], ['Telecom', 'Telecomunicações'], ['Tecnologia', 'Tecnologia'], ['Engenharia', 'Construção'], ['Varejo', 'Varejo'], ['Educação', 'Educação'], ['Química', 'Químicos'], ['Agro', 'Agricultura'], ['Motors', 'Automotivo'], ['Investimentos', 'Finanças'], ['Hospitalar', 'Saúde']];
+  // setor do nome: [sufixo, categoria antiga do Sirius, segmento/subsegmento novo (ids do arquivo de segmentos), CNAE principal]
+  const SUF = [['Energia', 'Energia', 'utility/geracao', '3511501'], ['Seguros', 'Finanças', 'financas/financeiras', '6512000'], ['Logística', 'Logística', 'transito/transporte', '4930202'], ['Saúde', 'Saúde', 'saude/hospitais', '8610101'], ['Alimentos', 'Alimentos e Bebidas', 'leve/alimentos', '1099699'], ['Telecom', 'Telecomunicações', 'infocom/telecom', '6110801'], ['Tecnologia', 'Tecnologia', 'tecnologia/fornecedoras', '6201501'], ['Engenharia', 'Construção', 'pesada/construcao', '4120400'], ['Varejo', 'Varejo', 'comercio/varejo', '4711302'], ['Educação', 'Educação', 'educacao/ensino', '8531700'], ['Química', 'Químicos', 'pesada/quimica', '2029100'], ['Agro', 'Agricultura', 'agro/cultivo', '0111301'], ['Motors', 'Automotivo', 'pesada/automotiva', '2910701'], ['Investimentos', 'Finanças', 'financas/trading', '6630400'], ['Hospitalar', 'Saúde', 'saude/hospitais', '8610101']];
   const CID_BR = [['São Paulo', 'SP', '11'], ['São Paulo', 'SP', '11'], ['São Paulo', 'SP', '11'], ['Campinas', 'SP', '19'], ['Rio de Janeiro', 'RJ', '21'], ['Rio de Janeiro', 'RJ', '21'], ['Belo Horizonte', 'MG', '31'], ['Curitiba', 'PR', '41'], ['Blumenau', 'SC', '47'], ['Florianópolis', 'SC', '48'], ['Porto Alegre', 'RS', '51'], ['Brasília', 'DF', '61'], ['Goiânia', 'GO', '62'], ['Recife', 'PE', '81'], ['Salvador', 'BA', '71'], ['Fortaleza', 'CE', '85'], ['Manaus', 'AM', '92'], ['Vitória', 'ES', '27']];
   const PORTES = [['50 a 249', 40e6, 180e6], ['250 a 999', 150e6, 900e6], ['1.000 a 4.999', 800e6, 4e9], ['5.000 ou mais', 3e9, 2e10]];
   const CARGOS = [['Diretor de TI', 'Diretor', '2', 'Diretora de TI'], ['Gerente de TI', 'Gerente', '3', 'Gerente de TI'], ['CTO', 'CTO', '1'], ['CFO', 'CFO', '1'], ['CISO', 'CISO', '1'], ['Diretor Financeiro', 'CFO', '1', 'Diretora Financeira'], ['Gerente de Infraestrutura', 'Gerente', '3'], ['Gerente de Sistemas', 'Gerente', '3'], ['Gerente de Segurança da Informação', 'Gerente', '3'], ['Coordenador de Dados', 'Coordenador', '', 'Coordenadora de Dados'], ['Head de Dados', 'Diretor', '2'], ['Gerente de Compras', 'Gerente', '3'], ['Arquiteto de Soluções', 'Especialista', '', 'Arquiteta de Soluções'], ['Diretor de Operações', 'COO', '1', 'Diretora de Operações'], ['CEO', 'CEO', '1'], ['CDO', 'CDO', '1']];
@@ -4564,14 +4700,14 @@ function gerarBaseExemplo() {
   const naMoeda = (v, pais) => pais === 'Brasil' ? v : pais === 'Colômbia' ? Math.round(v * 750 / 1e8) * 1e8 : Math.round(v * 0.18 / 1e4) * 1e4;
   const empresas = [], pessoas = [], linkedins = new Set(), nomesUsados = new Set(); // nome completo único na base: senão a regra de duplicados acusa homônimos
   for (let i = 0; i < nomesOk.length; i++) {
-    const [pre, [suf, seg]] = nomesOk[i], nome = pre + ' ' + suf, x = rnd();
+    const [pre, [suf, seg, segNovo, cnae]] = nomesOk[i], nome = pre + ' ' + suf, x = rnd();
     const pais = x < 0.92 ? 'Brasil' : x < 0.96 ? 'Colômbia' : 'Estados Unidos';
     const [cidade, uf, ddd] = pais === 'Brasil' ? pega(CID_BR) : pais === 'Colômbia' ? ['Bogotá', 'Bogotá D.C.', '601'] : ['Austin', 'TX', '512'];
     const [porte, rMin, rMax] = pega(PORTES), receita25 = Math.round((rMin + rnd() * (rMax - rMin)) / 1e5) * 1e5, receita24 = Math.round(receita25 * (0.85 + rnd() * 0.12) / 1e5) * 1e5;
     const dominio = semAcento(nome).toLowerCase().replace(/[^a-z0-9]+/g, '') + '.example';
     const sa = rnd() < 0.35;
     empresas.push({
-      i, nome, razao: nome + (sa ? ' S.A.' : ' Ltda.'), pais, cidade, uf, ddd, segmento: seg, relacionamento: REL(), dominio,
+      i, nome, razao: nome + (sa ? ' S.A.' : ' Ltda.'), pais, cidade, uf, ddd, segmento: seg, seg: segNovo, cnae: pais === 'Brasil' ? cnae : '', relacionamento: REL(), dominio,
       idTipo: pais === 'Brasil' ? 'CNPJ' : pais === 'Colômbia' ? 'NIT' : 'EIN',
       ident: pais === 'Brasil' ? String(60000000 + i * 7919).slice(0, 8) + '0001' : pais === 'Colômbia' ? String(900100000 + i * 37) : String(74 + (i % 20)) + '-' + String(1000000 + i * 4111).slice(0, 7),
       moeda: pais === 'Brasil' ? 'BRL' : pais === 'Colômbia' ? 'COP' : 'USD', porte, porteAno: rnd() < 0.7 ? 2025 : 2024,
@@ -4766,7 +4902,7 @@ const MODELOS = {
   },
   livre: { titulo: '', campos: [] },
 };
-const TIPOS = { texto: 'Texto', nome: 'Nome de pessoa', empresa: 'Nome de empresa', email: 'E-mail', telefone: 'Telefone', cnpj: 'CNPJ', ident: 'Identificação', cep: 'CEP', uf: 'UF', site: 'Site', linkedin: 'LinkedIn', lista: 'Lista', listas: 'Lista', codigo: 'Código', ano: 'Ano', dominios: 'Domínios', simnao: 'Sim ou Não' };
+const TIPOS = { cnae: 'CNAE', texto: 'Texto', nome: 'Nome de pessoa', empresa: 'Nome de empresa', email: 'E-mail', telefone: 'Telefone', cnpj: 'CNPJ', ident: 'Identificação', cep: 'CEP', uf: 'UF', site: 'Site', linkedin: 'LinkedIn', lista: 'Lista', listas: 'Lista', codigo: 'Código', ano: 'Ano', dominios: 'Domínios', simnao: 'Sim ou Não' };
 const TIPOS_LIVRE = ['texto', 'nome', 'empresa', 'email', 'telefone', 'cnpj', 'cep', 'uf', 'site', 'linkedin'];
 const DUP_LIVRE = { email: 'email', cnpj: 'ident', linkedin: 'linkedin', site: 'site', empresa: 'empresa', nome: 'nome' };
 /* Modelo Pessoas e Empresas (relatório com as duas coisas juntas, como o do Sirius).
@@ -5033,7 +5169,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.15.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.16.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5667,6 +5803,8 @@ function acoesRapidas(r, res) {
     if (p.tipo === 'lista') por('depara' + p.col, bt('abrirDePara', 'Trocar valores', 'trocar', ` data-k="${esc(p.col)}"`));
     if (p.tipo === 'generoNome') { por('generoTrocar', bt('generoTrocar', 'Trocar para ' + (GENERO_DE[(sexoDoNome(r.v.nome) || {}).sexo] || ''), 'trocar')); por('generoCerto', bt('generoCerto', 'O gênero está certo', 'check')); }
     if (p.tipo === 'relacionamento') { por('relTirar', bt('relTirar', 'Tirar da pessoa', 'x')); por('relAcrescentar', bt('relAcrescentar', 'Acrescentar na empresa', 'empresas')); }
+    if (p.tipo === 'segAntigo') { const a = segmentoAntigo(r.v.segmento); if (a) por('segAntigo', bt('segAntigo', 'Trocar para ' + nomeSegmento(a.seg).segmento, 'trocar')); por('deparasegmento', bt('abrirDePara', 'Trocar valores', 'trocar', ' data-k="segmento"')); }
+    if (p.tipo === 'segmentoPelaCnae') por('segmentoPelaCnae', bt('segmentoPelaCnae', 'Preencher pela CNAE', 'varinha'));
   }
   const acoes = lista.slice(0, r.conf ? 3 : 2);
   if (!r.conf) acoes.push(bt('conferir', 'Conferir', 'check'));
@@ -5963,7 +6101,7 @@ function htmlGaveta() {
   const nav = lista ? `<button type="button" class="btn icon" data-a="moverGaveta" data-d="-1" aria-label="Linha anterior" title="Linha anterior (Alt+↑)"${idx > 0 || (idx < 0 && S.gavetaIdx > 0) ? '' : ' disabled'}>${ic('cima')}</button><button type="button" class="btn icon" data-a="moverGaveta" data-d="1" aria-label="Próxima linha" title="Próxima linha (Alt+↓)"${(idx >= 0 ? idx + 1 : S.gavetaIdx) < lista.length ? '' : ' disabled'}>${ic('baixo')}</button>` : '';
   const selo = (r.del ? `<span class="badge">${r.mesclada ? 'Mesclada na linha ' + linhaDe(r.mesclada) : 'Excluída'}</span>` : res && res.nivel ? `<span class="badge ${TOM[res.nivel]}">${icNivel(res.nivel)}${NIVEL[res.nivel]}</span>` : `<span class="badge ok">${ic('ok', 13)}Sem problemas</span>`) + (r.conf && !r.del ? ` <span class="badge ok">${ic('check', 13)}Conferida</span>` : '');
   const probs = res ? res.probs.slice().sort((a, b) => RANK[b.nivel] - RANK[a.nivel]) : [];
-  const listaProbs = probs.length ? `<section><h3 class="overline sec-t">Problemas (${probs.length})</h3><ul class="probs">${probs.map(p => `<li class="prob">${ic({ critico: 'critico', atencao: 'atencao', info: 'info' }[p.nivel], 16, FG[p.nivel])}<div style="min-width:0"><div><b>${esc(p.rotulo)}</b>${p.col ? ` <span class="text-secondary">· ${esc(rotuloCol(p.col))}</span>` : ''}</div><div class="text-secondary">${esc(p.texto)}</div>${p.tipo === 'dup' ? `<div class="acts"><button type="button" class="btn xs primary" data-a="abrirMescla" data-ids="${[r.id, ...p.outros].join(',')}">${ic('mesclar', 14)}Comparar e mesclar</button><button type="button" class="btn xs" data-a="naoDup" data-so="${r.id}" data-ids="${[r.id, ...p.outros].join(',')}">Não é duplicado</button></div>` : ''}${p.tipo === 'multi' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="separarCelula" data-k="${esc(p.col)}">${ic('varinha', 14)}Separar valores</button></div>` : ''}${p.tipo === 'lista' ? `<div class="acts"><button type="button" class="btn xs" data-a="abrirDePara" data-k="${esc(p.col)}">${ic('trocar', 14)}Trocar valores</button></div>` : ''}${p.tipo === 'generoNome' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="generoTrocar">${ic('trocar', 14)}Trocar para ${GENERO_DE[(sexoDoNome(r.v.nome) || {}).sexo] || ''}</button><button type="button" class="btn xs" data-a="generoCerto">${ic('check', 14)}O gênero está certo</button></div>` : ''}${p.tipo === 'relacionamento' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="relTirar">${ic('x', 14)}Tirar da pessoa</button><button type="button" class="btn xs" data-a="relAcrescentar">${ic('empresas', 14)}Acrescentar na empresa</button></div>` : ''}</div></li>`).join('')}</ul></section>` : '';
+  const listaProbs = probs.length ? `<section><h3 class="overline sec-t">Problemas (${probs.length})</h3><ul class="probs">${probs.map(p => `<li class="prob">${ic({ critico: 'critico', atencao: 'atencao', info: 'info' }[p.nivel], 16, FG[p.nivel])}<div style="min-width:0"><div><b>${esc(p.rotulo)}</b>${p.col ? ` <span class="text-secondary">· ${esc(rotuloCol(p.col))}</span>` : ''}</div><div class="text-secondary">${esc(p.texto)}</div>${p.tipo === 'dup' ? `<div class="acts"><button type="button" class="btn xs primary" data-a="abrirMescla" data-ids="${[r.id, ...p.outros].join(',')}">${ic('mesclar', 14)}Comparar e mesclar</button><button type="button" class="btn xs" data-a="naoDup" data-so="${r.id}" data-ids="${[r.id, ...p.outros].join(',')}">Não é duplicado</button></div>` : ''}${p.tipo === 'multi' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="separarCelula" data-k="${esc(p.col)}">${ic('varinha', 14)}Separar valores</button></div>` : ''}${p.tipo === 'lista' ? `<div class="acts"><button type="button" class="btn xs" data-a="abrirDePara" data-k="${esc(p.col)}">${ic('trocar', 14)}Trocar valores</button></div>` : ''}${p.tipo === 'generoNome' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="generoTrocar">${ic('trocar', 14)}Trocar para ${GENERO_DE[(sexoDoNome(r.v.nome) || {}).sexo] || ''}</button><button type="button" class="btn xs" data-a="generoCerto">${ic('check', 14)}O gênero está certo</button></div>` : ''}${p.tipo === 'relacionamento' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="relTirar">${ic('x', 14)}Tirar da pessoa</button><button type="button" class="btn xs" data-a="relAcrescentar">${ic('empresas', 14)}Acrescentar na empresa</button></div>` : ''}${p.tipo === 'segAntigo' && !r.del ? `<div class="acts">${segmentoAntigo(r.v.segmento) ? `<button type="button" class="btn xs" data-a="segAntigo">${ic('trocar', 14)}Trocar para ${esc(nomeSegmento(segmentoAntigo(r.v.segmento).seg).segmento)}</button>` : ''}<button type="button" class="btn xs" data-a="abrirDePara" data-k="segmento">${ic('trocar', 14)}Trocar valores</button></div>` : ''}${p.tipo === 'segmentoPelaCnae' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="segmentoPelaCnae">${ic('varinha', 14)}Preencher pela CNAE</button></div>` : ''}</div></li>`).join('')}</ul></section>` : '';
   const campos = D.cols.filter(c => !c.derivado && !c.calc && !c.soExport).map(c => { // as colunas copiadas da empresa aparecem no bloco Empresa
     const v = String(r.v[c.key] ?? ''), cel = res && res.cells[c.key], ed = c.key in r.o, id = 'f-' + c.key;
     const escritas = r.var && r.var[c.key] ? `<div class="field-original">Escritas no arquivo: ${r.var[c.key].map((x, i) => `<button type="button" class="btn xs" aria-pressed="${limpo(x) === limpo(v)}" data-a="usarVariante" data-k="${esc(c.key)}" data-i="${i}" title="Usar esta escrita"${r.del ? ' disabled' : ''}>${esc(limpo(x))}</button>`).join('')}</div>` : '';
@@ -6131,7 +6269,9 @@ const colsComFora = () => D.cols.filter(c => ehLista(c) && !c.derivado && !c.soE
 function abrirDePara(col) {
   const cols = colsComFora(); if (!cols.length) { aviso('Não há valores fora das listas nesta tabela.'); return; }
   const c = cols.find(x => x.key === col) || cols[0];
-  S.pop = null; S.dlg = { tipo: 'depara', col: c.key, valores: valoresFora(c), destino: {} }; S.foco = 'dp-0'; render();
+  const valores = valoresFora(c), destino = {};
+  if (c.lista === 'segmento') for (const [v] of valores) { const a = segmentoAntigo(v); if (a) destino[v] = nomeSegmento(a.seg).segmento; } // categoria antiga: o segmento novo já vem escolhido
+  S.pop = null; S.dlg = { tipo: 'depara', col: c.key, valores, destino }; S.foco = 'dp-0'; render();
 }
 function dlgDePara() {
   const o = S.dlg, c = D.cols.find(x => x.key === o.col), cols = colsComFora();
@@ -6139,7 +6279,7 @@ function dlgDePara() {
   const linhas = o.valores.map(([v, n], i) => `<tr><td style="white-space:pre-line">${esc(v)}</td><td class="numeric">${fmtInt(n)}</td><td><select class="select" id="dp-${i}" data-ch="dpValor" data-i="${i}" aria-label="Trocar ${esc(v)} por">${['', ...(c.tipo === 'listas' ? ['$tirar'] : []), ...LISTAS[c.lista]].map(x => `<option value="${esc(x)}"${(o.destino[v] || '') === x ? ' selected' : ''}>${x === '$tirar' ? 'Tirar o valor' : x ? esc(x) : 'Manter como está'}</option>`).join('')}</select></td></tr>`).join('');
   const corpo = `${cols.length > 1 ? `<label class="field"><span class="field-label">Coluna</span><select class="select" id="dp-col" data-ch="dpCol">${cols.map(x => `<option value="${esc(x.key)}"${x.key === o.col ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>` : ''}
     <div class="table-wrap"><table class="table compact"><thead><tr><th>Valor no arquivo</th><th class="numeric">Linhas</th><th>Trocar por</th></tr></thead><tbody>${linhas}</tbody></table></div>
-    <div class="alert neutral">${ic('info')}<div class="alert-body">A troca vale para todas as linhas da tabela com aquele valor.${c.tipo === 'listas' ? ' Nas células com vários valores, muda só aquele valor, e “Tirar o valor” o retira da célula.' : ''} “Manter como está” deixa o valor do arquivo.${LISTAS_ABERTAS.has(c.lista) ? ' Nesta coluna, valor de fora da lista pode ficar: entra como valor novo.' : ''}</div></div>`;
+    <div class="alert neutral">${ic('info')}<div class="alert-body">A troca vale para todas as linhas da tabela com aquele valor.${c.tipo === 'listas' ? ' Nas células com vários valores, muda só aquele valor, e “Tirar o valor” o retira da célula.' : ''} “Manter como está” deixa o valor do arquivo.${c.lista === 'segmento' ? ' Nas categorias antigas do Sirius, o segmento novo já vem escolhido, e o subsegmento entra quando a categoria indica um.' : ''}${LISTAS_ABERTAS.has(c.lista) ? ' Nesta coluna, valor de fora da lista pode ficar: entra como valor novo.' : ''}</div></div>`;
   return dlg(660, 'Trocar valores de ' + esc(c.label), 'Valores que não estão na lista' + (c.campo && norm(c.campo) !== norm(c.label) ? ' (' + esc(c.campo) + ')' : '') + '.', corpo, `<button type="button" class="btn" data-a="fecharDlg">Cancelar</button><button type="button" class="btn primary" data-a="confirmarDlg"${nMud ? '' : ' disabled'}>Trocar ${plural(nMud, 'célula', 'células')}</button>`);
 }
 function dlgFerramentas() {
@@ -6504,7 +6644,13 @@ function confirmarDlg() {
     const lista = [], multi = (D.cols.find(x => x.key === o.col) || {}).tipo === 'listas';
     for (const r of D.rows) if (!r.del) {
       const cel = String(r.v[o.col] ?? '').trim();
-      if (!multi) { const nv = o.destino[cel]; if (nv) lista.push([r, o.col, nv]); continue; }
+      if (!multi) {
+        const nv = o.destino[cel]; if (!nv) continue;
+        lista.push([r, o.col, nv]);
+        const a = o.col === 'segmento' && vazio(r.v.subsegmento) ? segmentoAntigo(cel) : null; // categoria antiga com subsegmento: preenche o vazio
+        if (a && a.sub && nomeSegmento(a.seg).segmento === nv) { if (!temCol('subsegmento')) adicionarCampo('subsegmento'); lista.push([r, 'subsegmento', nomeSegmento(a.seg, a.sub).subsegmento]); }
+        continue;
+      }
       const vs = valoresDeLista(cel); if (!vs.some(v => o.destino[v])) continue; // vários valores: troca ou tira só os escolhidos
       lista.push([r, o.col, juntarLista(vs.map(v => o.destino[v] || v).filter(v => v !== '$tirar'))]);
     }
@@ -6625,6 +6771,19 @@ const AC = { // cliques: data-a="nome"
     aviso('Gênero trocado para ' + GENERO_DE[n.sexo] + '.', 'ok', true);
   },
   generoCerto: el => { const r = linhaPorId(idAlvo(el)); if (r && !r.del) mudar('Confirmar o gênero na linha ' + r.linha, [[r, '$ok:genero', true]]); },
+  segAntigo: el => { // categoria antiga do Sirius: troca pelo segmento novo e preenche o subsegmento vazio (RN-EMP-006)
+    const r = linhaPorId(idAlvo(el)), a = r && !r.del && segmentoAntigo(r.v.segmento); if (!a) return;
+    const n = nomeSegmento(a.seg, a.sub), lista = [[r, 'segmento', n.segmento]];
+    if (n.subsegmento && vazio(r.v.subsegmento)) { if (!temCol('subsegmento')) adicionarCampo('subsegmento'); lista.push([r, 'subsegmento', n.subsegmento]); }
+    if (mudar('Trocar a categoria antiga ' + limpo(r.v.segmento) + ' por ' + n.segmento + ' na linha ' + r.linha, lista)) aviso('Segmento trocado para ' + n.segmento + '.', 'ok', true);
+  },
+  segmentoPelaCnae: el => { // segmento vazio: preenche o segmento e o subsegmento que a CNAE indica (RN-EMP-006)
+    const r = linhaPorId(idAlvo(el)), a = r && !r.del && vazio(r.v.segmento) && segmentoDaAtividade(r.v.cnae, r.v.razao_social); if (!a) return;
+    for (const k of ['segmento', 'subsegmento']) if (!temCol(k)) adicionarCampo(k); // arquivo só com a CNAE: as colunas entram vazias
+    const n = nomeSegmento(a.seg, a.sub), lista = [[r, 'segmento', n.segmento]];
+    if (n.subsegmento && vazio(r.v.subsegmento)) lista.push([r, 'subsegmento', n.subsegmento]);
+    if (mudar('Preencher o segmento pela CNAE na linha ' + r.linha, lista)) aviso('Segmento preenchido: ' + n.segmento + (n.subsegmento ? ', ' + n.subsegmento : '') + '.', 'ok', true);
+  },
   relTirar: el => { // relacionamento que a empresa não tem (RN-PES-012): tira da pessoa os valores que faltam na empresa
     const r = linhaPorId(idAlvo(el)), ev = r && !r.del && relDaEmpresa(r), p = ev && problemasDoRelacionamento(r.v.relacionamento, ev.tipo_relacionamento)[0]; if (!p) return;
     const fica = valoresDeLista(r.v.relacionamento).filter(x => !p.faltam.some(f => norm(f) === norm(x)));

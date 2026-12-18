@@ -2,6 +2,14 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.16.0] - 2026-12-18
+
+### Alterado
+- **Segmento e Subsegmento no lugar de Categoria** (decisão do dono do produto, 17/12/2026): os 20 segmentos oficiais, com os subsegmentos, no bloco `<script id="segmentos">`, o único lugar para mudá-los (README, Segmentos). O mesmo bloco está no Canis e no Webb. Colunas Segmento, Subsegmento e CNAE principal; a antiga coluna Categoria, ou Segmento do Sirius, é reconhecida como Segmento.
+- **Categoria antiga do Sirius:** aviso Categoria antiga, com "Trocar para" o segmento novo. Na troca de valores, o segmento novo já vem escolhido, e o subsegmento entra quando a categoria indica um. Outros, Serviços, Manufatura, Setor Público e Governo não têm equivalente e ficam para escolher.
+- **CNAE:** a CNAE principal indica o segmento que falta (Preencher pela CNAE, que acrescenta as colunas se não existirem) e avisa quando o informado é outro; o informado fica. Subsegmento de outro segmento é aviso.
+- Segmento fora da lista passa a ser Crítico, como as outras listas: a Categoria aceitava valor novo.
+
 ## [1.15.0] - 2026-12-17
 
 ### Alterado
