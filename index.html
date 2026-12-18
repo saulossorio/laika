@@ -3979,7 +3979,6 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 /* Duplicados e histórico */
 .dups { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 4px max(var(--gutter), calc((100% - var(--size-content)) / 2)) 24px; } /* rolagem na largura toda, conteúdo na largura do cabeçalho */
-.dups[data-scroll="hist"] { padding-top: 24px; } /* Histórico: sem barra de ferramentas entre o cabeçalho e a lista */
 .dcard { flex: 0 0 auto; overflow: hidden; }
 .dcard-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--table-head); }
 .dcard-b { overflow-x: auto; }
@@ -5158,7 +5157,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.16.1'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.17.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5945,24 +5944,48 @@ function cartaoGrupo(g) {
 
 /* Histórico: o registro de tudo o que mudou, do mais novo para o mais antigo. O estado da limpeza fica na tela inicial */
 function htmlHistorico() {
-  const log = P.log || [], total = log.length, nCel = log.reduce((s, e) => s + e.itens.length, 0);
-  const topo = `<div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>Histórico</h1></div>${metaArquivo(plural(total, 'registro', 'registros') + ' · ' + plural(nCel, 'célula alterada', 'células alteradas'))}</div><button type="button" class="btn" data-a="exportarHistorico"${total ? '' : ' disabled'}>${ic('exportar')}<span>Exportar histórico</span></button></div></div>`;
-  return topo + htmlRegistro();
+  const log = P.log || [], total = log.length, nCel = log.reduce((s, e) => s + e.itens.length, 0), reg = htmlRegistro();
+  const topo = `<div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>Histórico</h1></div>${metaArquivo(plural(total, 'registro', 'registros') + ' · ' + plural(nCel, 'célula alterada', 'células alteradas'))}</div><button type="button" class="btn" data-a="exportarHistorico"${total ? '' : ' disabled'}>${ic('exportar')}<span>Exportar histórico</span></button></div>${reg.barra}</div>`;
+  return topo + reg.corpo;
 }
 const ordemTabelas = () => P.combinado ? ['pessoas', 'empresas', ...(P.t.financeiro ? ['financeiro'] : [])] : Object.keys(P.t);
+/* Histórico como o do Canis (17/12/2026, funções iguais): uma linha por alteração, com Quando, Linha, Tabela, Ação e
+   Detalhe (coluna: antes → depois); busca, filtros por Tabela e por Ação, ordem por data e página de 50. Sem Usuário:
+   o Laika tem uma pessoa só. A linha abre a gaveta, como o registro no Canis */
+const TIPOS_ACAO = [
+  ['Desfeita', /^Desfeito: /], ['Refeita', /^Refeito: /], ['Correção em lote', /\(correção em lote\)$/],
+  ['Edição', /^(Editar|Restaurar) .+ na linha \d/], ['Troca de valores', /^Trocar valores de |^Trocar a categoria antiga/],
+  ['Separação de valores', /^Separar valores/], ['Mescla', /^Mesclar /], ['Exclusão', /^Excluir /], ['Restauração', /^Restaurar (a linha|[\d.]+ linhas?$)/],
+  ['Não é duplicado', /^Marcar como não duplicados/], ['Conferência', /^(Marcar|Desmarcar) como conferidas?/], ['Troca de empresa', /^(Trocar a empresa|Sem empresa) na linha/],
+  ['Escrita escolhida', /^Escolher a escrita/], ['Gênero', /^(Confirmar o gênero|Editar Gênero)/], ['Relacionamento', /^(Tirar .+ do relacionamento da pessoa|Acrescentar .+ no relacionamento da empresa)/],
+  ['Segmento', /^Preencher o segmento pela CNAE/], ['Exportação', /^Exportado: /], ['Carga do arquivo', /^(Arquivo carregado: |Sessão retomada)/],
+];
+const tipoAcao = a => (TIPOS_ACAO.find(([, re]) => re.test(a)) || ['Ferramenta de limpeza'])[0];
+function linhasHistorico() { // uma por célula alterada; registro sem célula (carga, exportação) é uma linha só
+  const out = [];
+  (P.log || []).forEach((e, i) => {
+    const base = { n: i + 1, em: e.em, acao: tipoAcao(e.acao), texto: e.acao };
+    if (!e.itens.length) out.push({ ...base, tabela: '', linha: '', detalhe: e.acao });
+    else for (const [tabela, linha, col, de, para] of e.itens) out.push({ ...base, tabela: tabela || '', linha, detalhe: col + ': ' + (de === '' ? 'vazio' : de) + ' → ' + (para === '' ? 'vazio' : para) });
+  });
+  return out;
+}
 function htmlRegistro() {
-  const log = P.log || [], total = log.length, porPag = 50;
-  const paginas = Math.max(1, Math.ceil(total / porPag)); if (S.histPag > paginas) S.histPag = paginas;
-  const fim = total - (S.histPag - 1) * porPag, ini = Math.max(0, fim - porPag);
-  const vazioCel = v => v === '' ? '<i class="text-secondary">vazio</i>' : esc(v);
-  const itens = [];
-  for (let n = fim; n > ini; n--) { // n: número do registro (1 é o primeiro)
-    const e = log[n - 1], aberto = S.histAberto.has(n), tabelas = [...new Set(e.itens.map(x => x[0]).filter(Boolean))].join(' e ');
-    const det = aberto && e.itens.length ? `<div class="hdet"><div class="table-wrap scroll"><table class="table compact"><thead><tr>${P.combinado ? '<th>Tabela</th>' : ''}<th>Linha</th><th>Coluna</th><th>Antes</th><th>Depois</th></tr></thead><tbody>${e.itens.slice(0, 200).map(x => `<tr>${P.combinado ? `<td>${esc(x[0])}</td>` : ''}<td class="numeric">${esc(x[1])}</td><td>${esc(x[2])}</td><td style="white-space:pre-line">${vazioCel(x[3])}</td><td style="white-space:pre-line">${vazioCel(x[4])}</td></tr>`).join('')}</tbody></table></div>${e.itens.length > 200 ? `<div class="sub small" style="margin-top:6px">Mostrando 200 de ${fmtInt(e.itens.length)}. O histórico exportado tem todas.</div>` : ''}</div>` : '';
-    itens.push(`<li class="card hitem"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><span class="text-mono text-secondary" style="min-width:44px">#${n}</span><div style="flex:1;min-width:0"><div style="line-height:1.4"><b>${esc(e.acao)}</b></div><div class="sub small">${dataHoraSeg(e.em)}${tabelas ? ' · ' + esc(tabelas) : ''}${e.itens.length ? ' · ' + plural(e.itens.length, 'célula', 'células') : ''}</div></div>${e.itens.length ? `<button type="button" class="btn xs" data-a="histDetalhes" data-n="${n}" aria-expanded="${aberto}">${aberto ? 'Esconder' : 'Ver detalhes'}</button>` : ''}</div>${det}</li>`);
-  }
-  return `<div class="dups" data-scroll="hist">${itens.length ? `<ul class="hlist">${itens.join('')}</ul>` : `<div class="empty-state"><span class="empty-state-icon">${ic('vazio', 24)}</span><h3>Nenhuma alteração registrada.</h3></div>`}</div>
-    ${paginas > 1 ? `<div class="pagination"><span class="tabular">Registros ${fmtInt(fim)} a ${fmtInt(ini + 1)} de ${fmtInt(total)}</span><div class="row" style="gap:10px"><span class="tabular">Página ${S.histPag} de ${paginas}</span><button type="button" class="btn icon" data-a="histPagina" data-d="-1" aria-label="Página anterior"${S.histPag > 1 ? '' : ' disabled'}>${ic('esq')}</button><button type="button" class="btn icon" data-a="histPagina" data-d="1" aria-label="Próxima página"${S.histPag < paginas ? '' : ' disabled'}>${ic('dir')}</button></div></div>` : ''}`;
+  const todas = linhasHistorico(), f = S.histF || (S.histF = { q: '', tabela: '', acao: '', asc: false }), toks = tokens(f.q);
+  const tabelas = [...new Set(todas.map(x => x.tabela).filter(Boolean))], acoes = [...new Set(todas.map(x => x.acao))].sort(COMPARAR);
+  let rows = todas.filter(x => (!f.tabela || x.tabela === f.tabela) && (!f.acao || x.acao === f.acao) && (!toks.length || toks.every(t => norm([x.texto, x.detalhe, x.tabela, 'linha ' + x.linha].join(' ')).includes(t))));
+  if (!f.asc) rows = rows.reverse();
+  const total = rows.length, porPag = 50, paginas = Math.max(1, Math.ceil(total / porPag)); if (S.histPag > paginas) S.histPag = paginas;
+  const pag = rows.slice((S.histPag - 1) * porPag, S.histPag * porPag);
+  const sel = (id, k, rot, ops) => `<select class="select" id="${id}" data-ch="histF" data-k="${k}" aria-label="${rot}" style="width:auto"><option value="">${rot}: todas</option>${ops.map(o => `<option value="${esc(o)}"${f[k] === o ? ' selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+  const filtrado = f.q || f.tabela || f.acao;
+  const barra = `<div class="table-toolbar list-toolbar" role="toolbar" aria-label="Busca e filtros do histórico"><div class="search">${ic('busca')}<input id="hist-q" class="input" type="text" role="searchbox" aria-label="Buscar no histórico" placeholder="Buscar" value="${esc(f.q)}" data-in="histQ" autocomplete="off"></div>${P.combinado ? sel('hist-t', 'tabela', 'Tabela', ordemTabelas().map(k => MODELOS[k].titulo)) : ''}${sel('hist-a', 'acao', 'Ação', acoes)}${filtrado ? `<button type="button" class="btn ghost" data-a="histLimpar">Limpar</button>` : ''}</div>`;
+  const abre = x => { const T = P.t[x.tabela === 'Empresas' ? 'empresas' : x.tabela === 'Pessoas' ? 'pessoas' : x.tabela === 'Dados financeiros' ? 'financeiro' : Object.keys(P.t)[0]], r = T && x.linha !== '' && T.rows.find(y => String(y.linha) === String(x.linha)); return r ? ` data-a="histAbrir" data-ent="${T.k}" data-id="${r.id}"` : ''; };
+  const corpo = pag.map(x => { const a = abre(x); return `<tr><td class="tabular" style="white-space:nowrap">${dataHoraSeg(x.em)}</td><td>${x.linha !== '' ? (a ? `<button type="button" class="link"${a}>Linha ${esc(x.linha)}</button>` : 'Linha ' + esc(x.linha)) : ''}</td>${P.combinado ? `<td>${esc(x.tabela)}</td>` : ''}<td>${esc(x.acao)}</td><td style="white-space:pre-line" title="${esc(x.texto)}">${esc(x.detalhe)}</td></tr>`; }).join('');
+  const tabela = total ? `<div class="table-wrap"><table class="table compact"><thead><tr><th aria-sort="${f.asc ? 'ascending' : 'descending'}"><button type="button" class="th-sort" data-a="histOrdem">Quando${ic('cima', 14)}</button></th><th>Linha</th>${P.combinado ? '<th>Tabela</th>' : ''}<th>Ação</th><th>Detalhe</th></tr></thead><tbody>${corpo}</tbody></table></div>`
+    : `<div class="empty-state"><span class="empty-state-icon">${ic('vazio', 24)}</span><h3>${filtrado ? 'Nenhuma alteração com esses filtros.' : 'Nenhuma alteração registrada.'}</h3></div>`;
+  return { barra, corpo: `<div class="dups" data-scroll="hist">${tabela}</div>
+    <div class="pagination"><span class="tabular">${fmtInt(total ? (S.histPag - 1) * porPag + 1 : 0)}–${fmtInt(Math.min(S.histPag * porPag, total))} de ${fmtInt(total)}</span><div class="row" style="gap:10px"><span class="tabular">Página ${S.histPag} de ${paginas}</span><button type="button" class="btn icon" data-a="histPagina" data-d="-1" aria-label="Página anterior"${S.histPag > 1 ? '' : ' disabled'}>${ic('esq')}</button><button type="button" class="btn icon" data-a="histPagina" data-d="1" aria-label="Próxima página"${S.histPag < paginas ? '' : ' disabled'}>${ic('dir')}</button></div></div>` };
 }
 function planoHistorico() { // aba Alterações: uma linha por célula alterada; registros sem célula (carga, exportação) ocupam uma linha
   const base = norm(P.nome.replace(/\.[^.]+$/, '')).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'tabela', linhas = [];
@@ -6250,6 +6273,7 @@ function htmlPop() {
   }
   if (p.passo === 'campo') {
     const campos = [{ key: '$saude', label: 'Saúde', hint: 'Nível' }, { key: '$problema', label: 'Problema', hint: 'Tipo' }, { key: '$situacao', label: 'Situação', hint: 'Edição' }, { key: '$conf', label: 'Conferência', hint: 'Revisão' }, ...D.cols.filter(c => !c.soExport).map(c => ({ key: c.key, label: c.label, hint: c.calc ? 'Calculada' : TIPOS[c.tipo] || 'Texto' }))].filter(f => norm(f.label).includes(norm(p.q)));
+    for (const f of campos) { const ativos = S.filtros.filter(x => x.key === f.key); if (ativos.length) f.hint = ativos.map(x => rotuloFiltro(x).replace(/^[^:]*:\s*/, '')).join('; '); } // filtro em uso: mostra o que foi escolhido, como no Canis
     return caixa(`<input class="input" id="pf-q" placeholder="Filtrar por…" value="${esc(p.q)}" data-in="popQ" autocomplete="off"><div class="menu-list" role="menu">${campos.map(f => `<button type="button" class="menu-item" role="menuitem" data-a="pfCampo" data-k="${esc(f.key)}"><span class="menu-label">${esc(f.label)}</span><span class="menu-hint">${esc(f.hint)}</span></button>`).join('') || '<div class="sub small" style="padding:8px">Nenhum campo.</div>'}</div>`);
   }
   const especial = p.key[0] === '$', ops = especial ? [['any', 'é qualquer de'], ['none', 'não é nenhum de']] : [['any', 'é qualquer de'], ['none', 'não é nenhum de'], ['contains', 'contém'], ['notContains', 'não contém'], ['empty', 'está vazio'], ['notEmpty', 'não está vazio']];
@@ -6648,7 +6672,9 @@ const AC = { // cliques: data-a="nome"
   },
   naoConferidas: () => { S.naoConferidas = !S.naoConferidas; mudouVista(); },
   verNaoConferidas: el => { trocarEnt(el.dataset.ent); Object.assign(S, { tela: 'tabela', filtros: [], q: '', qIn: '', soProblemas: false, verExcluidas: false, probs: [], naoConferidas: true, pagina: 1, topo: true, gaveta: null, pop: null }); render(); }, // só o filtro de não conferidas: a contagem bate com a do Resumo
-  histDetalhes: el => { const n = +el.dataset.n; if (S.histAberto.has(n)) S.histAberto.delete(n); else S.histAberto.add(n); render(); },
+  histOrdem: () => { S.histF.asc = !S.histF.asc; S.histPag = 1; render(); },
+  histLimpar: () => { S.histF = { q: '', tabela: '', acao: '', asc: S.histF.asc }; S.histPag = 1; render(); },
+  histAbrir: el => { trocarEnt(el.dataset.ent); S.tela = 'tabela'; S.gaveta = +el.dataset.id; render(); },
   histPagina: el => { S.histPag += +el.dataset.d; S.topo = true; render(); },
   exportarHistorico: async () => { try { const nome = await exportarHistorico(); aviso('Arquivo gerado: ' + nome + '.', 'ok'); } catch (e) { console.error(e); aviso('Não foi possível gerar o arquivo.', 'critico'); } },
   abrirDePara: el => abrirDePara(el.dataset.k),
@@ -6759,6 +6785,7 @@ const AC = { // cliques: data-a="nome"
   },
 };
 const CH = { // mudanças em campos de formulário: data-ch="nome"
+  histF: el => { S.histF[el.dataset.k] = el.value; S.histPag = 1; render(); },
   sel: el => { const id = +el.dataset.id; if (el.checked) S.sel.add(id); else S.sel.delete(id); render(); },
   selPagina: el => { const rows = linhasDaVista(), pag = rows.slice((S.pagina - 1) * S.tamanho, S.pagina * S.tamanho); for (const r of pag) if (el.checked) S.sel.add(r.id); else S.sel.delete(r.id); render(); },
   tamanho: el => { S.tamanho = +el.value; gravarLS('laika-tamanho', el.value); mudouVista(); },
@@ -6789,6 +6816,7 @@ const CH = { // mudanças em campos de formulário: data-ch="nome"
 };
 let tBusca = 0;
 const IN = { // digitação: data-in="nome"
+  histQ: el => { S.histF.q = el.value; S.histPag = 1; render(); },
   busca: el => { S.qIn = el.value; clearTimeout(tBusca); tBusca = setTimeout(() => { S.q = S.qIn.trim(); mudouVista(); }, 200); render(); },
   popQ: el => { S.pop.q = el.value; render(); },
   pfBusca: el => { S.pop.busca = el.value; render(); },

@@ -21,7 +21,7 @@ Para experimentar sem dados reais, use o link "abra os dados de exemplo" na tela
 - **Colunas:** o menu mostra ou esconde cada coluna, muda a ordem (arrastar pela alça ou Alt e setas) e fixa colunas à esquerda. "Restaurar" volta à ordem da importação. Tudo fica salvo com a sessão.
 - **Revisão:** só as linhas com problema, das mais graves às mais leves. Acima da tabela, as tabelas (Pessoas e Empresas) e o botão Tipos de problema, com o menu de escolha múltipla agrupado por nível (Crítico, Atenção, Observação) e o número de linhas de cada tipo; os tipos escolhidos ficam como chips ao lado. A coluna Ações rápidas traz até 3 ações dos problemas mais graves da linha (as mesmas da gaveta) e Conferir, sem abrir a linha. As mesmas funções da Revisão do Canis.
 - **Ferramentas de limpeza:** um botão só com ícone, ao lado de Colunas. As correções em várias linhas são feitas por coluna e com prévia; não há correção em lote pelos níveis.
-- **Duplicados**, **Histórico** (as alterações, da mais nova para a mais antiga) e **Exportar**, que avisa quantas linhas a importação recusaria.
+- **Duplicados**, **Histórico** (uma linha por alteração, com busca e filtros por tabela e ação, como no Canis) e **Exportar**, que avisa quantas linhas a importação recusaria.
 
 ## O que o Laika confere
 

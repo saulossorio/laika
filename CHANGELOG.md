@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.17.0] - 2026-12-18
+
+### Alterado
+- **Histórico igual ao do Canis:** tabela com uma linha por alteração (Quando, Linha, Tabela, Ação e Detalhe com coluna, antes e depois), busca, filtros por Tabela e por Ação, ordem por data e páginas de 50. A linha abre a gaveta. Sem Usuário: o Laika tem uma pessoa só.
+- **Filtros:** no menu "Filtrar por", o campo com filtro mostra o que foi escolhido, no lugar de só indicar que está em uso, como no Canis.
+
 ## [1.16.1] - 2026-12-18
 
 ### Alterado
