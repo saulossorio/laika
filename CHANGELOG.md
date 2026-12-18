@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.18.1] - 2026-12-18
+
+### Corrigido
+- Ajuda: o item clicado no índice fica marcado, também nas últimas seções, que não chegam ao topo da página.
+
 ## [1.18.0] - 2026-12-18
 
 ### Alterado

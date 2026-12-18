@@ -5160,7 +5160,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.18.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.18.1'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5811,16 +5811,16 @@ function htmlAjuda() {
     <div class="dups ajuda" data-scroll="ajuda"><div class="with-toc toc-start">${toc}${texto}</div></div>`;
 }
 /* Índice da Ajuda: marca a seção que está sendo lida, como o toc.js do Grin (que só age nos índices da carga da página) */
-let ioIndice = null;
+let ioIndice = null, indiceFixo = 0; // depois de um clique no índice, a seção clicada fica marcada até a rolagem terminar
 function marcarIndice() {
   if (ioIndice) { ioIndice.disconnect(); ioIndice = null; }
   const toc = document.querySelector('#principal .toc'); if (!toc) return;
   const links = [...toc.querySelectorAll('a[href^="#"]')], secs = links.map(a => document.getElementById(a.hash.slice(1))).filter(Boolean);
   const marca = id => links.forEach(a => a.setAttribute('aria-current', String(a.hash.slice(1) === id)));
-  ioIndice = new IntersectionObserver(es => { const v = es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top); if (v[0]) marca(v[0].target.id); }, { root: document.querySelector('[data-scroll="ajuda"]'), rootMargin: '0px 0px -70% 0px' });
+  ioIndice = new IntersectionObserver(es => { if (Date.now() < indiceFixo) return; const v = es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top); if (v[0]) marca(v[0].target.id); }, { root: document.querySelector('[data-scroll="ajuda"]'), rootMargin: '0px 0px -70% 0px' });
   secs.forEach(x => ioIndice.observe(x)); if (secs[0]) marca(secs[0].id);
 }
-document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#principal .toc a[href^="#aj-"]'); if (!a) return; e.preventDefault(); const t = document.getElementById(a.hash.slice(1)); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#principal .toc a[href^="#aj-"]'); if (!a) return; e.preventDefault(); a.closest('.toc').querySelectorAll('a').forEach(x => x.setAttribute('aria-current', String(x === a))); indiceFixo = Date.now() + 900; const t = document.getElementById(a.hash.slice(1)); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
 
 /* Tabela e Revisão: a mesma lista; a Revisão mostra só linhas com problemas e o resumo por tipo */
 const tituloDe = T => MODELOS[T.modelo].titulo || P.nome.replace(/\.[^.]+$/, '');
