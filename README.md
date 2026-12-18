@@ -16,7 +16,7 @@ Para experimentar sem dados reais, use o link "abra os dados de exemplo" na tela
 
 ## Na tela
 
-- **Tour guiado:** abre sozinho na primeira visita e fica em **Ajuda**, na barra lateral, junto com a versão. É um exercício com os dados de exemplo: abrir uma linha com problema, corrigir, marcar como conferida, ver a Revisão, os Duplicados e a exportação. Feita cada ação, o tour espera o Próximo.
+- **Tour guiado:** abre sozinho na primeira visita e fica na página **Ajuda** (último item da barra lateral), que documenta cada tela, os níveis de problema e os atalhos de teclado. É um exercício com os dados de exemplo: abrir uma linha com problema, corrigir, marcar como conferida, ver a Revisão, os Duplicados e a exportação. Feita cada ação, o tour espera o Próximo.
 - **Tabela:** a coluna Saúde mostra o problema mais grave da linha; a coluna estreita ao lado marca as linhas conferidas. O número da linha na planilha original fica escondido e se liga em Colunas, "Linha da planilha".
 - **Colunas:** o menu mostra ou esconde cada coluna, muda a ordem (arrastar pela alça ou Alt e setas) e fixa colunas à esquerda. "Restaurar" volta à ordem da importação. Tudo fica salvo com a sessão.
 - **Revisão:** só as linhas com problema, das mais graves às mais leves. Acima da tabela, as tabelas (Pessoas e Empresas) e o botão Tipos de problema, com o menu de escolha múltipla agrupado por nível (Crítico, Atenção, Observação) e o número de linhas de cada tipo; os tipos escolhidos ficam como chips ao lado. A coluna Ações rápidas traz até 3 ações dos problemas mais graves da linha (as mesmas da gaveta) e Conferir, sem abrir a linha. As mesmas funções da Revisão do Canis.
@@ -51,7 +51,7 @@ Na planilha, a coluna CNAE principal indica o segmento quando ele falta (Preench
 
 | Caminho | O que é |
 |---|---|
-| `index.html` | O Laika inteiro: o Grin 3.26 (estilos e scripts, copiados da release), os segmentos (`<script id="segmentos">`), as regras (`<script id="regras">`) e a tela |
+| `index.html` | O Laika inteiro: o Grin 3.28 (estilos e scripts, copiados da release), os segmentos (`<script id="segmentos">`), as regras (`<script id="regras">`) e a tela |
 | `docs/regras.md` | Todas as regras, agrupadas por severidade |
 | `docs/formato-sirius.md` | Como é o relatório do Sirius e como o Laika o lê |
 | `docs/decisoes.md` | Por que o Laika é assim, e de onde vêm os IDs (`RN-*`, `D-*`) |

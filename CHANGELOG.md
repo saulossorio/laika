@@ -2,6 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.18.0] - 2026-12-18
+
+### Alterado
+- **Grin 3.28.** Ajuda deixa de ser um painel e vira uma página, último item do rodapé da barra lateral, depois de Aparência. Texto de documentação com o índice à esquerda: visão geral, fluxo de trabalho, níveis de problema, Revisão, Duplicados, Histórico, Exportação, segmento e subsegmento, atalhos de teclado e Sobre (versão, autor, Grin, Código e documentação, Fechar tabela e Limpar cache). Abre também sem tabela carregada.
+- Tour: o último passo aponta para a página Ajuda.
+- Exportação: a opção do histórico diz o conteúdo atual do arquivo (todas as alterações).
+
 ## [1.17.0] - 2026-12-18
 
 ### Alterado

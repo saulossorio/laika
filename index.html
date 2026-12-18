@@ -10,12 +10,12 @@
   Laika: ferramenta para analisar, limpar e exportar tabelas importadas.
   Um único arquivo. Abra no Chrome, Edge, Firefox ou Safari recentes. Funciona sem internet.
   Os dados ficam só neste computador, no armazenamento do navegador, até você fechar a tabela.
-  Visual: Grin 3.26, copiado de https://github.com/saulossorio/grin/releases/tag/v3.26 (dist/grin.inline.css e dist/grin.js).
+  Visual: Grin 3.28, copiado de https://github.com/saulossorio/grin/releases/tag/v3.28 (dist/grin.inline.css e dist/grin.js).
   Regras e listas: as do Canis (docs/regras.md).
 -->
-<!-- Grin 3.26, copiado de https://github.com/saulossorio/grin/releases/tag/v3.26 -->
+<!-- Grin 3.28, copiado de https://github.com/saulossorio/grin/releases/tag/v3.28 -->
 <style>
-/* Grin 3.26 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
+/* Grin 3.28 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 /* ---------- styles/fonts.css ---------- */
 /* Grin: fonts. Geist and Geist Mono, variable weight 100 to 900, from the official release
@@ -1710,6 +1710,8 @@ a.tab { text-decoration: none; }
 /* Grin table of contents: the index of a long page (tutorial, method, help), beside the text. It stays visible
    while the page scrolls and marks the section being read (toc.js). Below 1000 px it becomes a row of links on top. */
 .with-toc { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 48px; align-items: start; }
+/* Índice à esquerda (.toc-start), como na página de Ajuda: o .toc vem antes do texto no HTML */
+@media (min-width: 1001px) { .with-toc.toc-start { grid-template-columns: 220px minmax(0, 1fr); } } /* abaixo disso, o índice vira a linha de links no topo */
 .toc { position: sticky; top: 24px; display: flex; flex-direction: column; gap: 2px; max-height: calc(100vh - 48px); overflow: auto; font-size: var(--text-sm); }
 .toc-title { margin-bottom: 6px; padding-left: 14px; font-weight: var(--weight-semibold); color: var(--foreground); }
 .toc a { display: block; padding: 6px 12px; border-left: 2px solid var(--border); color: var(--muted-foreground); text-decoration: none; transition: color var(--dur-fast), border-color var(--dur) var(--ease); }
@@ -2076,6 +2078,7 @@ a.app-logo:focus-visible, .app-logo[role="button"]:focus-visible { outline: 2px 
 /* Help panel: the Ajuda button in the sidebar footer opens a popover with the help items (.menu-item: tour, documentation)
    and, at the end, the "Sobre" block with the name, version and author of the tool and the Grin version it uses.
    A tool shows its signature only here. Choosing an item closes the panel (popover.js). */
+/* .help-menu e .help-about: painel Ajuda antigo, trocado pela página de Ajuda na 3.27; ficam para ferramentas em versões anteriores */
 .help-menu { min-width: 248px; gap: 2px; padding: 6px; }
 .help-menu .menu-item { width: 100%; }
 .help-about { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; padding: 10px 10px 6px; border-top: 1px solid var(--border-soft); color: var(--muted-foreground); font-size: var(--text-sm); }
@@ -2194,11 +2197,11 @@ a.app-logo:focus-visible, .app-logo[role="button"]:focus-visible { outline: 2px 
 .field-filter-add { flex-shrink: 0; }
 </style>
 <script>
-/* Grin 3.26 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
+/* Grin 3.28 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 'use strict';
 const Grin = (window.Grin = window.Grin || {});
-Grin.version = '3.26';
+Grin.version = '3.28';
 
 // ---------- scripts/utils.js ----------
 {
@@ -2946,7 +2949,7 @@ Object.assign(Grin, { toast });
 // Antes de apagar, o evento 'grin:clear-cache-check' pede à ferramenta o que há de salvo: ela acrescenta textos em
 // e.detail.saved (por exemplo, '3 empresas'). Com algum texto, um diálogo pede confirmação. Depois, o evento
 // 'grin:clear-cache' avisa a ferramenta, que pode apagar o que a declaração não cobre.
-// Markup: um .menu-item com [data-clear-cache] dentro do .help-menu. Depois de recarregar, o ?r= sai do endereço e um toast confirma.
+// Markup: um botão com [data-clear-cache], na seção Sobre da página de Ajuda. Depois de recarregar, o ?r= sai do endereço e um toast confirma.
 const { toast } = Grin;
 const { closeDialog } = Grin;
 const { paintIcons } = Grin;
@@ -3978,6 +3981,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .main > .bulk-bar { position: absolute; left: 0; right: 0; bottom: 72px; z-index: 12; margin-inline: auto; max-width: calc(100% - 32px); }
 
 /* Duplicados e histórico */
+.dups.ajuda { gap: 0; padding-top: 24px; } /* Ajuda: o texto com o índice, sem o espaço entre cartões */
 .dups { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 4px max(var(--gutter), calc((100% - var(--size-content)) / 2)) 24px; } /* rolagem na largura toda, conteúdo na largura do cabeçalho */
 .dcard { flex: 0 0 auto; overflow: hidden; }
 .dcard-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--table-head); }
@@ -4049,7 +4053,6 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 <body>
 <div id="app"></div>
 <div class="popover appearance" id="aparencia" data-appearance></div>
-<div class="popover help-menu" id="ajuda" role="dialog" aria-label="Ajuda"></div>
 <input type="file" id="arquivo" accept=".csv,.txt,.tsv,.xlsx,.xls,.htm,.html,text/csv" hidden>
 <script id="segmentos">
 /* =====================================================================
@@ -5157,7 +5160,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.17.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.18.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5533,9 +5536,10 @@ function pintar(nova) {
   if (dlgNovo && !document.activeElement.closest('.laika-dialog')) { const d = $('.laika-dialog'); (d && (d.querySelector('.dialog-body :is(input, select, textarea):not([disabled])') || d.querySelector('.dialog-footer .btn')))?.focus(); }
   const sp = document.getElementById('sel-pagina'); if (sp) sp.indeterminate = sp.dataset.ind === '1';
   const pt = document.getElementById('pn-todos'); if (pt) pt.indeterminate = pt.dataset.ind === '1';
+  if (S.tela === 'ajuda') marcarIndice(); else if (ioIndice) { ioIndice.disconnect(); ioIndice = null; }
 }
 function htmlApp() {
-  const telas = { painel: htmlPainel, inicio: htmlInicio, mapear: htmlMapear, tabela: htmlLista, revisao: htmlLista, duplicados: htmlDuplicados, historico: htmlHistorico };
+  const telas = { painel: htmlPainel, inicio: htmlInicio, mapear: htmlMapear, tabela: htmlLista, revisao: htmlLista, duplicados: htmlDuplicados, historico: htmlHistorico, ajuda: htmlAjuda };
   return `<div class="app"${S.dlg || S.gaveta ? ' inert' : ''}>${htmlLateral()}<div class="app-main"><main class="main view-swap" id="principal">${telas[S.tela]()}</main></div></div>${htmlGaveta()}${htmlDialogo()}${htmlPop()}${htmlAvisos()}${S.carregando ? `<div class="loading-overlay" role="status"><div class="loading-overlay-card"><span class="spinner" aria-hidden="true"></span>${esc(S.carregando)}</div></div>` : ''}`;
 }
 document.addEventListener('keydown', e => { const l = e.target.closest?.('.app-logo[role="button"]'); if (l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); l.click(); } });
@@ -5556,10 +5560,7 @@ function htmlLateral() {
       + `<span class="nav-heading" title="${esc(P.nome)}">${esc(P.nome)}</span>` + tabelas;
     pe = `<button type="button" class="nav-item small" data-a="ir" data-tela="historico"${S.tela === 'historico' ? ' aria-current="page"' : ''}>${ic('historico')}<span class="label">Histórico</span>${nLog ? `<span class="nav-count" title="${plural(nLog, 'registro', 'registros')} no histórico">${fmtInt(nLog)}</span>` : ''}</button>`;
   } else itens = `<button type="button" class="nav-item" aria-current="page" data-a="ir" data-tela="${S.tela}"${rot(rotuloImport())}>${ic('importar')}<span class="label">${rotuloImport()}</span></button>`;
-  // painel Ajuda do Grin, na ordem das outras ferramentas: tour, Fechar tabela, código e documentação, Limpar cache e a assinatura
-  const aj = document.getElementById('ajuda');
-  if (aj) aj.innerHTML = `<button type="button" class="menu-item" data-a="tour">${ic('mapa')}<span class="menu-label">Tour guiado</span></button>${P && S.tela !== 'mapear' ? `<button type="button" class="menu-item" data-a="fechar">${ic('x')}<span class="menu-label">Fechar tabela</span></button>` : ''}<a class="menu-item" href="https://github.com/saulossorio/laika" target="_blank" rel="noopener">${Grin.icon('book')}<span class="menu-label">Código e documentação</span></a><button type="button" class="menu-item" data-clear-cache>${Grin.icon('brush-cleaning')}<span class="menu-label">Limpar cache</span></button><div class="help-about"><b>Laika ${VERSAO}</b><span>por Saúl Ossorio</span><span>Feito com <a href="https://saulossorio.github.io/grin/">Grin 3.26</a></span></div>`;
-  return `<nav class="sidebar" id="lateral" aria-label="Navegação principal"><a class="app-logo" role="button" tabindex="0" data-a="logo" aria-label="Laika, visão geral da tabela">${marca}<span>Laika</span><span class="tag">${VERSAO}</span></a>${itens}<div class="sidebar-footer">${pe}<button type="button" class="nav-item small" data-popover="ajuda" aria-expanded="false">${ic('ajuda')}<span class="label">Ajuda</span></button><button type="button" class="nav-item small" data-theme-toggle>${ic(tema === 'dark' ? 'sol' : 'lua')}<span class="label">${tema === 'dark' ? 'Tema claro' : 'Tema escuro'}</span></button><button type="button" class="nav-item small" data-popover="aparencia" aria-expanded="false">${ic('ajustes')}<span class="label">Aparência</span></button></div></nav>`;
+  return `<nav class="sidebar" id="lateral" aria-label="Navegação principal"><a class="app-logo" role="button" tabindex="0" data-a="logo" aria-label="Laika, visão geral da tabela">${marca}<span>Laika</span><span class="tag">${VERSAO}</span></a>${itens}<div class="sidebar-footer">${pe}<button type="button" class="nav-item small" data-theme-toggle>${ic(tema === 'dark' ? 'sol' : 'lua')}<span class="label">${tema === 'dark' ? 'Tema claro' : 'Tema escuro'}</span></button><button type="button" class="nav-item small" data-popover="aparencia" aria-expanded="false">${ic('ajustes')}<span class="label">Aparência</span></button><button type="button" class="nav-item small" data-a="ajuda"${S.tela === 'ajuda' ? ' aria-current="page"' : ''}>${ic('ajuda')}<span class="label">Ajuda</span></button></div></nav>`;
 }
 // Arquivo aberto e desfazer/refazer: no cabeçalho de cada tela de trabalho (Grin: as telas do app não têm barra superior)
 // linha de dados sob o título (Grin 3.0, .page-meta): arquivo, contagem e gravação, com altura fixa
@@ -5769,6 +5770,57 @@ function htmlFormato() {
       <div class="secao"><details class="opt-arq"${S.optArq ? ' open' : ''}><summary class="link" data-a="optArq">Opções do arquivo</summary> <span class="sub small">${esc(resumoArq)}</span><div class="row" style="gap:16px;margin-top:12px">${controles}</div></details></div>
     </div>`;
 }
+
+/* Ajuda (Grin 3.27): página de documentação, último item do rodapé da barra lateral. Conteúdo e ajuda com o índice à
+   esquerda (.with-toc.toc-start). Cada fato aqui precisa existir no código: formatos lidos, opções da exportação, atalhos */
+function htmlAjuda() {
+  const kbd = (...ks) => ks.map(k => `<kbd>${k}</kbd>`).join(' ');
+  const secs = [['visao', 'Visão geral'], ['fluxo', 'Fluxo de trabalho'], ['niveis', 'Níveis de problema'], ['revisao', 'Revisão'], ['duplicados', 'Duplicados'], ['historico', 'Histórico'], ['exportacao', 'Exportação'], ['segmentos', 'Segmento e subsegmento'], ['atalhos', 'Atalhos de teclado'], ['sobre', 'Sobre']];
+  const toc = `<nav class="toc" aria-label="Nesta página"><span class="toc-title">Nesta página</span>${secs.map(([id, t]) => `<a href="#aj-${id}">${t}</a>`).join('')}</nav>`;
+  const h2 = id => `<h2 id="aj-${id}">${secs.find(x => x[0] === id)[1]}</h2>`;
+  const nivel = (t, n, d) => `<tr><td><span class="badge ${t}"><span class="dot ${t}"></span>${n}</span></td><td>${d}</td></tr>`;
+  const texto = `<article class="prose">
+    ${h2('visao')}<p>O Laika revisa planilhas de pessoas, empresas e dados financeiros antes da importação no Canis. Lê arquivos .xlsx, .xls, .csv, .tsv e .txt e o relatório do Sirius salvo como página da web (.xls, .htm ou .html), aplica as mesmas regras de validação do Canis e aponta erros, duplicados e valores fora das listas controladas. A tabela revisada é exportada no layout de importação do Canis.</p>
+    <p>O arquivo é lido e processado no navegador, sem envio a servidor. A tabela aberta e o histórico de alterações ficam no armazenamento local do navegador até a tabela ser fechada.</p>
+    <p><button type="button" class="btn primary" data-a="tour">${ic('mapa')}<span>Iniciar tour guiado</span></button></p>
+    ${h2('fluxo')}<ol class="steps">
+      <li class="step"><span class="step-title">Carregar o arquivo</span><div class="step-body"><p>Na tela inicial, por seleção ou arrastando o arquivo. Os dados de exemplo carregam uma base fictícia de pessoas e empresas.</p></div></li>
+      <li class="step"><span class="step-title">Mapear as colunas</span><div class="step-body"><p>O modelo (Pessoas, Empresas, Pessoas e empresas, Dados financeiros ou tabela livre) define os campos. Cada coluna do arquivo recebe um campo do layout do Canis; cabeçalhos conhecidos, inclusive os do Sirius, são reconhecidos pelo nome e pelos sinônimos.</p></div></li>
+      <li class="step"><span class="step-title">Revisar e corrigir</span><div class="step-body"><p>Revisão lista as linhas com problema e Duplicados, os grupos de linhas repetidas. As correções valem na própria tabela e entram no histórico.</p></div></li>
+      <li class="step"><span class="step-title">Exportar</span><div class="step-body"><p>O arquivo sai no layout do Canis, com a contagem das linhas que a importação recusaria.</p></div></li>
+    </ol>
+    ${h2('niveis')}<div class="table-wrap"><table class="table compact"><thead><tr><th>Nível</th><th>Efeito na importação do Canis</th></tr></thead><tbody>${nivel('crit', 'Crítico', 'A linha é recusada.')}${nivel('warn', 'Atenção', 'A linha é importada; o valor está fora do padrão ou indica um possível erro.')}${nivel('info', 'Observação', 'Nenhum. Nota sobre o valor.')}</tbody></table></div>
+    <p>As regras de cada problema, com exemplos, estão em <a href="https://github.com/saulossorio/laika/blob/main/docs/regras.md" target="_blank" rel="noopener">docs/regras.md</a>.</p>
+    ${h2('revisao')}<p>Lista só as linhas com problema, das mais graves para as mais leves e, dentro do nível, na ordem da planilha. Tipos de problema filtra por tipo, com a contagem de linhas de cada um. A coluna Ações rápidas traz as ações que resolvem os problemas da linha, como Trocar valores, Separar valores e Comparar e mesclar, e Conferir marca a linha como revisada. A linha abre na gaveta, com todos os campos e problemas.</p>
+    ${h2('duplicados')}<p>Agrupa as linhas que parecem o mesmo registro. Mesmo e-mail e mesma identificação são duplicados críticos; mesmo LinkedIn, mesmo site, mesmo celular, mesmo nome e nome de empresa semelhante são possíveis duplicados. Comparar e mesclar junta o grupo numa linha só, campo a campo; Não é duplicado tira o aviso daquele par.</p>
+    ${h2('historico')}<p>Registra cada alteração, uma linha por célula alterada: data e hora, linha, tabela, ação e o valor antes e depois. A busca e os filtros por tabela e por ação localizam uma alteração; a linha abre a gaveta. Exportar histórico gera um XLSX com todas as alterações.</p>
+    ${h2('exportacao')}<p>Gera XLSX ou CSV no layout de importação do Canis, com todas as linhas, só as da visualização atual ou só as selecionadas. As opções acrescentam as colunas situação, conferida e avisos, incluem as linhas excluídas e mescladas, destacam as células alteradas e exportam o histórico num arquivo à parte.</p>
+    ${h2('segmentos')}<p>As empresas têm segmento e subsegmento, dos 20 segmentos oficiais. A CNAE principal indica o segmento quando ele falta (Preencher pela CNAE) e gera um aviso quando o segmento informado é outro. Categorias da lista antiga do Sirius são convertidas para o segmento equivalente pela troca de valores.</p>
+    ${h2('atalhos')}<div class="table-wrap"><table class="table compact"><thead><tr><th style="width:220px">Teclas</th><th>Ação</th></tr></thead><tbody>
+      <tr><td>${kbd('Ctrl', 'Z')}</td><td>Desfazer</td></tr><tr><td>${kbd('Ctrl', 'Shift', 'Z')} ou ${kbd('Ctrl', 'Y')}</td><td>Refazer</td></tr>
+      <tr><td>${kbd('Enter')}</td><td>Na tabela: abrir a linha em foco na gaveta</td></tr>
+      <tr><td>${kbd('Alt', '↑')} ${kbd('Alt', '↓')}</td><td>Na gaveta: linha anterior e próxima</td></tr>
+      <tr><td>${kbd('Alt', 'Enter')}</td><td>Na gaveta: marcar a linha como conferida e abrir a próxima</td></tr>
+      <tr><td>${kbd('Ctrl', 'Enter')}</td><td>Num diálogo: confirmar</td></tr>
+      <tr><td>${kbd('Esc')}</td><td>Fechar menu, diálogo ou gaveta</td></tr></tbody></table></div>
+    <p>No Mac, ${kbd('⌘')} no lugar de ${kbd('Ctrl')}.</p>
+    ${h2('sobre')}<p>Laika ${VERSAO}, por Saúl Ossorio. Feito com o <a href="https://saulossorio.github.io/grin/" target="_blank" rel="noopener">Grin ${Grin.version}</a>.</p>
+    <p class="row" style="gap:8px;flex-wrap:wrap"><a class="btn" href="https://github.com/saulossorio/laika" target="_blank" rel="noopener">${Grin.icon('book')}<span>Código e documentação</span></a>${P ? `<button type="button" class="btn" data-a="fechar">${ic('x')}<span>Fechar tabela</span></button>` : ''}<button type="button" class="btn" data-clear-cache>${Grin.icon('brush-cleaning')}<span>Limpar cache</span></button></p>
+  </article>`;
+  return `<div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>Ajuda</h1></div><div class="page-meta"><span>Laika ${VERSAO}</span><span>Grin ${Grin.version}</span></div></div></div></div>
+    <div class="dups ajuda" data-scroll="ajuda"><div class="with-toc toc-start">${toc}${texto}</div></div>`;
+}
+/* Índice da Ajuda: marca a seção que está sendo lida, como o toc.js do Grin (que só age nos índices da carga da página) */
+let ioIndice = null;
+function marcarIndice() {
+  if (ioIndice) { ioIndice.disconnect(); ioIndice = null; }
+  const toc = document.querySelector('#principal .toc'); if (!toc) return;
+  const links = [...toc.querySelectorAll('a[href^="#"]')], secs = links.map(a => document.getElementById(a.hash.slice(1))).filter(Boolean);
+  const marca = id => links.forEach(a => a.setAttribute('aria-current', String(a.hash.slice(1) === id)));
+  ioIndice = new IntersectionObserver(es => { const v = es.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top); if (v[0]) marca(v[0].target.id); }, { root: document.querySelector('[data-scroll="ajuda"]'), rootMargin: '0px 0px -70% 0px' });
+  secs.forEach(x => ioIndice.observe(x)); if (secs[0]) marca(secs[0].id);
+}
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#principal .toc a[href^="#aj-"]'); if (!a) return; e.preventDefault(); const t = document.getElementById(a.hash.slice(1)); if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
 
 /* Tabela e Revisão: a mesma lista; a Revisão mostra só linhas com problemas e o resumo por tipo */
 const tituloDe = T => MODELOS[T.modelo].titulo || P.nome.replace(/\.[^.]+$/, '');
@@ -6114,7 +6166,7 @@ function dlgExportar() {
   const corpo = `${tabelas}<div><div class="field-label flabel">Formato</div><div class="choices">${cartaoOpcao('fmt', 'xlsx', 'XLSX', 'Planilha do Excel. Tudo sai como texto, com zeros à esquerda.', o.fmt)}${cartaoOpcao('fmt', 'csv', 'CSV', 'UTF-8 com BOM, para abrir no Excel em português.', o.fmt)}</div></div>
     ${o.fmt === 'csv' ? `<div><div class="field-label flabel">Separador</div><div class="choices">${cartaoOpcao('sep', ';', 'Ponto e vírgula', 'Padrão do Excel em português.', o.sep)}${cartaoOpcao('sep', ',', 'Vírgula', 'Para outras ferramentas e sistemas.', o.sep)}</div></div>` : ''}
     ${escopo}
-    <div class="checkbox-group">${marcar('situacao', 'Incluir a coluna <span class="text-mono">situacao</span> (editada, mesclada, excluída)', o.situacao)}${planos.some(p => p.T.rows.some(r => r.conf)) ? marcar('conferida', 'Incluir a coluna <span class="text-mono">conferida</span> (“sim” nas linhas conferidas)', o.conferida) : ''}${marcar('avisos', 'Incluir a coluna <span class="text-mono">avisos</span>, com os problemas que ainda restam', o.avisos)}${marcar('excluidas', 'Incluir as linhas excluídas e mescladas', o.excluidas)}${o.fmt === 'xlsx' ? marcar('destacar', 'Destacar em verde as células alteradas', o.destacar) : ''}${(P.log || []).length ? marcar('historico', 'Exportar também o histórico (XLSX com o resumo da limpeza e todas as alterações), num arquivo à parte', o.historico) : ''}</div>
+    <div class="checkbox-group">${marcar('situacao', 'Incluir a coluna <span class="text-mono">situacao</span> (editada, mesclada, excluída)', o.situacao)}${planos.some(p => p.T.rows.some(r => r.conf)) ? marcar('conferida', 'Incluir a coluna <span class="text-mono">conferida</span> (“sim” nas linhas conferidas)', o.conferida) : ''}${marcar('avisos', 'Incluir a coluna <span class="text-mono">avisos</span>, com os problemas que ainda restam', o.avisos)}${marcar('excluidas', 'Incluir as linhas excluídas e mescladas', o.excluidas)}${o.fmt === 'xlsx' ? marcar('destacar', 'Destacar em verde as células alteradas', o.destacar) : ''}${(P.log || []).length ? marcar('historico', 'Exportar também o histórico (XLSX com todas as alterações), num arquivo à parte', o.historico) : ''}</div>
     ${recusadas ? `<div class="alert warn">${ic('atencao')}<div class="alert-body">${plural(recusadas, 'linha exportada tem', 'linhas exportadas têm')} problema crítico ou campo obrigatório vazio. A importação vai recusar essas linhas.${faltasTxt ? ' Obrigatórios vazios: ' + esc(faltasTxt) + '.' : ''}</div></div>` : ''}
     ${varios || o.historico ? `<div class="alert">${ic('info')}<div class="alert-body">${varios ? 'Na importação, o arquivo de empresas entra primeiro, e depois ' + (P.t.financeiro ? 'os de pessoas e de dados financeiros: cada pessoa e cada valor encontram' : 'o de pessoas: cada pessoa encontra') + ' a empresa pela identificação (ou pelo nome, quando a empresa não tem identificação). ' : ''}O navegador pode pedir permissão para baixar mais de um arquivo.</div></div>` : ''}
     <div class="alert neutral">${ic('info')}<div class="alert-body">${planos.map(p => `<b>${esc(p.nome)}</b><br>${plural(p.rows.length, 'linha', 'linhas')} · ${plural(p.cab.length, 'coluna', 'colunas')}`).join('<br>')}${o.historico ? `<br><b>${esc(planoHistorico().nome)}</b><br>Abas Resumo e Alterações · ${plural((P.log || []).length, 'registro', 'registros')} do histórico` : ''}</div></div>`;
@@ -6629,6 +6681,7 @@ const AC = { // cliques: data-a="nome"
   exemplo: async () => { S.carregando = 'Preparando o exemplo…'; draw(); try { await abrirMapeamento(await lerArquivo(new TextEncoder().encode(exemploCSV()).buffer, EXEMPLO_NOME)); } catch (e) { console.error(e); } S.carregando = ''; if (S.imp) AC.carregar(); else render(); }, // o exemplo abre direto na tabela, sem as perguntas da importação
   continuarSessao: () => { const s = S.sessao; if (!s) return; P = s.dados; migrarSessao(); S.sessao = null; Object.assign(S, VISTA_PADRAO(), { tela: 'painel', ent: Object.keys(P.t)[0], vistas: {}, salvo: 'ok', topo: true, histAberto: new Set(), histPag: 1 }); analisarTudo(); registrar('Sessão retomada'); render(); },
   descartarSessao: () => confirmar('Descartar a sessão salva?', 'A cópia guardada neste navegador será apagada.', 'Descartar', true, () => { apagarSessao(); S.sessao = null; render(); }),
+  ajuda: () => { S.tela = 'ajuda'; S.gaveta = null; S.pop = null; S.topo = true; render(); },
   fechar: () => confirmar('Fechar a tabela?', 'A cópia guardada neste navegador e o histórico de alterações serão apagados.', 'Fechar tabela', true, fecharTabela, true),
   logo: () => { S.tela = P && S.tela !== 'mapear' ? 'painel' : (S.tela === 'mapear' ? 'mapear' : 'inicio'); S.gaveta = null; S.pop = null; render(); },
   ir: el => { if (!P) return;
@@ -7015,7 +7068,7 @@ const TOUR = [
   { titulo: 'Duplicados', texto: 'Registros que parecem a mesma pessoa ou empresa.', acao: 'Clique em Duplicados', alvo: ['#lateral [data-tela="duplicados"]'], clique: true },
   { titulo: 'Grupo de duplicados', texto: 'As linhas parecidas aparecem lado a lado. Em Comparar e mesclar, o valor de cada campo pode ser escolhido.', alvo: ['#app .dcard'] },
   { titulo: 'Exportar', texto: 'Baixa a planilha limpa em XLSX ou CSV, pronta para importar.', alvo: ['#app [data-a="exportar"]'] },
-  { titulo: 'Fim do tour', texto: 'O tour pode ser repetido em Ajuda, que também mostra a versão.', alvo: ['#lateral [data-popover="ajuda"]'] }
+  { titulo: 'Fim do tour', texto: 'A página Ajuda descreve cada tela, os níveis de problema e os atalhos de teclado, e repete o tour.', alvo: ['#lateral [data-a="ajuda"]'] }
 ];
 let tourAtual = null;
 function abrirTour(i = 0) {
