@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.20.0] - 2026-12-20
+
+### Adicionado
+- Grin 3.34. Na tabela, na Revisão e no Histórico, o botão direito numa célula abre um menu: abrir a linha, editar o campo da célula e copiar as células marcadas. A linha do clique fica com um fundo leve enquanto o menu está aberto. Excluir e mesclar continuam na gaveta e nas ações em lote.
+
 ## [1.19.3] - 2026-12-20
 
 ### Corrigido
