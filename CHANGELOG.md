@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.19.3] - 2026-12-20
+
+### Corrigido
+- Grin 3.33. Depois da cópia de células, os traços da borda correm em volta do retângulo marcado, como no Excel.
+
 ## [1.19.2] - 2026-12-19
 
 ### Corrigido
