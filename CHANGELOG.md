@@ -2,6 +2,18 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.26.0] - 2026-12-20
+
+### Mudado
+- Pessoas e Empresas aparecem como no Canis: os mesmos nomes de campo, a mesma ordem de colunas e a gaveta dividida nos mesmos blocos (Identificação, Contato, Afiliação, Classificação, Contato e endereço, Descrição, Resumo e Registro). O título da gaveta é o nome da pessoa ou da empresa; o número da linha fica embaixo.
+- O título que a coluna tem no arquivo aparece embaixo do campo, na gaveta ("No arquivo: Sexo Pessoa"), e na dica do título da coluna. O reconhecimento dos relatórios do Sirius não mudou. Um nome trocado à mão no mapeamento continua valendo.
+- As colunas do arquivo sem campo no Canis ficam no bloco Só no arquivo.
+- Sessões salvas abrem com os nomes novos; a ordem de colunas escolhida antes fica.
+
+### Adicionado
+- Os campos do Canis que o arquivo não tem aparecem vazios na gaveta, para serem preenchidos. Sobrenome, Tipo de cargo e Nível também aparecem na tabela; os outros entram nela ao ganhar valor, ou pelo menu Colunas. Enquanto estiverem vazios em todas as linhas, não saem na exportação.
+- O teste confere se os campos e as listas são os mesmos do Canis, quando o repositório dele está ao lado.
+
 ## [1.25.0] - 2026-12-20
 
 ### Corrigido

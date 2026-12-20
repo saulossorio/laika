@@ -33,6 +33,7 @@ Os dois compartilham colunas, listas e detecção de erros, e diferem no uso, na
 | Identificação sem tipo (D-10, 20/10/2026) | Empresa do Brasil, ou sem país, sem tipo de identificação é tratada como CNPJ. CNPJ aceita letras (formato alfanumérico de 2026) e usa módulo 11 | `erroIdent`, `cnpjDV` |
 | Dados financeiros (D-17, 21 e 22/10/2026) | Um valor por empresa, métrica e ano, com moeda, fonte e confiança. A moeda padrão é a do país da empresa (Q-20). "Não divulga dados financeiros" é campo da empresa. A porcentagem de investimento em TI não é guardada | Tabela Dados financeiros |
 | Detecção compartilhada (D-58, 18/10/2026) | Aviso de gênero diferente do nome (RN-PES-011), listas ampliadas de e-mail pessoal e de função, e avisos de mesmo site, celular e LinkedIn | [docs/regras.md](regras.md) |
+| Mesma estrutura do Canis (20/12/2026) | Pessoas e Empresas aparecem com os nomes, a ordem e os blocos do Canis. Os títulos do Sirius continuam reconhecidos e visíveis. O Canis é o modelo: o Laika acompanha, nunca o contrário | Tabela e gaveta |
 | Layout de exportação | Um arquivo por tabela, nas colunas de importação do Canis, nomeado `laika_<tabela>_<data>.xlsx` (até a 1.8.0, `canis_<tabela>_<data>.xlsx`) | [docs/formato-sirius.md](formato-sirius.md) |
 
 ## De onde vêm os IDs

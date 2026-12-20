@@ -157,6 +157,27 @@ secao('Segmentos (bloco <script id="segmentos">)');
   ok(new Set(ids).size === ids.length && T.SEGMENTOS.every(g => new Set(g.subs.map(x => x[0])).size === g.subs.length), 'ids de segmento e de subsegmento sem repetir');
 }
 
+/* A tela segue o Canis (TELA no index.html): todo campo do modelo tem lugar na tabela e num bloco da gaveta */
+secao('Estrutura da tela (TELA) e do Canis');
+{
+  const T = new Function('return ' + html.match(/const TELA = (\{[\s\S]*?\n\});/)[1])();
+  for (const m of ['pessoas', 'empresas']) {
+    const ks = R.CAMPOS[m].map(f => f.key), blocos = T[m].blocos.flatMap(b => b[1]);
+    const semLugar = ks.filter(k => !T[m].ordem.includes(k) || blocos.filter(x => x === k).length !== 1);
+    ok(!semLugar.length && blocos.every(k => ks.includes(k)), m + ': todo campo está na ordem da tabela e em um bloco só', semLugar);
+    ok(T[m].aVista.every(k => T[m].vazias.includes(k)) && T[m].vazias.every(k => ks.includes(k)), m + ': os campos vazios são do modelo');
+  }
+  ok(!T.empresas.vazias.some(k => ['razao_social', 'tipo_relacionamento', 'identificacao'].includes(k)), 'campo que gera problema quando está vazio não entra sozinho');
+  // com o repositório do Canis ao lado (../canis), confere que os campos e as listas são os mesmos. Só lê
+  const canis = path.join(RAIZ, '..', 'canis', 'codigo', 'src', 'lib', 'regras', 'regras.js');
+  if (fs.existsSync(canis)) {
+    const C = require(canis), resumo = m => X => X.CAMPOS[m].map(f => [f.key, f.label, f.tipo, f.lista || ''].join(':')).join('|');
+    for (const m of ['pessoas', 'empresas', 'financeiro']) ok(resumo(m)(R) === resumo(m)(C), m + ': campos iguais aos do Canis');
+    const dif = Object.keys(C.LISTAS).filter(l => l !== 'metrica' && JSON.stringify(C.LISTAS[l]) !== JSON.stringify(R.LISTAS[l])); // metrica: o Laika tem as do Sirius
+    ok(!dif.length, 'listas iguais às do Canis, menos a de métricas', dif);
+  } else console.log('  – repositório do Canis não encontrado: comparação pulada');
+}
+
 /* Cada tipo de problema que o código emite, e cada ID RN-* que ele cita, precisa estar em docs/regras.md */
 secao('Documentação');
 const doc = fs.readFileSync(path.join(RAIZ, 'docs', 'regras.md'), 'utf8');

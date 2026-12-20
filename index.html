@@ -4316,6 +4316,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .toasts.desvio { right: calc(min(var(--size-drawer), 100vw - 24px) + 36px); }
 .fields { padding: 4px 16px; }
 .field-row .textarea { min-height: 0; }
+.field-label .origem { display: block; margin-top: 2px; font-size: var(--text-xs); line-height: 1.35; color: var(--muted-foreground); }
+.vinc + .fields { margin-top: 12px; }
 .field-row .field-original { flex-wrap: wrap; margin-top: 4px; }
 .probs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
 .prob { display: flex; gap: 10px; align-items: flex-start; font-size: var(--text-sm); line-height: var(--leading-ui); }
@@ -5211,6 +5213,40 @@ const MODELOS = {
   },
   livre: { titulo: '', campos: [] },
 };
+/* Como o Canis mostra Pessoas e Empresas (canis-lists.js e canis-records.js): a ordem das colunas na tabela e os blocos
+   da gaveta. O Canis é o modelo: quando a tela dele muda, muda aqui. As chaves são as de CAMPOS; o teste confere que
+   nenhum campo ficou de fora. vazias: campos que entram sem dados quando o arquivo não os tem, para serem preenchidos;
+   ficam de fora os que geram problema quando estão vazios. aVista: dessas, as que aparecem na tabela. */
+const TELA = {
+  pessoas: {
+    ordem: ['nome', 'sobrenome', 'empresa_nome', 'cargo', 'tipo_cargo', 'nivel', 'email', 'celular', 'telefone_comercial', 'linkedin', 'empresa_pais', 'empresa_identificacao_tipo', 'empresa_identificacao', 'empresa_codigo', 'afiliacao', 'relacionamento', 'idioma', 'alcance', 'genero', 'resumo', 'status', 'motivo_status', 'codigo'],
+    blocos: [['Identificação', ['nome', 'sobrenome', 'genero', 'idioma', 'alcance']], ['Contato', ['email', 'telefone_comercial', 'celular', 'linkedin']], ['Afiliação', ['relacionamento', 'afiliacao', 'empresa_nome', 'empresa_pais', 'empresa_identificacao_tipo', 'empresa_identificacao', 'empresa_codigo', 'cargo', 'tipo_cargo', 'nivel']], ['Resumo', ['resumo']], ['Registro', ['codigo', 'status', 'motivo_status']]],
+    vazias: ['sobrenome', 'tipo_cargo', 'nivel', 'celular', 'telefone_comercial', 'linkedin', 'relacionamento', 'idioma', 'alcance', 'genero', 'resumo'],
+    aVista: ['sobrenome', 'tipo_cargo', 'nivel'],
+  },
+  empresas: {
+    ordem: ['nome_comercial', 'razao_social', 'pais', 'identificacao_tipo', 'identificacao', 'segmento', 'subsegmento', 'tipo_relacionamento', 'qtd_pessoas', 'cidade', 'uf_estado', 'porte', 'porte_ano', 'site', 'telefone', 'cnae', 'linkedin', 'dominios_email', 'cep', 'logradouro', 'numero', 'complemento', 'bairro', 'nao_divulga_financeiro', 'descricao', 'resumo', 'identificacao_status', 'motivo_sem_identificacao', 'status', 'motivo_status', 'codigo'],
+    blocos: [['Identificação', ['nome_comercial', 'razao_social', 'pais', 'identificacao_tipo', 'identificacao', 'identificacao_status', 'motivo_sem_identificacao']], ['Classificação', ['segmento', 'subsegmento', 'cnae', 'tipo_relacionamento', 'porte', 'porte_ano', 'nao_divulga_financeiro']], ['Contato e endereço', ['site', 'dominios_email', 'telefone', 'linkedin', 'cep', 'logradouro', 'numero', 'complemento', 'bairro', 'cidade', 'uf_estado']], ['Descrição', ['descricao', 'resumo']], ['Registro', ['codigo', 'status', 'motivo_status']]],
+    vazias: ['subsegmento', 'porte', 'porte_ano', 'site', 'dominios_email', 'telefone', 'linkedin', 'cep', 'logradouro', 'numero', 'complemento', 'bairro', 'cidade', 'uf_estado', 'descricao', 'resumo'],
+    aVista: [],
+  },
+};
+const rotuloTela = f => f.key === 'tipo_relacionamento' ? 'Relacionamento' : f.label; // o nome do campo na tela do Canis
+/* Nome da coluna no arquivo (por exemplo, Sexo Pessoa), quando é outro: aparece na gaveta e na dica do título */
+const noArquivo = c => c.arquivo && norm(c.arquivo) !== norm(c.label) ? 'No arquivo: ' + c.arquivo : '';
+/* Posição da coluna na tela do Canis, ou no layout quando o modelo não tem tela própria; fora do modelo, no fim */
+const posicao = (modelo, k) => { const l = TELA[modelo] ? TELA[modelo].ordem : MODELOS[modelo].campos.map(f => f.key), i = l.indexOf(k); return i < 0 ? 1e9 : i; };
+const ordenarColunas = T => { T.cols = T.cols.map((c, i) => [c, i]).sort(([a, i], [b, j]) => posicao(T.modelo, a.key) - posicao(T.modelo, b.key) || i - j).map(x => x[0]); };
+/* Acrescenta, sem dados, os campos do Canis que o arquivo não tem (c.novo). Ficam escondidos na tabela até ganhar valor
+   (mudar), menos os de aVista, e não saem na exportação enquanto estiverem vazios em todas as linhas. */
+function completarCampos(T) {
+  const t = TELA[T.modelo]; if (!t) return [];
+  const novas = t.vazias.filter(k => !T.cols.some(c => c.key === k)).map(k => { const f = MODELOS[T.modelo].campos.find(x => x.key === k); return { ...f, label: rotuloTela(f), novo: true }; });
+  for (const c of novas) { T.cols.push(c); for (const l of T.rows) if (!(c.key in l.v)) l.v[c.key] = ''; if (!t.aVista.includes(c.key)) T.ocultas.add(c.key); }
+  T.escondidas = [...T.ocultas];
+  return novas;
+}
+const semDados = (T, c) => !!c.novo && T.rows.every(l => vazio(l.v[c.key]));
 const TIPOS = { cnae: 'CNAE', texto: 'Texto', nome: 'Nome de pessoa', empresa: 'Nome de empresa', email: 'E-mail', telefone: 'Telefone', cnpj: 'CNPJ', ident: 'Identificação', cep: 'CEP', uf: 'UF', site: 'Site', linkedin: 'LinkedIn', lista: 'Lista', listas: 'Lista', codigo: 'Código', ano: 'Ano', dominios: 'Domínios', simnao: 'Sim ou Não' };
 const TIPOS_LIVRE = ['texto', 'nome', 'empresa', 'email', 'telefone', 'cnpj', 'cep', 'uf', 'site', 'linkedin'];
 const DUP_LIVRE = { email: 'email', cnpj: 'ident', linkedin: 'linkedin', site: 'site', empresa: 'empresa', nome: 'nome' };
@@ -5478,7 +5514,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.25.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.26.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5527,6 +5563,7 @@ function mudar(rotulo, lista, nd) {
   const feitas = [];
   for (const [r, k, nv] of lista) { const ov = valor(r, k); if (ov === nv) continue; definir(r, k, nv); feitas.push([r.t, r.id, k, ov, nv]); }
   if (!feitas.length && !nd) return 0;
+  for (const [t, , k, , nv] of feitas) { const T = P.t[t]; if (T.escondidas && T.escondidas.includes(k) && !vazio(nv)) { T.ocultas.delete(k); T.escondidas = T.escondidas.filter(x => x !== k); } } // o campo vazio do Canis entra na tabela ao ganhar valor
   S.hist.push({ rotulo, feitas, nd }); if (S.hist.length > 300) S.hist.shift(); S.refazer = [];
   registrar(rotulo, feitas, nd);
   depoisDeMudar(feitas, nd);
@@ -6145,6 +6182,7 @@ function htmlAjuda() {
     ${h2('niveis')}<div class="table-wrap"><table class="table compact"><thead><tr><th>Nível</th><th>Efeito na importação do Canis</th></tr></thead><tbody>${nivel('crit', 'Crítico', 'A linha é recusada.')}${nivel('warn', 'Atenção', 'A linha é importada; o valor está fora do padrão ou indica um possível erro.')}${nivel('info', 'Observação', 'Nenhum. Nota sobre o valor.')}</tbody></table></div>
     <p>As regras de cada problema, com exemplos, estão em <a href="https://github.com/saulossorio/laika/blob/main/docs/regras.md" target="_blank" rel="noopener">docs/regras.md</a>.</p>
     ${h2('tabela')}<p>O nome, na primeira coluna, abre a linha na gaveta, como o clique duplo em qualquer célula. O ícone ao lado do título ordena a tabela; Shift+clique soma uma ordenação.</p>
+    <p>Os campos têm os nomes e a ordem do Canis. O título que a coluna tem no arquivo aparece embaixo do campo, na gaveta. Os campos que o arquivo não tem aparecem vazios e saem na exportação depois de preenchidos.</p>
     <p>As células se marcam como numa planilha, também no Histórico. Um clique marca uma célula; arrastar ou Shift+clique marca um retângulo; o título marca a coluna inteira, com todas as linhas dos filtros em uso, inclusive as das outras páginas. Ctrl+C copia as células para colar no Excel ou no Google Planilhas, com os títulos quando a coluna inteira está marcada. O botão direito numa célula abre um menu com abrir a linha, editar o campo e copiar as células marcadas. O pé da tabela mostra o número de células marcadas.</p>
     ${h2('revisao')}<p>Lista só as linhas com problema, das mais graves para as mais leves e, dentro do nível, na ordem da planilha. Tipos de problema filtra por tipo, com a contagem de linhas de cada um. As ações que resolvem cada problema, e Conferir, que marca a linha como revisada, ficam na gaveta da linha. O nome abre a linha na gaveta, com todos os campos e problemas. Os problemas dos dados financeiros aparecem na linha da empresa, com o botão que abre o valor.</p>
     ${h2('duplicados')}<p>Agrupa as linhas que parecem o mesmo registro. Mesmo e-mail e mesma identificação são duplicados críticos; mesmo LinkedIn, mesmo site, mesmo celular, mesmo nome e nome de empresa semelhante são possíveis duplicados. Comparar e mesclar junta o grupo numa linha só, campo a campo; Não é duplicado tira o aviso daquele par.</p>
@@ -6288,8 +6326,8 @@ function moverColuna(k, alvo, depois) {
 const saudeTxt = r => { const res = resDe(r); return r.del ? (r.mesclada ? 'Mesclada' : 'Excluída') : res && res.nivel ? NIVEL[res.nivel] : ''; };
 function thCol(key, label, w, left, sombra, extra = '') {
   const ords = ordVista(), o = ords.find(x => x.key === key), oi = ords.indexOf(o), col = key[0] !== '$' && D.cols.find(x => x.key === key);
-  const campo = col && col.campo && norm(col.campo) !== norm(col.label) ? 'Campo padrão: ' + col.campo + '. ' : ''; // a coluna pode ter outro nome
-  return `<th scope="col" data-key="${esc(key)}"${o ? ` aria-sort="${o.dir === 'asc' ? 'ascending' : 'descending'}"` : ''} class="${left != null ? 'sticky-col' : ''}${sombra ? ' last' : ''}" style="width:${w}px;min-width:${w}px;max-width:${w}px${left != null ? ';left:' + left + 'px' : ''}"><div class="thw"><span class="th-label" title="${esc(campo + label)}">${esc(label)}</span><button type="button" class="th-sort" data-a="ordenar" data-k="${esc(key)}" aria-label="Ordenar por ${esc(label)}" title="Ordenar por ${esc(label)}. Shift+clique soma uma ordenação.">${ic(o ? 'setaCima' : 'ordenar', 14)}${o && ords.length > 1 ? `<span class="on-n">${oi + 1}</span>` : ''}</button>${extra}${key[0] !== '$' ? `<span class="col-resize" data-resize="${esc(key)}" role="separator" aria-orientation="vertical" aria-label="Redimensionar coluna ${esc(label)}"></span>` : ''}</div></th>`;
+  const origem = col && noArquivo(col) ? '\n' + noArquivo(col) : '';
+  return `<th scope="col" data-key="${esc(key)}"${o ? ` aria-sort="${o.dir === 'asc' ? 'ascending' : 'descending'}"` : ''} class="${left != null ? 'sticky-col' : ''}${sombra ? ' last' : ''}" style="width:${w}px;min-width:${w}px;max-width:${w}px${left != null ? ';left:' + left + 'px' : ''}"><div class="thw"><span class="th-label" title="${esc(label + origem)}">${esc(label)}</span><button type="button" class="th-sort" data-a="ordenar" data-k="${esc(key)}" aria-label="Ordenar por ${esc(label)}" title="Ordenar por ${esc(label)}. Shift+clique soma uma ordenação.">${ic(o ? 'setaCima' : 'ordenar', 14)}${o && ords.length > 1 ? `<span class="on-n">${oi + 1}</span>` : ''}</button>${extra}${key[0] !== '$' ? `<span class="col-resize" data-resize="${esc(key)}" role="separator" aria-orientation="vertical" aria-label="Redimensionar coluna ${esc(label)}"></span>` : ''}</div></th>`;
 }
 // a primeira coluna abre a linha; nas outras, o clique marca a célula (Grin › Tabela, data-cells)
 function celula(r, c, res, toks, left, ultimaFixa, abre) {
@@ -6406,21 +6444,28 @@ function htmlGaveta() {
   const selo = (r.del ? `<span class="badge">${r.mesclada ? 'Mesclada na linha ' + linhaDe(r.mesclada) : 'Excluída'}</span>` : res && res.nivel ? `<span class="badge ${TOM[res.nivel]}">${icNivel(res.nivel)}${NIVEL[res.nivel]}</span>` : `<span class="badge ok">${ic('ok', 13)}Sem problemas</span>`) + (r.conf && !r.del ? ` <span class="badge ok">${ic('check', 13)}Conferida</span>` : '');
   const probs = res ? res.probs.slice().sort((a, b) => RANK[b.nivel] - RANK[a.nivel]) : [];
   const listaProbs = probs.length ? `<section><h3 class="overline sec-t">Problemas (${probs.length})</h3><ul class="probs">${probs.map(p => `<li class="prob">${ic({ critico: 'critico', atencao: 'atencao', info: 'info' }[p.nivel], 16, FG[p.nivel])}<div style="min-width:0"><div><b>${esc(p.rotulo)}</b>${p.col ? ` <span class="text-secondary">· ${esc(rotuloCol(p.col))}</span>` : ''}</div><div class="text-secondary">${esc(p.texto)}</div>${p.tipo === 'dup' ? `<div class="acts"><button type="button" class="btn xs primary" data-a="abrirMescla" data-ids="${[r.id, ...p.outros].join(',')}">${ic('mesclar', 14)}Comparar e mesclar</button><button type="button" class="btn xs" data-a="naoDup" data-so="${r.id}" data-ids="${[r.id, ...p.outros].join(',')}">Não é duplicado</button></div>` : ''}${p.tipo === 'financeiro' ? `<div class="acts"><button type="button" class="btn xs" data-a="abrirFinanceiro" data-id="${p.fin}">${ic('abrir', 14)}Abrir valor</button></div>` : ''}${p.tipo === 'multi' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="separarCelula" data-k="${esc(p.col)}">${ic('varinha', 14)}Separar valores</button></div>` : ''}${p.tipo === 'lista' ? `<div class="acts"><button type="button" class="btn xs" data-a="abrirDePara" data-k="${esc(p.col)}">${ic('trocar', 14)}Trocar valores</button></div>` : ''}${p.tipo === 'generoNome' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="generoTrocar">${ic('trocar', 14)}Trocar para ${GENERO_DE[(sexoDoNome(r.v.nome) || {}).sexo] || ''}</button><button type="button" class="btn xs" data-a="generoCerto">${ic('check', 14)}O gênero está certo</button></div>` : ''}${p.tipo === 'relacionamento' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="relTirar">${ic('x', 14)}Tirar da pessoa</button><button type="button" class="btn xs" data-a="relAcrescentar">${ic('empresas', 14)}Acrescentar na empresa</button></div>` : ''}${p.tipo === 'segAntigo' && !r.del ? `<div class="acts">${segmentoAntigo(r.v.segmento) ? `<button type="button" class="btn xs" data-a="segAntigo">${ic('trocar', 14)}Trocar para ${esc(nomeSegmento(segmentoAntigo(r.v.segmento).seg).segmento)}</button>` : ''}<button type="button" class="btn xs" data-a="abrirDePara" data-k="segmento">${ic('trocar', 14)}Trocar valores</button></div>` : ''}${p.tipo === 'segmentoPelaCnae' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="segmentoPelaCnae">${ic('varinha', 14)}Preencher pela CNAE</button></div>` : ''}</div></li>`).join('')}</ul></section>` : '';
-  const campos = D.cols.filter(c => !c.derivado && !c.calc && !c.soExport).map(c => { // as colunas copiadas da empresa aparecem no bloco Empresa
+  const br = ehBrasil(r, 'pais'), rotulo = c => D.modelo !== 'empresas' || c.label !== c.campo && c.campo ? c.label : ({ identificacao: br ? 'CNPJ' : c.label, cep: br ? 'CEP' : 'Código postal', uf_estado: br ? 'UF' : 'Estado ou província' })[c.key] || c.label; // como na ficha do Canis
+  const campo1 = c => {
     const v = String(r.v[c.key] ?? ''), cel = res && res.cells[c.key], ed = c.key in r.o, id = 'f-' + c.key;
     const escritas = r.var && r.var[c.key] ? `<div class="field-original">Escritas no arquivo: ${r.var[c.key].map((x, i) => `<button type="button" class="btn xs" aria-pressed="${limpo(x) === limpo(v)}" data-a="usarVariante" data-k="${esc(c.key)}" data-i="${i}" title="Usar esta escrita"${r.del ? ' disabled' : ''}>${esc(limpo(x))}</button>`).join('')}</div>` : '';
     const marcador = !v && r.vaz && r.vaz[c.key] ? `<div class="field-original">No arquivo: <span class="text-mono">${esc(r.vaz[c.key])}</span>, marcador de vazio do Sirius</div>` : '';
     const lido = r.arq && r.arq[c.key] && !(c.key in r.o) && limpo(r.arq[c.key]) !== limpo(v) ? `<div class="field-original">No arquivo: <span class="text-mono">${esc(r.arq[c.key].replace(/\n/g, ' · '))}</span></div>` : ''; // texto do Sirius que o Laika interpretou
-    const campo = c.campo && norm(c.campo) !== norm(c.label) ? ` <span class="text-secondary" style="font-weight:400">· ${esc(c.campo)}</span>` : ''; // nome do campo no Canis
-    return `<div class="field-row"><label class="field-label" for="${esc(id)}">${esc(c.label)}${campo}</label><div>${v.includes('\n') /* o campo de uma linha perderia as quebras: vários valores ou texto em parágrafos */
+    const campo = noArquivo(c) ? `<span class="origem">${esc(noArquivo(c))}</span>` : '';
+    return `<div class="field-row"><label class="field-label" for="${esc(id)}">${esc(rotulo(c))}${campo}</label><div>${v.includes('\n') /* o campo de uma linha perderia as quebras: vários valores ou texto em parágrafos */
       ? `<textarea id="${esc(id)}" class="textarea" rows="${Math.min(6, v.split('\n').length)}" data-v0="${esc(v)}" data-ch="campo" data-k="${esc(c.key)}"${cel ? ` aria-invalid="${cel.nivel === 'critico'}" aria-describedby="${esc('m-' + c.key)}"` : ''}${r.del ? ' disabled' : ''}>${esc(v)}</textarea>`
       : `<input id="${esc(id)}" class="input" type="text" value="${esc(v)}" data-v0="${esc(v)}" data-ch="campo" data-k="${esc(c.key)}" autocomplete="off"${ehLista(c) ? ` list="dl-${c.lista}"` : ''}${cel ? ` aria-invalid="${cel.nivel === 'critico'}" aria-describedby="${esc('m-' + c.key)}"` : ''}${r.del ? ' disabled' : ''}>`}${cel ? `<div class="field-message ${TOM[cel.nivel]}" id="${esc('m-' + c.key)}">${esc(cel.msgs.join(' '))}</div>` : ''}${ed ? `<div class="field-original">Original: <span class="text-mono">${esc(r.o[c.key] || '(vazio)')}</span><button type="button" class="link" data-a="restaurarCampo" data-k="${esc(c.key)}"${r.del ? ' disabled' : ''}>Restaurar</button></div>` : ''}${escritas}${marcador}${lido}</div></div>`;
-  }).join('');
+  };
+  // blocos da ficha do Canis; o que não é do modelo fica em Só no arquivo
+  const editaveis = D.cols.filter(c => !c.derivado && !c.calc && !c.soExport), t = TELA[D.modelo]; // as colunas copiadas da empresa aparecem no cartão da empresa
+  const bloco = (nome, cs, antes = '') => cs.length || antes ? `<section><h3 class="overline sec-t">${nome}</h3>${antes}${cs.length ? `<div class="card fields">${cs.map(campo1).join('')}</div>` : ''}</section>` : '';
   const listas = [...new Set(D.cols.filter(ehLista).map(c => c.lista))].map(l => `<datalist id="dl-${l}">${LISTAS[l].map(x => `<option value="${esc(x)}">`).join('')}</datalist>`).join('');
   const vinculo = P.combinado && D.k === 'pessoas' ? htmlVinculo(r) : P.combinado && D.k === 'financeiro' ? htmlEmpresaDoValor(r) : '', equipe = P.combinado && D.k === 'empresas' ? htmlPessoasDaEmpresa(r) + htmlFinanceiroDaEmpresa(r) : '';
+  const naoVistos = t ? editaveis.filter(c => !t.blocos.some(([, ks]) => ks.includes(c.key))) : editaveis;
+  const campos = t ? t.blocos.map(([nome, ks]) => bloco(nome, ks.map(k => editaveis.find(c => c.key === k)).filter(Boolean), nome === 'Afiliação' ? vinculo : '')).join('') + bloco('Só no arquivo', naoVistos) : vinculo + bloco('Campos', editaveis);
+  const titulo = tituloLinha(r);
   return `<div class="dialog-veil" data-a="fecharGaveta"></div><dialog class="drawer laika-drawer"${S.dlg ? ' inert' : ''} open aria-modal="true" aria-labelledby="dr-t">
-    <div class="drawer-header"><div class="drawer-heading"><div class="row"><h2 id="dr-t">Linha ${r.linha}</h2>${selo}</div><span class="text-secondary">${esc(tituloLinha(r)) || '&nbsp;'}</span></div><div class="row" style="flex-wrap:nowrap">${nav}<button type="button" class="btn ghost icon" id="dr-fechar" data-a="fecharGaveta" aria-label="Fechar" title="Fechar (Esc)">${ic('x')}</button></div></div>
-    <div class="drawer-body" data-scroll="gaveta">${r.del ? `<div class="alert neutral">${ic(r.mesclada ? 'mesclar' : 'lixo')}<div class="alert-body">${r.mesclada ? 'Esta linha foi mesclada na linha ' + linhaDe(r.mesclada) + ' e não sai na exportação.' : 'Esta linha foi excluída e não sai na exportação.'}</div></div>` : ''}${listaProbs}${vinculo}<section><h3 class="overline sec-t">Campos</h3><div class="card fields">${campos}</div></section>${equipe}${listas}</div>
+    <div class="drawer-header"><div class="drawer-heading"><div class="row"><h2 id="dr-t">${esc(titulo) || 'Linha ' + r.linha}</h2>${selo}</div><span class="text-secondary">${titulo ? 'Linha ' + r.linha : 'Sem nome'}</span></div><div class="row" style="flex-wrap:nowrap">${nav}<button type="button" class="btn ghost icon" id="dr-fechar" data-a="fecharGaveta" aria-label="Fechar" title="Fechar (Esc)">${ic('x')}</button></div></div>
+    <div class="drawer-body" data-scroll="gaveta">${r.del ? `<div class="alert neutral">${ic(r.mesclada ? 'mesclar' : 'lixo')}<div class="alert-body">${r.mesclada ? 'Esta linha foi mesclada na linha ' + linhaDe(r.mesclada) + ' e não sai na exportação.' : 'Esta linha foi excluída e não sai na exportação.'}</div></div>` : ''}${listaProbs}${campos}${equipe}${listas}</div>
     <div class="drawer-footer" style="flex-wrap:wrap">${r.del ? `<button type="button" class="btn" data-a="restaurarLinha">${ic('restaurar')}<span>Restaurar linha</span></button>` : `<button type="button" class="btn" data-a="excluirLinha">${ic('lixo')}<span>Excluir linha</span></button>`}<span class="spacer"></span>${r.del ? '' : `<button type="button" class="btn" id="dr-conf" data-a="conferir" aria-pressed="${!!r.conf}" title="Marca que esta linha já foi revisada, mudando ou não${lista ? '' : ' (Alt+Enter)'}">${ic('check')}<span>Conferida</span></button>${lista ? `<button type="button" class="btn primary" data-a="conferirProxima" title="Marca como conferida e abre a próxima linha (Alt+Enter)">Conferir e ir para a próxima</button>` : ''}`}</div>
   </dialog>`;
 }
@@ -6439,7 +6484,7 @@ function htmlVinculo(r) { // pessoa: a empresa ligada, com Abrir, Trocar e Sem e
     botoes = `<button type="button" class="btn xs" id="dr-empresa" data-a="trocarEmpresa"${dis}>${ic('trocar', 14)}Escolher empresa</button>${af === 'sem empresa' ? '' : `<button type="button" class="btn xs" data-a="semEmpresa"${dis}>${ic('desligar', 14)}Marcar Sem empresa</button>`}`;
   }
   const busca = S.trocando === r.id && !r.del ? `<div class="row" style="flex-wrap:nowrap"><input class="input" id="f-$emp" list="dl-empresas" placeholder="Nome ou CNPJ da empresa" data-v0="" data-in="vincular" autocomplete="off" aria-label="Empresa"><button type="button" class="btn" data-a="cancelarTroca">Cancelar</button></div><datalist id="dl-empresas">${P.t.empresas.rows.filter(x => !x.del && x.id !== r.emp).map(x => `<option value="${esc(rotuloEmpresa(x))}">`).join('')}</datalist>` : '';
-  return `<section><h3 class="overline sec-t">Empresa</h3><div class="card vinc"><div class="row" style="flex-wrap:nowrap;align-items:flex-start">${ic('empresas', 18)}<div style="min-width:0;flex:1">${info}</div></div><div class="row">${botoes}</div>${busca}</div></section>`;
+  return `<div class="card vinc"><div class="row" style="flex-wrap:nowrap;align-items:flex-start">${ic('empresas', 18)}<div style="min-width:0;flex:1">${info}</div></div><div class="row">${botoes}</div>${busca}</div>`; // no bloco Afiliação
 }
 function htmlEmpresaDoValor(r) { // dado financeiro: a empresa dele, com Abrir
   const e = empresaDe(r); if (!e) return '';
@@ -6478,9 +6523,12 @@ function planoExport(o) {
 }
 function planoTabela(k, escopo, o) {
   const T = P.t[k]; let rows, cols;
-  if (escopo === 'tudo') { rows = T.rows; cols = T.cols; }
+  if (escopo === 'tudo') { // a ordem é a do layout de importação, não a da tela
+    const lugar = c => { const i = MODELOS[T.modelo].campos.findIndex(f => f.key === c.key); return i < 0 ? 1e9 : i; };
+    rows = T.rows; cols = T.cols.map((c, i) => [c, i]).sort(([a, i], [b, j]) => lugar(a) - lugar(b) || i - j).map(x => x[0]);
+  }
   else { cols = T.cols.filter(c => !T.ocultas.has(c.key)); rows = escopo === 'sel' ? T.rows.filter(r => S.sel.has(r.id)) : linhasDaVista(); } // as colunas empresa_* (só exportação) saem sempre
-  cols = cols.filter(c => !c.calc); // a coluna Pessoas é só da tela
+  cols = cols.filter(c => !c.calc && !semDados(T, c)); // a coluna Pessoas e os campos que o arquivo não tem são só da tela
   if (!o.excluidas) rows = rows.filter(r => !r.del);
   const vistos = new Map();
   const cab = [...cols.map(c => T.modelo === 'livre' || c.extra ? c.label : c.key), ...(o.situacao ? ['situacao'] : []), ...(o.conferida ? ['conferida'] : []), ...(o.avisos ? ['avisos'] : [])].map(h => { const n = (vistos.get(h) || 0) + 1; vistos.set(h, n); return n > 1 ? h + '_' + n : h; });
@@ -6584,7 +6632,7 @@ function dlgDePara() {
   const corpo = `${cols.length > 1 ? `<label class="field"><span class="field-label">Coluna</span><select class="select" id="dp-col" data-ch="dpCol">${cols.map(x => `<option value="${esc(x.key)}"${x.key === o.col ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>` : ''}
     <div class="table-wrap"><table class="table compact"><thead><tr><th>Valor no arquivo</th><th class="numeric">Linhas</th><th>Trocar por</th></tr></thead><tbody>${linhas}</tbody></table></div>
     <div class="alert neutral">${ic('info')}<div class="alert-body">A troca vale para todas as linhas da tabela com aquele valor.${c.tipo === 'listas' ? ' Nas células com vários valores, muda só aquele valor, e “Tirar o valor” o retira da célula.' : ''} “Manter como está” deixa o valor do arquivo.${c.lista === 'segmento' ? ' Nas categorias antigas do Sirius, o segmento novo já vem escolhido, e o subsegmento entra quando a categoria indica um.' : ''}${LISTAS_ABERTAS.has(c.lista) ? ' Nesta coluna, valor de fora da lista pode ficar: entra como valor novo.' : ''}</div></div>`;
-  return dlg(660, 'Trocar valores de ' + esc(c.label), 'Valores que não estão na lista' + (c.campo && norm(c.campo) !== norm(c.label) ? ' (' + esc(c.campo) + ')' : '') + '.', corpo, `<button type="button" class="btn" data-a="fecharDlg">Cancelar</button><button type="button" class="btn primary" data-a="confirmarDlg"${nMud ? '' : ' disabled'}>Trocar ${plural(nMud, 'célula', 'células')}</button>`);
+  return dlg(660, 'Trocar valores de ' + esc(c.label), 'Valores que não estão na lista' + (noArquivo(c) ? ' (' + esc(noArquivo(c)) + ')' : '') + '.', corpo, `<button type="button" class="btn" data-a="fecharDlg">Cancelar</button><button type="button" class="btn primary" data-a="confirmarDlg"${nMud ? '' : ' disabled'}>Trocar ${plural(nMud, 'célula', 'células')}</button>`);
 }
 function dlgFerramentas() {
   const o = S.dlg;
@@ -6622,7 +6670,7 @@ function dlgMesclar() {
     if (new Set(vals.map(v => v.trim())).size === 1) return `<tr class="eq"><th scope="row">${esc(rotulo)}</th><td class="wrap" colspan="${rows.length}">${vals[0].trim() ? esc(vals[0]) : '<i>vazio em todas</i>'}</td></tr>`;
     return `<tr><th scope="row">${esc(rotulo)}</th>${rows.map((r, i) => { const on = o.escolha[k] === r.id; return `<td class="wrap${on ? ' on' : ''}"><label class="checkbox"><input type="radio" name="m-${esc(k)}" id="m-${esc(k)}-${r.id}" value="${r.id}" data-ch="mEscolha" data-k="${esc(k)}"${on ? ' checked' : ''}><span>${vals[i].trim() ? esc(vals[i]) : '<i class="text-secondary">vazio</i>'}</span></label></td>`; }).join('')}</tr>`;
   };
-  const linhas = (mesclaComEmpresa() ? linha('$emp', 'Empresa', rows.map(r => r.emp ? rotuloEmpresa(empresaDe(r)) : '')) : '') + colsEditaveis().map(c => linha(c.key, c.label, rows.map(r => String(r.v[c.key] ?? '')))).join('');
+  const linhas = (mesclaComEmpresa() ? linha('$emp', 'Empresa', rows.map(r => r.emp ? rotuloEmpresa(empresaDe(r)) : '')) : '') + colsEditaveis().filter(c => !c.novo || rows.some(r => !vazio(r.v[c.key]))).map(c => linha(c.key, c.label, rows.map(r => String(r.v[c.key] ?? '')))).join('');
   const sub = 'A linha principal fica com os valores escolhidos. As outras ficam marcadas como mescladas e saem da exportação.' + (empresas ? ' As pessoas das empresas mescladas passam para a principal.' : '') + ' Pode ser desfeito.';
   return dlg(Math.min(1180, 300 + rows.length * 250), 'Mesclar ' + plural(rows.length, 'linha', 'linhas'), sub, `<div class="table-wrap"><table class="table compact mtab"><thead>${cab}</thead><tbody>${linhas}</tbody></table></div>`, `<button type="button" class="btn" data-a="fecharDlg">Cancelar</button><button type="button" class="btn primary" data-a="confirmarDlg">${ic('mesclar')}Mesclar ${plural(rows.length, 'linha', 'linhas')}</button>`);
 }
@@ -6754,7 +6802,7 @@ function carregar() {
   const comb = imp.modelo === 'combinado', sep = comb ? separar(imp, linhas) : null;
   P = { nome: imp.nome, planilha: imp.tipo === 'xlsx' ? imp.folhas[imp.planilha].nome : '', combinado: comb, t: comb ? sep.t : { tabela: novaTabela('tabela', imp.modelo, colunasDe(imp, imp.modelo, ''), linhas) } };
   if (comb) { sincronizarPessoas(); sincronizarVinculo('financeiro'); contarPessoas(); }
-  for (const T of Object.values(P.t)) larguras(T.cols, T.rows);
+  for (const T of Object.values(P.t)) { completarCampos(T); if (TELA[T.modelo]) ordenarColunas(T); larguras(T.cols, T.rows); }
   S.imp = null; S.tela = 'painel'; S.sessao = null; // ao abrir um arquivo, a tela inicial é a visão geral
   Object.assign(S, VISTA_PADRAO(), { ent: comb ? 'pessoas' : 'tabela', vistas: {}, gaveta: null, trocando: null, hist: [], refazer: [], topo: true, histAberto: new Set(), histPag: 1 });
   analisarTudo();
@@ -6783,7 +6831,8 @@ function colunasDe(imp, modelo, pre, colsEmpresa) {
       continue;
     }
     const m = imp.mapa.find(x => x.destino === pre + f.key);
-    if (m) add({ ...f, label: nome(m), campo: f.label }, m.i);
+    const outro = m && limpo(m.nome) !== limpo(m.titulo) ? limpo(m.nome) : ''; // nome trocado à mão no mapeamento
+    if (m) add({ ...f, label: outro || rotuloTela(f), campo: f.label, arquivo: m.titulo }, m.i);
   }
   const manter = !pre ? '$manter' : pre === 'p:' ? '$manterP' : '$manterE';
   imp.mapa.forEach(m => { if (m.destino === manter) add({ key: 'x' + m.i, label: nome(m), tipo: 'texto', extra: true }, m.i); });
@@ -6897,8 +6946,8 @@ function juntar(e, ev) { // a mesma empresa em outra linha: o vazio recebe o val
 }
 function adicionarCampo(k, T = D, extra = {}) { // coluna vazia do modelo, na posição do layout
   const M = MODELOS[T.modelo], f = M.campos.find(x => x.key === k); if (!f || T.cols.some(c => c.key === k)) return;
-  const pos = M.campos.indexOf(f), i = T.cols.findIndex(c => { const j = M.campos.findIndex(x => x.key === c.key); return j < 0 || j > pos; });
-  T.cols.splice(i < 0 ? T.cols.length : i, 0, { ...f, ...extra });
+  const pos = posicao(T.modelo, k), i = T.cols.findIndex(c => posicao(T.modelo, c.key) > pos);
+  T.cols.splice(i < 0 ? T.cols.length : i, 0, { ...f, label: rotuloTela(f), ...extra });
   for (const r of T.rows) if (!(k in r.v)) r.v[k] = '';
   if (P.combinado && T.k === 'empresas') for (const [d, fontes] of Object.entries(VINCULO)) if (fontes.includes(k)) adicionarCampo(d, P.t.pessoas, d === 'empresa_nome' ? { derivado: true, label: 'Empresa' } : { derivado: true, soExport: true }); // a pessoa passa a levar o novo dado da empresa
   if (extra.derivado) sincronizarPessoas();
@@ -7033,6 +7082,14 @@ function ligar(r, id) { // pessoa: liga a uma empresa (id) ou deixa Sem empresa 
 }
 /* Sessão salva por uma versão anterior: colunas da empresa só na exportação e coluna Pessoas */
 function migrarSessao() {
+  for (const T of Object.values(P.t)) { // sessões até a 1.25.0: os títulos eram os do arquivo
+    if (!TELA[T.modelo] || T.escondidas) continue;
+    for (const c of T.cols) if (!c.derivado && !c.calc && !c.extra) { const f = MODELOS[T.modelo].campos.find(x => x.key === c.key); if (!f) continue; if (c.campo && !c.arquivo) c.arquivo = c.label; c.label = rotuloTela(f); }
+    const antes = [...T.ocultas], novas = completarCampos(T); larguras(novas, T.rows);
+    T.escondidas = T.escondidas.filter(k => !antes.includes(k)); // as que a pessoa escondeu voltam com Restaurar
+    if (!T.ordem0) ordenarColunas(T); // a ordem escolhida por quem usa fica
+    for (const r of T.rows) CACHE[T.k]?.palheiro.delete(r.id);
+  }
   if (!P.combinado) return;
   for (const c of P.t.pessoas.cols) {
     if (c.key === 'afiliacao' || (c.derivado && c.key !== 'empresa_nome')) { c.soExport = true; P.t.pessoas.ocultas.delete(c.key); }
@@ -7162,7 +7219,7 @@ const AC = { // cliques: data-a="nome"
   dobrarFiltros: () => { S.filtrosAbertos = !S.filtrosAbertos; render(); }, // no celular, mostra ou recolhe os filtros
   pcRestaurar: () => { // ordem, colunas visíveis e fixas como na importação
     if (D.ordem0) { const pos = new Map(D.ordem0.map((k, i) => [k, i])); D.cols.sort((a, b) => (pos.get(a.key) ?? 1e9) - (pos.get(b.key) ?? 1e9)); }
-    D.ocultas.clear(); D.fixas = null; D.verLinha = false; fixasDe(D); salvarDepois(); render();
+    D.ocultas = new Set(D.escondidas || []); D.fixas = null; D.verLinha = false; fixasDe(D); salvarDepois(); render();
   },
   pcFixar: el => { const fx = fixasDe(D), k = el.dataset.k; if (fx.has(k)) fx.delete(k); else fx.add(k); S.foco = 'pc-' + k; salvarDepois(); render(); },
   addCampo: el => { adicionarCampo(el.dataset.k); S.pop = null; aviso('Coluna ' + rotuloCol(el.dataset.k) + ' adicionada, vazia.', 'ok'); },

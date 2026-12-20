@@ -25,6 +25,7 @@ O Laika foi criado para limpar este relatório antes de importá-lo no Canis. Es
 
 - **Pessoas e Empresas juntas:** o Laika cria duas tabelas ligadas. Cada pessoa aponta para a empresa dela, e as colunas `empresa_*` da pessoa são copiadas da empresa (só a coluna Empresa aparece na tela; as outras saem na exportação). A tabela Empresas ganha a coluna Pessoas, com quantas pessoas estão ligadas, que é calculada e não sai na exportação.
 - **Mapeamento:** automático pelo cabeçalho, com sinônimos (por exemplo "Nome Fantasia" e "Fantasia" para nome comercial), e editável na tela. Coluna sem correspondência fica de fora até você mapear.
+- **Nomes:** os títulos do Sirius servem para reconhecer as colunas e ficam guardados; a tela mostra os nomes de campo do Canis, com o título do arquivo embaixo, na gaveta.
 - **Marcadores de vazio** (`-`, `N/A` e parecidos) viram célula vazia, e o original fica guardado no painel da linha.
 - **Linha só com dado de pessoa** (situação, telefone), sem nome, e-mail, celular, LinkedIn nem cargo, não vira pessoa: é uma linha de empresa sem pessoas.
 - **Estado por extenso** (`Paraná`) é aceito como UF.
