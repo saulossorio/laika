@@ -10,12 +10,12 @@
   Laika: ferramenta para analisar, limpar e exportar tabelas importadas.
   Um único arquivo. Abra no Chrome, Edge, Firefox ou Safari recentes. Funciona sem internet.
   Os dados ficam só neste computador, no armazenamento do navegador, até você fechar a tabela.
-  Visual: Grin 3.36, copiado de https://github.com/saulossorio/grin/releases/tag/v3.36 (dist/grin.inline.css e dist/grin.js).
+  Visual: Grin 3.37, copiado de https://github.com/saulossorio/grin/releases/tag/v3.37 (dist/grin.inline.css e dist/grin.js).
   Regras e listas: as do Canis (docs/regras.md).
 -->
-<!-- Grin 3.36, copiado de https://github.com/saulossorio/grin/releases/tag/v3.36 -->
+<!-- Grin 3.37, copiado de https://github.com/saulossorio/grin/releases/tag/v3.37 -->
 <style>
-/* Grin 3.36 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
+/* Grin 3.37 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 /* ---------- styles/fonts.css ---------- */
 /* Grin: fonts. Geist and Geist Mono, variable weight 100 to 900, from the official release
@@ -1369,7 +1369,7 @@ a.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md);
 .table th.sticky-end { z-index: 3; background: var(--table-head); }
 .table tbody tr:hover td.sticky-end { background: var(--row-hover); }
 .table tr[aria-selected="true"] td.sticky-end { background: var(--row-selected); }
-@media (max-width: 900px) { .table .sticky-end { position: static; box-shadow: none; } } /* small screens: at the end, not pinned */
+@media (max-width: 900px) { .table .sticky-end { position: relative; right: auto; box-shadow: none; } } /* small screens: at the end, not pinned */
 .table tbody tr:hover td.sticky-col { background: var(--row-hover); }
 .table tr[aria-selected="true"] td.sticky-col { background: var(--row-selected); }
 
@@ -2242,11 +2242,11 @@ span.health, span.health:hover { background: transparent; cursor: inherit; }
 .field-filter-add { flex-shrink: 0; }
 </style>
 <script>
-/* Grin 3.36 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
+/* Grin 3.37 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 'use strict';
 const Grin = (window.Grin = window.Grin || {});
-Grin.version = '3.36';
+Grin.version = '3.37';
 
 // ---------- scripts/utils.js ----------
 {
@@ -5484,7 +5484,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.22.1'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.22.2'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -6208,7 +6208,7 @@ function htmlLista() {
     }).join('');
     // Tipos de problema: botão próprio com menu de escolha múltipla por nível, como Tipos de duplicado e como no Canis (17/12/2026); os escolhidos viram chips ao lado
     const abertoP = S.pop && S.pop.tipo === 'probs';
-    if (A.tipos.size) { btnProbs = `<button type="button" class="btn" data-a="menuProbs" data-pop-anchor aria-haspopup="menu" aria-expanded="${!!abertoP}">${ic('atencao')}<span class="btn-text">Tipos de problema</span>${S.probs.length ? `<span class="count-inline">${fmtInt(S.probs.length)}</span>` : ''}</button>`; chipsProbs = S.probs.map(t => `<span class="chip"><span class="chip-label">${esc(t)}</span><button type="button" class="chip-remove" data-a="tirarProb" data-p="${esc(t)}" aria-label="Remover filtro ${esc(t)}">${ic('x', 14)}</button></span>`).join(''); }
+    if (A.tipos.size) { btnProbs = `<button type="button" class="btn" data-a="menuProbs" data-pop-anchor aria-label="Tipos de problema" aria-haspopup="menu" aria-expanded="${!!abertoP}">${ic('atencao')}<span class="btn-text">Tipos de problema</span>${S.probs.length ? `<span class="count-inline">${fmtInt(S.probs.length)}</span>` : ''}</button>`; chipsProbs = S.probs.map(t => `<span class="chip"><span class="chip-label">${esc(t)}</span><button type="button" class="chip-remove" data-a="tirarProb" data-p="${esc(t)}" aria-label="Remover filtro ${esc(t)}">${ic('x', 14)}</button></span>`).join(''); }
     // primeira linha: a tabela; Tipos de problema fica na barra, ao lado de Filtros
     if (ents) resumo = `<div class="row filtros-rev">${ents}</div>`; void niveis;
   }

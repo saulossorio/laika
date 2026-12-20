@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.22.2] - 2026-12-20
+
+### Corrigido
+- Grin 3.37. No celular, a página da Revisão rolava inteira para o lado desde a 1.21.0. Agora só a tabela rola.
+
 ## [1.22.1] - 2026-12-20
 
 ### Mudado
