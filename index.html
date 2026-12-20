@@ -4362,7 +4362,6 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .sidebar .nav-heading { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } /* nome da tabela importada como título do grupo */
 .laika-pop .menu-header { display: flex; align-items: center; gap: 6px; padding: 8px 10px 4px; font-size: var(--text-sm); font-weight: var(--weight-semibold); }
 .laika-pop .menu-header.crit { color: var(--crit-fg); } .laika-pop .menu-header.warn { color: var(--warn-fg); } .laika-pop .menu-header.info { color: var(--info-fg); }
-.laika-pop.filter-panel { overflow: auto; gap: 16px; }
 .laika-pop .menu-header.row { flex-wrap: nowrap; padding: 4px 6px; color: var(--foreground); }
 .laika-pop .input, .laika-pop .select { flex-shrink: 0; }
 .menu-list { display: flex; flex-direction: column; gap: 2px; min-height: 0; max-height: 320px; overflow: auto; }
@@ -5479,7 +5478,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.23.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.24.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5798,7 +5797,7 @@ function linhasDaVista() { // filtros, busca e ordenação da tabela (guardado a
   const k = D.k + '|' + versao + '|' + JSON.stringify([S.tela === 'revisao', S.verExcluidas, S.soProblemas, S.naoConferidas, S.probs, S.filtros, S.q, S.ord]);
   if (VISTA.chave === k) return VISTA.rows;
   let rows = D.rows;
-  if (!S.verExcluidas) rows = rows.filter(r => !r.del);
+  if (!comExcluidas()) rows = rows.filter(r => !r.del);
   const nv = r => (resDe(r) || {}).nivel;
   if (S.tela === 'revisao') rows = rows.filter(r => nv(r)); // a Revisão mostra também as notas (Info)
   else if (S.soProblemas) rows = rows.filter(r => RANK[nv(r)] >= 2);
@@ -6165,7 +6164,7 @@ function htmlLista() {
   const conferidas = D.rows.filter(r => !r.del && r.conf).length;
   const filtrando = S.filtros.length || S.q || S.soProblemas || S.naoConferidas || S.probs.length || S.verExcluidas;
   const contagem = revisao ? ''
-    : filtrando ? fmtInt(total) + ' de ' + plural(S.verExcluidas ? D.rows.length : vivas, 'linha', 'linhas')
+    : filtrando ? fmtInt(total) + ' de ' + plural(comExcluidas() ? D.rows.length : vivas, 'linha', 'linhas')
     : [plural(vivas, 'linha', 'linhas'), A.comProblema ? plural(A.comProblema, 'com problema', 'com problemas') : 'nenhum problema', editadas ? plural(editadas, 'editada', 'editadas') : '', excluidas ? plural(excluidas, 'excluída', 'excluídas') : '', conferidas ? plural(conferidas, 'conferida', 'conferidas') + ' de ' + fmtInt(vivas) : ''].filter(Boolean).join(' · ');
   // resumo da Revisão: níveis e tipos de problema, clicáveis (como no protótipo)
   let resumo = '', btnProbs = '', chipsProbs = '';
@@ -6176,12 +6175,12 @@ function htmlLista() {
       const ts = tiposDoNivel(n), sel = ts.filter(t => S.probs.includes(t)).length, aberto = S.pop && S.pop.tipo === 'nivel' && S.pop.n === n;
       return `<button type="button" class="severity ${TOM[n]}" aria-pressed="${sel > 0}" aria-haspopup="menu" aria-expanded="${!!aberto}" data-a="menuNivel" data-i="${n}" data-pop-anchor data-tooltip="${NIVEL[n]}">${icNivel(n, 16)}<span class="btn-text">${NIVEL[n]}</span><span class="severity-count">${fmtInt(A.cont[n])}</span>${sel && sel < ts.length ? `<span>· ${sel} de ${plural(ts.length, 'tipo', 'tipos')}</span>` : ''}${ic('baixo', 14)}</button>`;
     }).join('');
-    // Tipos de problema: botão próprio com menu de escolha múltipla por nível, como Tipos de duplicado e como no Canis (17/12/2026); os escolhidos viram chips ao lado
-    const abertoP = S.pop && S.pop.tipo === 'probs';
-    if (A.tipos.size) { btnProbs = `<button type="button" class="btn" data-a="menuProbs" data-pop-anchor aria-label="Tipos de problema" aria-haspopup="menu" aria-expanded="${!!abertoP}">${ic('atencao')}<span class="btn-text">Tipos de problema</span>${S.probs.length ? `<span class="count-inline">${fmtInt(S.probs.length)}</span>` : ''}</button>`; chipsProbs = S.probs.map(t => `<span class="chip"><span class="chip-label">${esc(t)}</span><button type="button" class="chip-remove" data-a="tirarProb" data-p="${esc(t)}" aria-label="Remover filtro ${esc(t)}">${ic('x', 14)}</button></span>`).join(''); }
-    // primeira linha: a tabela; Tipos de problema fica na barra, ao lado de Filtros
+    // primeira linha: a tabela
     if (ents) resumo = `<div class="row filtros-rev">${ents}</div>`; void niveis;
   }
+  // Tipos de problema: botão próprio com menu de escolha múltipla por nível, como Tipos de duplicado e como no Canis (17/12/2026); nas três telas, ao lado de Filtros; os escolhidos viram chips ao lado
+  const abertoP = S.pop && S.pop.tipo === 'probs';
+  if (A.tipos.size) { btnProbs = `<button type="button" class="btn" data-a="menuProbs" data-pop-anchor aria-label="Tipos de problema" aria-haspopup="menu" aria-expanded="${!!abertoP}">${ic('atencao')}<span class="btn-text">Tipos de problema</span>${S.probs.length ? `<span class="count-inline">${fmtInt(S.probs.length)}</span>` : ''}</button>`; chipsProbs = S.probs.map(t => `<span class="chip"><span class="chip-label">${esc(t)}</span><button type="button" class="chip-remove" data-a="tirarProb" data-p="${esc(t)}" aria-label="Remover filtro ${esc(t)}">${ic('x', 14)}</button></span>`).join(''); }
   const chips = S.filtros.map((f, i) => `<span class="chip"><button type="button" class="chip-label" data-a="editarFiltro" data-i="${i}" data-pop-anchor title="Editar filtro">${esc(rotuloFiltro(f))}</button><button type="button" class="chip-remove" data-a="removerFiltro" data-i="${i}" aria-label="Remover filtro ${esc(rotuloFiltro(f))}">${ic('x', 14)}</button></span>`).join('');
   const nCond = S.filtros.length + (S.q ? 1 : 0) + (S.soProblemas ? 1 : 0) + (S.naoConferidas ? 1 : 0) + (S.verExcluidas ? 1 : 0) + (S.probs.length ? 1 : 0);
   const chip = (rot, a, extra = '') => `<span class="chip"><button type="button" class="chip-label" data-a="menuFiltros" data-pop-anchor>${esc(rot)}</button><button type="button" class="chip-remove" data-a="${a}"${extra} aria-label="Remover filtro ${esc(rot)}">${ic('x', 14)}</button></span>`;
@@ -6189,10 +6188,9 @@ function htmlLista() {
     !revisao && S.soProblemas ? chip('Com problemas', 'soProblemas') : '',
     S.naoConferidas ? chip('Não conferidas', 'naoConferidas') : '',
     S.verExcluidas ? chip('Mostrando excluídas', 'verExcluidas') : '',
-    !revisao && S.probs.length ? chip(S.probs.length === 1 ? S.probs[0] : plural(S.probs.length, 'tipo de problema', 'tipos de problema'), 'limparProbs') : '',
   ].join('');
-  const nFiltros = nCond - (S.q ? 1 : 0) + (revisao ? -(S.probs.length ? 1 : 0) : Math.max(0, S.probs.length - 1)); // cada tipo de problema conta; na Revisão eles têm botão próprio
-  const abertoF = S.pop && S.pop.tipo === 'filtros';
+  const nFiltros = nCond - (S.q ? 1 : 0) - (S.probs.length ? 1 : 0); // os tipos de problema contam no botão próprio
+  const abertoF = S.pop && S.pop.tipo === 'filtro' && S.pop.ancora === 'menuFiltros';
   const barra = `<div class="table-toolbar list-toolbar" role="toolbar" aria-label="Busca, filtros e visualização">
     <div class="search">${ic('busca')}<input id="busca" class="input" type="text" role="searchbox" aria-label="Buscar na tabela" placeholder="Buscar" value="${esc(S.qIn)}" data-in="busca" autocomplete="off">${S.qIn ? `<button type="button" class="btn ghost icon xs" data-a="limparBusca" aria-label="Limpar busca">${ic('x')}</button>` : ''}</div>
     <button type="button" class="btn" data-a="menuFiltros" data-pop-anchor aria-haspopup="dialog" aria-expanded="${!!abertoF}">${ic('filtro')}<span class="btn-text">Filtros</span>${nFiltros ? `<span class="count-inline">${fmtInt(nFiltros)}</span>` : ''}</button>
@@ -6603,13 +6601,6 @@ function htmlPop() {
   if (!S.pop || !D) return '';
   const p = S.pop, w = p.tipo === 'filtro' ? 320 : p.tipo === 'colunas' ? 340 : 300, x = Math.max(8, Math.min(p.x, innerWidth - w - 8));
   const caixa = conteudo => `<div class="menu laika-pop" style="left:${x}px;top:${p.y}px;width:${w}px;max-height:calc(100vh - ${p.y + 12}px)">${conteudo}</div>`;
-  if (p.tipo === 'filtros') {
-    const revisao = S.tela === 'revisao', vivas = D.rows.filter(r => !r.del), naoConf = vivas.filter(r => !r.conf).length, excl = D.rows.length - vivas.length;
-    const op = (ch, marcado, rot, n, extra = '') => `<label class="filter-option"><input type="checkbox" data-ch="${ch}"${extra}${marcado ? ' checked' : ''}><span>${rot}</span><span class="filter-count">${fmtInt(n)}</span></label>`;
-    const situacao = (!revisao ? op('fSoProblemas', S.soProblemas, 'Com problemas', A.comProblema) : '') + op('fNaoConferidas', S.naoConferidas, 'Não conferidas', naoConf) + (excl ? op('fExcluidas', S.verExcluidas, 'Mostrar excluídas', excl) : '');
-    const niveis = revisao ? '' : ['critico', 'atencao', 'info'].filter(n => A.cont[n]).map(n => `<fieldset class="filter-group"><legend class="${TOM[n]}">${icNivel(n, 14)}${NIVEL[n]}</legend>${tiposDoNivel(n).map(t => op('nivelTipo', S.probs.includes(t), esc(t), A.tipos.get(t).n, ` data-p="${esc(t)}"`)).join('')}</fieldset>`).join('');
-    return `<div class="popover filter-panel open laika-pop" role="dialog" aria-label="Filtros" data-draggable${p.movido ? ' data-moved' : ''} style="left:${x}px;top:${p.y}px;max-height:calc(100vh - ${p.y + 12}px)"><div class="popover-title">Filtros<button type="button" class="btn icon xs ghost" data-a="fecharPop" aria-label="Fechar">${ic('x')}</button></div><fieldset class="filter-group"><legend>Situação</legend>${situacao}</fieldset>${niveis}<div class="popover-footer"><button type="button" class="btn sm" data-a="novoFiltro" data-pop-anchor>${ic('mais')}<span>Filtro por coluna</span></button><span class="spacer"></span><button type="button" class="link" data-a="limparTudo">Limpar filtros</button></div></div>`;
-  }
   if (p.tipo === 'dup') {
     const mot = S._dupMotivos || new Map(), por = n => [...mot].filter(([, x]) => x.nivel === n);
     return caixa(`<div class="menu-list" role="group" aria-label="Tipos de duplicado">${['critico', 'atencao', 'info'].filter(n => por(n).length).map(n => `<div class="menu-header ${TOM[n]}">${icNivel(n, 14)}${NIVEL[n]}</div>${por(n).map(([m, x]) => `<label class="menu-item"><input type="checkbox" data-ch="dupTipo" data-m="${esc(m)}"${S.dupMotivos.includes(m) ? ' checked' : ''}><span class="menu-label">${esc(m)}</span><span class="count-inline">${fmtInt(x.n)}</span></label>`).join('')}`).join('')}</div>`);
@@ -6629,8 +6620,8 @@ function htmlPop() {
     const vistas = todas.filter(c => !q || norm(c.label).includes(q));
     return caixa(`<div class="menu-header row"><b>Colunas</b><span class="spacer"></span><button type="button" class="link" data-a="pcRestaurar">Restaurar</button></div>${busca ? `<input class="input sm" id="pc-q" placeholder="Buscar coluna" value="${esc(p.q || '')}" data-in="popQ" autocomplete="off">` : ''}<div class="menu-list" role="group" aria-label="Colunas: arrastar ou Alt e setas mudam a ordem">${q ? '' : `<label class="menu-item"><span class="drag-handle" aria-hidden="true"></span><input type="checkbox" id="pc-linha" data-ch="pcLinha"${D.verLinha ? ' checked' : ''}><span class="menu-label" title="O número de cada linha na planilha original">Linha da planilha</span></label>`}${grupo('Fixas', vistas.filter(c => fxs.has(c.key)))}${grupo('Outras', vistas.filter(c => !fxs.has(c.key)))}${vistas.length ? '' : '<div class="sub small" style="padding:6px 8px">Nenhuma coluna com esse nome.</div>'}</div>${faltam.length ? `<div class="menu-separator" role="separator"></div><div class="sub small" style="padding:0 4px">Adicionar campo do modelo (coluna vazia)</div><div class="menu-list" style="max-height:180px">${faltam.map(f => `<button type="button" class="menu-item" data-a="addCampo" data-k="${f.key}">${ic('mais', 14)}<span class="menu-label">${esc(f.label)}</span></button>`).join('')}</div>` : ''}`);
   }
-  if (p.passo === 'campo') {
-    const campos = [{ key: '$saude', label: 'Saúde', hint: 'Nível' }, { key: '$problema', label: 'Problema', hint: 'Tipo' }, { key: '$situacao', label: 'Situação', hint: 'Edição' }, { key: '$conf', label: 'Conferência', hint: 'Revisão' }, ...D.cols.filter(c => !c.soExport).map(c => ({ key: c.key, label: c.label, hint: c.calc ? 'Calculada' : TIPOS[c.tipo] || 'Texto' }))].filter(f => norm(f.label).includes(norm(p.q)));
+  if (p.passo === 'campo') { // só os campos da tabela; os problemas ficam no botão Tipos de problema
+    const campos = [...D.cols.filter(c => !c.soExport).map(c => ({ key: c.key, label: c.label, hint: ehLista(c) || c.tipo === 'uf' || c.tipo === 'simnao' ? 'Lista' : c.calc || c.tipo === 'ano' ? 'Número' : 'Texto' })), { key: '$conf', label: 'Conferência', hint: 'Lista' }, { key: '$situacao', label: 'Situação', hint: 'Lista' }].filter(f => norm(f.label).includes(norm(p.q)));
     for (const f of campos) { const ativos = S.filtros.filter(x => x.key === f.key); if (ativos.length) f.hint = ativos.map(x => rotuloFiltro(x).replace(/^[^:]*:\s*/, '')).join('; '); } // filtro em uso: mostra o que foi escolhido, como no Canis
     return caixa(`<input class="input" id="pf-q" placeholder="Filtrar por…" value="${esc(p.q)}" data-in="popQ" autocomplete="off"><div class="menu-list" role="menu">${campos.map(f => `<button type="button" class="menu-item" role="menuitem" data-a="pfCampo" data-k="${esc(f.key)}"><span class="menu-label">${esc(f.label)}</span><span class="menu-hint">${esc(f.hint)}</span></button>`).join('') || '<div class="sub small" style="padding:8px">Nenhum campo.</div>'}</div>`);
   }
@@ -6886,10 +6877,12 @@ function abrirPop(el, cfg) {
   S.foco = cfg.tipo === 'filtro' ? (cfg.passo === 'campo' ? 'pf-q' : 'pf-busca') : null;
   render();
 }
+// o filtro Situação com Excluída ou Mesclada traz essas linhas, que ficam fora da tabela
+const comExcluidas = () => S.verExcluidas || S.filtros.some(f => f.key === '$situacao' && f.op === 'any' && f.valores.some(v => /^(Excluída|Mesclada)/.test(v)));
 function prepararValores() { // valores distintos da coluna, com contagem (para o filtro)
   const p = S.pop, cont = new Map(), somar = v => cont.set(v, (cont.get(v) || 0) + 1);
   for (const r of D.rows) {
-    if (r.del && !S.verExcluidas) continue;
+    if (r.del && !S.verExcluidas && p.key !== '$situacao') continue;
     if (p.key === '$problema') { for (const rot of new Set(((resDe(r) || {}).probs || []).map(x => x.rotulo))) somar(rot); }
     else somar(valorFiltro(r, p.key));
   }
@@ -7106,7 +7099,6 @@ const AC = { // cliques: data-a="nome"
   cancelarMapa: () => { S.imp = null; S.tela = P ? 'tabela' : 'inicio'; render(); },
   carregar: () => { if (P && temEdicoes()) confirmar('Substituir a tabela atual?', 'As alterações da tabela atual se perdem.', 'Substituir', true, carregar); else carregar(); render(); },
   limparBusca: () => { S.q = S.qIn = ''; S.foco = 'busca'; mudouVista(); },
-  novoFiltro: el => abrirPop(el, { tipo: 'filtro', passo: 'campo', q: '' }),
   editarFiltro: el => { const f = S.filtros[+el.dataset.i]; if (f.key === '$colprob') return; abrirPop(el, { tipo: 'filtro', passo: 'valor', idx: +el.dataset.i, key: f.key, op: f.op, valores: f.valores.slice(), texto: f.texto || '', busca: '' }); if (S.pop) prepararValores(); },
   removerFiltro: el => { S.filtros.splice(+el.dataset.i, 1); S.pop = null; mudouVista(); },
   limparTudo: () => { Object.assign(S, { filtros: [], q: '', qIn: '', soProblemas: false, naoConferidas: false, verExcluidas: false, probs: [] }); mudouVista(); },
@@ -7114,8 +7106,7 @@ const AC = { // cliques: data-a="nome"
   verExcluidas: () => { S.verExcluidas = !S.verExcluidas; mudouVista(); },
   mapaDet: () => { S.mapaDet = !S.mapaDet; render(); }, // o texto longo do modelo fica fechado, para a tabela de colunas aparecer logo
   menuNivel: el => abrirPop(el, { tipo: 'nivel', n: el.dataset.i }),
-  menuFiltros: el => { const b = el.closest('.table-toolbar')?.querySelector('[data-a="menuFiltros"].btn') || el; abrirPop(b, { tipo: 'filtros' }); }, // os chips abrem o mesmo painel, preso ao botão Filtros
-  limparProbs: () => { S.probs = []; mudouVista(); },
+  menuFiltros: el => { const b = el.closest('.table-toolbar')?.querySelector('[data-a="menuFiltros"].btn') || el; abrirPop(b, { tipo: 'filtro', passo: 'campo', q: '' }); }, // a lista de campos da tabela, como no Canis; os chips abrem a mesma lista, preso ao botão Filtros
   menuProbs: el => abrirPop(el, { tipo: 'probs' }),
   tirarProb: el => { S.probs = S.probs.filter(t => t !== el.dataset.p); mudouVista(); },
   fecharPop: () => { S.pop = null; render(); },
@@ -7197,9 +7188,6 @@ const CH = { // mudanças em campos de formulário: data-ch="nome"
   pfValor: el => { const v = S.pop.distintos[+el.dataset.i][0], a = S.pop.valores, i = a.indexOf(v); if (el.checked && i < 0) a.push(v); if (!el.checked && i >= 0) a.splice(i, 1); render(); },
   // menu do nível: "Todos" marca ou desmarca os tipos do nível; cada tipo entra ou sai sozinho. Os outros níveis ficam como estão
   nivelTodos: el => { const ts = tiposDoNivel(el.dataset.n), todos = ts.every(t => S.probs.includes(t)); S.probs = todos ? S.probs.filter(t => !ts.includes(t)) : [...new Set([...S.probs, ...ts])]; mudouVista(); },
-  fSoProblemas: () => { S.soProblemas = !S.soProblemas; mudouVista(); },
-  fNaoConferidas: () => { S.naoConferidas = !S.naoConferidas; mudouVista(); },
-  fExcluidas: () => { S.verExcluidas = !S.verExcluidas; mudouVista(); },
   dupTipo: el => { const m = el.dataset.m; S.dupMotivos = S.dupMotivos.includes(m) ? S.dupMotivos.filter(x => x !== m) : [...S.dupMotivos, m]; S.dupPag = 1; render(); },
   nivelTipo: el => { const t = el.dataset.p; S.probs = S.probs.includes(t) ? S.probs.filter(x => x !== t) : [...S.probs, t]; mudouVista(); },
   pcLinha: el => { D.verLinha = el.checked; S.foco = 'pc-linha'; salvarDepois(); render(); },
@@ -7264,7 +7252,6 @@ $('#arquivo').addEventListener('change', e => { const f = e.target.files[0]; e.t
 // arrastar colunas no menu Colunas: o item esmaece e uma linha marca o destino (Grin 2.47); a tela só é redesenhada ao soltar
 let colArr = null;
 const limparMarcas = () => document.querySelectorAll('.laika-pop .drop-before, .laika-pop .drop-after').forEach(x => x.classList.remove('drop-before', 'drop-after'));
-document.addEventListener('grin:moved', e => { if (S.pop && S.pop.tipo === 'filtros' && e.target.closest('.filter-panel')) { S.pop.x = e.detail.x; S.pop.y = e.detail.y; S.pop.movido = true; render(); } });
 document.addEventListener('dragstart', e => { const it = e.target.closest && e.target.closest('.laika-pop [data-col]'); if (!it) return; colArr = it.dataset.col; it.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', colArr); });
 document.addEventListener('dragover', e => {
   if (!colArr) return; const it = e.target.closest && e.target.closest('.laika-pop [data-col]'); e.preventDefault(); limparMarcas();

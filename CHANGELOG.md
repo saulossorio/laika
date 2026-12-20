@@ -2,6 +2,15 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.24.0] - 2026-12-20
+
+### Mudado
+- Filtros abre direto a lista de campos da tabela, como no Canis: cada coluna, mais Conferência e Situação. Os tipos de problema saem de Filtros e ficam no botão Tipos de problema, ao lado, também em Pessoas e Empresas.
+- As linhas excluídas e mescladas aparecem pelo filtro Situação.
+
+### Corrigido
+- O filtro por coluna, aberto pelo painel Filtros, aparecia fora da tela.
+
 ## [1.23.0] - 2026-12-20
 
 ### Removido
