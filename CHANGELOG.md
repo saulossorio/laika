@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.28.1] - 2026-12-20
+
+### Mudado
+- Na ficha, os valores com aviso de atenção ou observação ficam na cor normal, como no Canis (o nome de um possível duplicado, por exemplo). Só o valor com problema crítico fica em vermelho. O problema continua no quadro Problemas e na dica do valor.
+
 ## [1.28.0] - 2026-12-20
 
 ### Mudado

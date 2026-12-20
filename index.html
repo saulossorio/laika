@@ -5613,7 +5613,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.28.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.28.1'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -6583,7 +6583,7 @@ function htmlDados(r, res) { // aba Dados: os blocos em leitura
       + (r.var && r.var[c.key] ? nota('Escritas no arquivo: ' + r.var[c.key].map((x, i) => `<button type="button" class="btn xs" aria-pressed="${limpo(x) === limpo(v)}" data-a="usarVariante" data-k="${esc(c.key)}" data-i="${i}" title="Usar esta escrita"${r.del ? ' disabled' : ''}>${esc(limpo(x))}</button>`).join(' ')) : '')
       + (!v && r.vaz && r.vaz[c.key] ? nota(`No arquivo: ${esc(r.vaz[c.key])}, marcador de vazio do Sirius`) : '')
       + (r.arq && r.arq[c.key] && !(c.key in r.o) && limpo(r.arq[c.key]) !== limpo(v) ? nota(`No arquivo: ${esc(r.arq[c.key].replace(/\n/g, ' · '))}`) : '');
-    return par(rotuloFicha(c, r), (c.tipo === 'ident' || c.tipo === 'cnpj') && txt ? `<span class="text-mono">${esc(txt)}</span>` : esc(txt), noArquivo(c), notas, cel ? FG[cel.nivel] : '', cel ? cel.msgs.join('\n') : '');
+    return par(rotuloFicha(c, r), (c.tipo === 'ident' || c.tipo === 'cnpj') && txt ? `<span class="text-mono">${esc(txt)}</span>` : esc(txt), noArquivo(c), notas, cel && cel.nivel === 'critico' ? FG[cel.nivel] : '', cel ? cel.msgs.join('\n') : '');
   };
   // com outro campo, como no Canis; Não divulga e Status só quando têm valor
   const junto = c => (c.key === 'porte_ano' && (g('porte') || !g('porte_ano'))) || (c.key === 'numero' && (g('logradouro') || !g('numero'))) || (c.key === 'nao_divulga_financeiro' && !simNaoDe(g(c.key)) && !g(c.key));
