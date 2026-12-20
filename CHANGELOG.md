@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.19.1] - 2026-12-19
+
+### Alterado
+- Grin 3.31, a mesma versão do Vezen e do Canis.
+
 ## [1.19.0] - 2026-12-19
 
 ### Adicionado

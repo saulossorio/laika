@@ -10,12 +10,12 @@
   Laika: ferramenta para analisar, limpar e exportar tabelas importadas.
   Um único arquivo. Abra no Chrome, Edge, Firefox ou Safari recentes. Funciona sem internet.
   Os dados ficam só neste computador, no armazenamento do navegador, até você fechar a tabela.
-  Visual: Grin 3.30, copiado de https://github.com/saulossorio/grin/releases/tag/v3.30 (dist/grin.inline.css e dist/grin.js).
+  Visual: Grin 3.31, copiado de https://github.com/saulossorio/grin/releases/tag/v3.31 (dist/grin.inline.css e dist/grin.js).
   Regras e listas: as do Canis (docs/regras.md).
 -->
-<!-- Grin 3.30, copiado de https://github.com/saulossorio/grin/releases/tag/v3.30 -->
+<!-- Grin 3.31, copiado de https://github.com/saulossorio/grin/releases/tag/v3.31 -->
 <style>
-/* Grin 3.30 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
+/* Grin 3.31 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 /* ---------- styles/fonts.css ---------- */
 /* Grin: fonts. Geist and Geist Mono, variable weight 100 to 900, from the official release
@@ -2219,11 +2219,11 @@ a.app-logo:focus-visible, .app-logo[role="button"]:focus-visible { outline: 2px 
 .field-filter-add { flex-shrink: 0; }
 </style>
 <script>
-/* Grin 3.30 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
+/* Grin 3.31 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 'use strict';
 const Grin = (window.Grin = window.Grin || {});
-Grin.version = '3.30';
+Grin.version = '3.31';
 
 // ---------- scripts/utils.js ----------
 {
@@ -3634,8 +3634,8 @@ const bodyRows = (t) => (t.tBodies[0] ? [...t.tBodies[0].rows].filter((r) => !r.
 const rowOf = (t, tr) => (tr.dataset.row != null ? Number(tr.dataset.row) : bodyRows(t).indexOf(tr));
 const lastRow = (t) => (t.dataset.rows != null ? Number(t.dataset.rows) : bodyRows(t).length) - 1;
 const range = (s) => s && { r0: Math.min(s.a[0], s.b[0]), r1: Math.max(s.a[0], s.b[0]), c0: Math.min(s.a[1], s.b[1]), c1: Math.max(s.a[1], s.b[1]) };
-// the focus is on the page or in the table, outside its fields, and the table is not behind a modal layer
-const hasKeys = (t) => { const f = document.activeElement; return !t.closest('[inert]') && !document.querySelector('dialog[open]') && !isField(f) && (!f || f === document.body || t.contains(f)); };
+// the focus is on the page (the body or a container of the table, such as main[tabindex]) or in the table, outside its fields, and the table is not behind a modal layer
+const hasKeys = (t) => { const f = document.activeElement; return !t.closest('[inert]') && !document.querySelector('dialog[open]') && !isField(f) && (!f || f.contains(t) || t.contains(f)); };
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 const fmt = (n) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
@@ -5368,7 +5368,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.19.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.19.1'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
