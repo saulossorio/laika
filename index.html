@@ -10,12 +10,12 @@
   Laika: ferramenta para analisar, limpar e exportar tabelas importadas.
   Um único arquivo. Abra no Chrome, Edge, Firefox ou Safari recentes. Funciona sem internet.
   Os dados ficam só neste computador, no armazenamento do navegador, até você fechar a tabela.
-  Visual: Grin 3.37, copiado de https://github.com/saulossorio/grin/releases/tag/v3.37 (dist/grin.inline.css e dist/grin.js).
+  Visual: Grin 3.38, copiado de https://github.com/saulossorio/grin/releases/tag/v3.38 (dist/grin.inline.css e dist/grin.js).
   Regras e listas: as do Canis (docs/regras.md).
 -->
-<!-- Grin 3.37, copiado de https://github.com/saulossorio/grin/releases/tag/v3.37 -->
+<!-- Grin 3.38, copiado de https://github.com/saulossorio/grin/releases/tag/v3.38 -->
 <style>
-/* Grin 3.37 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
+/* Grin 3.38 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 /* ---------- styles/fonts.css ---------- */
 /* Grin: fonts. Geist and Geist Mono, variable weight 100 to 900, from the official release
@@ -2240,13 +2240,69 @@ span.health, span.health:hover { background: transparent; cursor: inherit; }
 .field-filter-panel .date-field { max-width: none; }
 .field-filter-panel .popover-footer { display: flex; justify-content: flex-end; gap: 8px; }
 .field-filter-add { flex-shrink: 0; }
+
+/* ---------- components/record/record.css ---------- */
+/* Registro em página inteira: barra com navegação e ações, cabeçalho em duas colunas (identificação | resumo e ação),
+   abas, conteúdo e rodapé. Tudo começa na mesma margem esquerda (--record-x). */
+.record-page { --record-x: max(var(--space-12) + var(--space-2), calc((100% - var(--size-content)) / 2)); display: flex; flex-direction: column; min-width: 0; height: 100%; background: var(--background); }
+
+.record-bar { flex: none; display: flex; align-items: center; gap: var(--space-2); height: var(--space-12); padding: 0 var(--record-x); border-bottom: 1px solid var(--border); background: var(--background); }
+.record-back { display: inline-flex; align-items: center; gap: var(--space-1-5); height: var(--size-control-xs); margin-left: calc(-1 * var(--space-2)); padding: 0 var(--space-2); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--muted-foreground); font: inherit; font-size: var(--text-sm); font-weight: var(--weight-medium); cursor: pointer; transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease); }
+.record-back:hover { background: var(--accent); color: var(--foreground); }
+.record-back svg { width: 18px; height: 18px; }
+.record-tools { display: flex; align-items: center; gap: var(--space-1); margin-left: auto; margin-right: calc(-1 * var(--space-1-5)); }
+.record-pos { margin-right: var(--space-1); font-size: var(--text-sm); color: var(--muted-foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.record-pos b { color: var(--foreground); font-weight: var(--weight-medium); }
+.record-tools .divider-v { height: var(--space-5); margin: 0 var(--space-1); }
+.record-tools .btn svg { width: 18px; height: 18px; }
+
+.record-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; }
+
+.record-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--space-4) var(--space-8); padding: var(--space-6) var(--record-x) 0; }
+.record-id { display: flex; align-items: flex-start; gap: var(--space-4); min-width: 0; }
+.avatar.square { border-radius: var(--radius-md); }
+.record-name { display: flex; flex-direction: column; min-width: 0; }
+.record-title { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-3); min-height: var(--size-control-xs); }
+.record-title h1, .record-title h2 { margin: 0; min-width: 0; font-size: var(--text-2xl); font-weight: var(--weight-semibold); letter-spacing: var(--tracking-display); line-height: var(--leading-tight); overflow-wrap: break-word; text-wrap: balance; }
+.record-badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); }
+.record-sub { margin-top: var(--space-0-5); font-size: var(--text-base); line-height: var(--leading-ui); color: var(--muted-foreground); overflow-wrap: anywhere; }
+.record-sub .link { font-weight: var(--weight-medium); }
+.record-side { display: flex; align-items: flex-start; gap: var(--space-6); }
+.record-side .btn svg { width: 18px; height: 18px; }
+.record-meta { display: grid; grid-template-columns: auto auto; align-content: start; gap: var(--space-1) var(--space-4); margin: 0; padding: var(--space-1-5) 0 0 var(--space-6); border-left: 1px solid var(--border); font-size: var(--text-sm); line-height: var(--space-5); }
+.record-meta dt { display: inline-flex; align-items: center; gap: var(--space-0-5); color: var(--muted-foreground); white-space: nowrap; }
+.record-meta dd { margin: 0; color: var(--foreground); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+.record-tabs { padding: var(--space-5) var(--record-x) var(--space-4); border-bottom: 1px solid var(--border); }
+.record-body { display: flex; flex-direction: column; gap: var(--space-6); padding: var(--space-6) var(--record-x) var(--space-8); }
+
+.record-foot { flex: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); padding: var(--space-3-5) var(--record-x); border-top: 1px solid var(--border-soft); font-size: var(--text-sm); line-height: var(--space-5); color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.record-foot .record-pos { display: none; margin: 0; }
+
+/* Celular: o botão do menu do Grin fica dentro da barra; a posição passa para o rodapé (sem teclado, sem atalhos) */
+@media (max-width: 760px) {
+  .record-page { --record-x: var(--space-4); }
+  .app:has(.sidebar-menu-button) .app-main:has(> .record-page) { padding-top: 0; }
+  .record-bar { height: var(--size-topbar); padding-left: calc(var(--space-12) + var(--space-4)); }
+  .record-tools .record-pos, .record-tools .divider-v, .record-tools .record-collapse, .record-foot .record-keys { display: none; }
+  .record-foot .record-pos { display: inline; }
+  .record-head { grid-template-columns: minmax(0, 1fr); padding-top: var(--space-5); }
+  .record-id .avatar.lg { width: var(--space-12); height: var(--space-12); font-size: var(--text-base); }
+  .record-title h1, .record-title h2 { font-size: var(--text-xl); }
+  .record-sub { font-size: var(--text-sm); }
+  .record-side { flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border-soft); }
+  .record-side:not(:has(.record-meta)) { justify-content: flex-start; }
+  .record-meta { padding: var(--space-1-5) 0 0; border-left: 0; }
+  .record-meta dd { white-space: normal; }
+  .record-tabs { padding-top: var(--space-4); }
+}
 </style>
 <script>
-/* Grin 3.37 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
+/* Grin 3.38 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 'use strict';
 const Grin = (window.Grin = window.Grin || {});
-Grin.version = '3.37';
+Grin.version = '3.38';
 
 // ---------- scripts/utils.js ----------
 {
@@ -2258,6 +2314,8 @@ const ICONS = {
   'chevron-down': '<path d="m6 9 6 6 6-6"/>',
   'chevron-up': '<path d="m18 15-6-6-6 6"/>',
   'chevron-left': '<path d="m15 18-6-6 6-6"/>',
+  'maximize-2': '<path d="M15 3h6v6"/><path d="m21 3-7 7"/><path d="m3 21 7-7"/><path d="M9 21H3v-6"/>',
+  'minimize-2': '<path d="m14 10 7-7"/><path d="M20 10h-6V4"/><path d="m3 21 7-7"/><path d="M4 14h6v6"/>',
   'calendar': '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   'chevron-right': '<path d="m9 18 6-6-6-6"/>',
   sidebar: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>',
@@ -4355,13 +4413,13 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .drawer.ficha.cheia[open] { --ficha-x: max(56px, calc((100% - var(--size-content)) / 2)); inset: 0 0 0 var(--size-sidebar); z-index: 20; width: auto; border: 0; border-radius: 0; box-shadow: none; background: var(--background); }
 .app:has(.sidebar.collapsed) ~ .drawer.ficha.cheia[open] { left: var(--size-sidebar-collapsed); }
 .app:has(~ .cheia) .sidebar { z-index: 25; }
-.cheia .ficha-topo { padding: 48px var(--ficha-x) 0; } .cheia .drawer-body { padding-right: var(--ficha-x); } .cheia .ficha-nome h2 { font-size: var(--text-3xl); }
+.cheia .record-page { flex: 1 1 auto; min-height: 0; height: 100%; } .cheia .record-sub .text-secondary { color: inherit; } .cheia .record-foot span + span { margin-left: 0; }
 /* formulário */
 .ed-campos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-5); }
 .ed-campos .field { max-width: 100%; min-width: 0; } .ed-campos .field-label { display: flex; align-items: center; gap: 2px; }
 .ed-g { width: 100%; } .ed-m { width: calc(40ch + 34px); } .ed-p { width: calc(24ch + 34px); } .ed-n { width: calc(12ch + 34px); }
 .ed-dica { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); color: var(--muted-foreground); }
-@media (max-width: 760px) { .drawer.ficha.cheia[open] { --ficha-x: 24px; left: 0; } .cheia .ficha-nome h2 { font-size: var(--text-xl); } .cheia .ficha-topo { padding-top: 56px; } }
+@media (max-width: 760px) { .drawer.ficha.cheia[open] { left: 0; } .cheia .record-foot .record-pos::before { content: none; } }
 @media (max-width: 520px) { .ficha-dl { grid-template-columns: minmax(96px, 38%) minmax(0, 1fr); } .ficha-botoes .btn { width: 30px; } .ficha-id { flex-wrap: wrap; } .ficha-botoes { order: -1; margin-left: auto; } .ficha-avatar { order: -2; } .ficha-nome { flex-basis: 100%; } .ed-dica { display: none; } }
 .probs { list-style: none; margin: 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
 .prob { display: flex; gap: 10px; align-items: flex-start; font-size: var(--text-sm); line-height: var(--leading-ui); }
@@ -5555,7 +5613,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.27.1'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.28.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -6595,7 +6653,27 @@ function htmlGaveta() {
     : (r.del ? `<div class="alert neutral">${ic(r.mesclada ? 'mesclar' : 'lixo')}<div class="alert-body">${r.mesclada ? 'Esta linha foi mesclada na linha ' + linhaDe(r.mesclada) + ' e não sai na exportação.' : 'Esta linha foi excluída e não sai na exportação.'}</div></div>` : '') + htmlProblemas(r, res) + htmlDados(r, res);
   const parado = fichaAntes === (S.cheia ? 'cheia' : 'gaveta') ? ' parado' : ''; fichaAntes = S.cheia ? 'cheia' : 'gaveta';
   const voltar = S.cheia ? `<button type="button" class="ficha-voltar" data-a="fecharGaveta">${ic('voltar', 14)}<span>${esc({ revisao: 'Revisão', duplicados: 'Duplicados' }[S.tela] || (P.combinado ? MODELOS[S.volta ? S.volta.ent : D.k].titulo : 'Tabela'))}</span></button>` : '';
-  return `${S.cheia ? '' : `<div class="dialog-veil${parado}" data-a="fecharGaveta"></div>`}<dialog class="drawer laika-drawer ficha${S.cheia ? ' cheia' : ''}${parado}"${S.dlg || S.ed ? ' inert' : ''} open${S.cheia ? '' : ' aria-modal="true"'} aria-labelledby="dr-t">
+  const conf = r.del ? `<button type="button" class="btn" data-a="restaurarLinha">${ic('restaurar')}<span>Restaurar linha</span></button>` : `<button type="button" class="btn" id="dr-conf" data-a="conferir" aria-pressed="${!!r.conf}" title="Marca que esta linha já foi revisada, mudando ou não. Alt+Enter marca e abre a próxima">${ic('ok', 14)}<span>Conferida</span></button>`;
+  const abasHtml = valorAberto() ? '' : `<div class="tabs ficha-abas" role="tablist" aria-label="Seções da linha">${abas.map(([k, n, q]) => `<button type="button" role="tab" class="tab" id="aba-${k}" data-a="abaFicha" data-k="${k}" aria-selected="${S.aba === k}">${n}${q != null ? `<span class="nav-count">${fmtInt(q)}</span>` : ''}</button>`).join('')}</div>`;
+  if (S.cheia) {
+    // Página inteira: componente Registro em página inteira do Grin (3.38). A linha do arquivo fica no rodapé; o número de pessoas já está na aba Pessoas
+    const b18 = (a, icone, rot, extra = '') => btn(a, icone, rot, extra, 18), pos = lista ? `<b>${fmtInt((idx >= 0 ? idx : S.gavetaIdx) + 1)}</b> de ${fmtInt(lista.length)}` : '';
+    const nav18 = lista ? b18('moverGaveta', 'cima', 'Linha anterior (Alt+↑)', ` data-d="-1"${idx > 0 || (idx < 0 && S.gavetaIdx > 0) ? '' : ' disabled'}`) + b18('moverGaveta', 'baixo', 'Próxima linha (Alt+↓)', ` data-d="1"${(idx >= 0 ? idx + 1 : S.gavetaIdx) < lista.length ? '' : ' disabled'}`) + '<span class="divider-v" aria-hidden="true"></span>' : '';
+    const porte = emp && g('porte') ? `<dl class="record-meta"><dt>Porte</dt><dd>${esc([g('porte'), g('porte_ano')].filter(Boolean).join(' · '))}</dd></dl>` : '';
+    return `<dialog class="drawer laika-drawer ficha cheia${parado}"${S.dlg || S.ed ? ' inert' : ''} open aria-labelledby="dr-t"><div class="record-page">
+    <header class="record-bar"><button type="button" class="record-back" data-a="fecharGaveta">${ic('voltar', 18)}<span>${esc({ revisao: 'Revisão', duplicados: 'Duplicados' }[S.tela] || (P.combinado ? MODELOS[S.volta ? S.volta.ent : D.k].titulo : 'Tabela'))}</span></button>
+      <div class="record-tools">${pos ? `<span class="record-pos">${pos}</span>` : ''}${nav18}<button type="button" class="btn ghost icon" id="dr-mais" data-a="menuFicha" data-pop-anchor aria-haspopup="menu" aria-expanded="${!!(S.pop && S.pop.tipo === 'ficha')}" aria-label="Mais ações" title="Mais ações">${ICONE_MAIS}</button><button type="button" class="btn ghost icon record-collapse" data-a="fichaCheia" aria-label="Voltar ao painel" title="Voltar ao painel">${ic('reduzir', 18)}</button>${b18('fecharGaveta', 'x', 'Fechar (Esc)', ' id="dr-fechar"')}</div></header>
+    <div class="record-scroll" data-scroll="gaveta">
+      <section class="record-head" aria-labelledby="dr-t"><div class="record-id"><span class="avatar lg brand${emp ? ' square' : ''}" aria-hidden="true">${esc(iniciais(titulo))}</span>
+        <div class="record-name"><div class="record-title"><h2 id="dr-t">${esc(titulo)}</h2><span class="record-badges">${selos}</span></div>${sub.map(x => `<div class="record-sub ficha-sub">${x}</div>`).join('')}</div></div>
+        <div class="record-side">${porte}${conf}</div></section>
+      ${abasHtml ? `<div class="record-tabs">${abasHtml}</div>` : ''}
+      <div class="record-body"><div class="ficha-corpo">${corpo}</div></div>
+    </div>
+    <footer class="record-foot"><span>Linha ${fmtInt(r.linha)} do arquivo</span>${lista ? `<span class="record-keys">· Alt+↑ ↓ muda de linha</span><span class="record-pos">· ${pos}</span>` : ''}</footer>
+  </div></dialog>${htmlEditor(r, res)}`;
+  }
+  return `<div class="dialog-veil${parado}" data-a="fecharGaveta"></div><dialog class="drawer laika-drawer ficha${S.cheia ? ' cheia' : ''}${parado}"${S.dlg || S.ed ? ' inert' : ''} open${S.cheia ? '' : ' aria-modal="true"'} aria-labelledby="dr-t">
     <div class="ficha-topo"><div class="ficha-id"><div class="ficha-avatar${emp ? ' quadrado' : ''}" aria-hidden="true">${esc(iniciais(titulo))}</div>
       <div class="ficha-nome">${voltar}<div class="row"><h2 id="dr-t">${esc(titulo)}</h2>${selos}</div>${sub.map(x => `<div class="ficha-sub">${x}</div>`).join('')}</div>
       <div class="ficha-botoes"><button type="button" class="btn ghost icon" id="dr-mais" data-a="menuFicha" data-pop-anchor aria-haspopup="menu" aria-expanded="${!!(S.pop && S.pop.tipo === 'ficha')}" aria-label="Mais ações" title="Mais ações">${ICONE_MAIS}</button>${nav}${btn('fichaCheia', S.cheia ? 'reduzir' : 'ampliar', S.cheia ? 'Voltar ao painel' : 'Abrir em página inteira')}${btn('fecharGaveta', 'x', 'Fechar (Esc)', ' id="dr-fechar"', 16)}</div></div>

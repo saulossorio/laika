@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.28.0] - 2026-12-20
+
+### Mudado
+- Grin 3.38. A ficha em página inteira usa o componente Registro em página inteira: barra com a volta à lista, a posição com as setas e as ações; avatar de 56 px ao lado do nome, selos e linha de contexto; Conferida à direita; abas e conteúdo na mesma margem. A linha do arquivo passa para o rodapé, e o número de pessoas da empresa fica só na aba Pessoas. O painel lateral não muda.
+
 ## [1.27.1] - 2026-12-20
 
 ### Mudado
