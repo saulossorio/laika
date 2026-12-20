@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.19.2] - 2026-12-19
+
+### Corrigido
+- Grin 3.32. O clique no título marca a coluna sem mudar para a última página.
+
 ## [1.19.1] - 2026-12-19
 
 ### Alterado

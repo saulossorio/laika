@@ -51,7 +51,7 @@ Na planilha, a coluna CNAE principal indica o segmento quando ele falta (Preench
 
 | Caminho | O que é |
 |---|---|
-| `index.html` | O Laika inteiro: o Grin 3.31 (estilos e scripts, copiados da release), os segmentos (`<script id="segmentos">`), as regras (`<script id="regras">`) e a tela |
+| `index.html` | O Laika inteiro: o Grin 3.32 (estilos e scripts, copiados da release), os segmentos (`<script id="segmentos">`), as regras (`<script id="regras">`) e a tela |
 | `docs/regras.md` | Todas as regras, agrupadas por severidade |
 | `docs/formato-sirius.md` | Como é o relatório do Sirius e como o Laika o lê |
 | `docs/decisoes.md` | Por que o Laika é assim, e de onde vêm os IDs (`RN-*`, `D-*`) |
