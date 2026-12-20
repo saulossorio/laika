@@ -2,6 +2,16 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.25.0] - 2026-12-20
+
+### Corrigido
+- Na gaveta de uma empresa, um dado financeiro abre na própria gaveta, com os campos e os problemas dele. Antes, o clique fechava a gaveta e ia para Pessoas. Fechar o valor volta para a empresa, e as setas percorrem os valores dela. No Histórico, a linha de um dado financeiro abre do mesmo jeito.
+- A contagem da Revisão na barra lateral é a soma dos críticos de Pessoas e Empresas, e a de cada aba é o número de linhas da lista, com as de Observação. Antes, a barra somava problemas que nenhuma tela mostrava, e as abas deixavam as Observações de fora.
+- Nos Duplicados, Não são duplicados e Comparar e mesclar ficam juntos, à direita. Em janelas estreitas, o segundo descia sozinho para a esquerda.
+
+### Mudado
+- Os problemas dos dados financeiros aparecem na linha da empresa, na Revisão, em Empresas e na visão geral, com o botão Abrir valor.
+
 ## [1.24.1] - 2026-12-20
 
 ### Corrigido

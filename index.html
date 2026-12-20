@@ -4305,6 +4305,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .dups { flex: 1 1 auto; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 12px; padding: 4px max(var(--gutter), calc((100% - var(--size-content)) / 2)) 24px; } /* rolagem na largura toda, conteúdo na largura do cabeçalho */
 .dcard { flex: 0 0 auto; overflow: hidden; }
 .dcard-h { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--table-head); }
+.dcard-acts { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; } /* sem espaço na linha, os dois botões descem juntos */
 .dcard-b { overflow-x: auto; }
 .dcard-b .table td { max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
 .hlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
@@ -5477,7 +5478,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.24.1'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.25.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5585,7 +5586,8 @@ function depoisDeMudar(feitas, nd) {
     if (rel.size) for (const r of P.t.pessoas.rows) if (rel.has(r.emp)) ids.pessoas.add(r.id);
   }
   if (P.combinado && (ids.pessoas.size || ids.empresas.size)) for (const id of contarPessoas()) ids.empresas.add(id); // coluna Pessoas
-  for (const k in P.t) if (ids[k].size || (nd && nd.t === k)) analisarTabela(k, ids[k]);
+  const mudou = k => ids[k].size || (nd && nd.t === k);
+  for (const k of ordemAnalise()) if (mudou(k) || (k === 'empresas' && P.t.financeiro && mudou('financeiro'))) analisarTabela(k, ids[k]);
   salvarDepois(); render();
 }
 const temEdicoes = () => !!P && (S.hist.length > 0 || Object.values(P.t).some(T => T.rows.some(r => r.del || r.conf || Object.keys(r.o).length)));
@@ -5639,13 +5641,25 @@ let versao = 0;
 const cache = k => CACHE[k] || (CACHE[k] = { base: new Map(), palheiro: new Map(), A: null });
 function usar(k) { const c = cache(k); D = P.t[k]; BASE = c.base; PALHEIRO = c.palheiro; A = c.A; } // troca a tabela em uso
 function analisarTabela(k, ids) { const atual = D && D.k; usar(k); analisar(ids); if (atual && atual !== k && P.t[atual]) usar(atual); }
-function analisarTudo() { for (const k in CACHE) delete CACHE[k]; for (const k in P.t) { usar(k); analisar(); } usar(S.ent); }
+const ordemAnalise = () => Object.keys(P.t).sort((a, b) => (a === 'empresas') - (b === 'empresas')); // Empresas por último: a linha dela recebe os problemas dos dados financeiros
+function analisarTudo() { for (const k in CACHE) delete CACHE[k]; for (const k of ordemAnalise()) { usar(k); analisar(); } usar(S.ent); }
+/* Dados financeiros não têm tela própria: cada problema de um valor aparece na linha da empresa, com o botão que abre o valor */
+function problemasFinanceiros() {
+  const m = new Map(); if (!P.combinado || D.k !== 'empresas' || !P.t.financeiro) return m;
+  for (const f of P.t.financeiro.rows) {
+    const x = !f.del && f.emp && resDe(f); if (!x || !x.probs.length) continue;
+    const qual = [f.v.metrica, f.v.ano].map(v => String(v ?? '').trim()).filter(Boolean).join(' ') || 'Valor';
+    const l = m.get(f.emp) || []; m.set(f.emp, l);
+    for (const p of x.probs) l.push({ tipo: 'financeiro', nivel: p.nivel, rotulo: p.rotulo, col: null, texto: qual + ': ' + p.texto, fin: f.id });
+  }
+  return m;
+}
 function analisar(ids) {
   versao++;
   if (!ids) BASE.clear(); else for (const id of ids) BASE.delete(id);
   const vivas = D.rows.filter(r => !r.del);
   for (const r of vivas) if (!BASE.has(r.id)) BASE.set(r.id, verificarLinha(r));
-  const dup = duplicados(vivas);
+  const dup = duplicados(vivas), fins = problemasFinanceiros();
   const res = new Map(), cont = { critico: 0, atencao: 0, info: 0 }, tipos = new Map(), colCont = {};
   let comProblema = 0;
   for (const r of vivas) {
@@ -5658,6 +5672,7 @@ function analisar(ids) {
       const c = cells[g.col] ? { nivel: cells[g.col].nivel, msgs: cells[g.col].msgs.slice() } : { nivel: null, msgs: [] };
       c.msgs.push(texto); c.nivel = maior(c.nivel, g.nivel); cells[g.col] = c;
     }
+    probs.push(...(fins.get(r.id) || []));
     let nivel = null; for (const p of probs) nivel = maior(nivel, p.nivel);
     res.set(r.id, { nivel, probs, cells });
     if (nivel) { cont[nivel]++; if (RANK[nivel] >= 2) comProblema++; } // Info é só nota: não conta como problema
@@ -5827,7 +5842,7 @@ let quadro = 0, apertado = 0, adiado = false;
 function render() { if (apertado && Date.now() - apertado < 1500) { adiado = true; return; } if (!quadro) quadro = requestAnimationFrame(() => { quadro = 0; draw(); }); }
 let dlgAberto = null; // o diálogo do último desenho: um diálogo novo recebe o foco (Grin: primeiro campo, senão o primeiro botão do rodapé)
 function draw() {
-  const tk = S.tela + '|' + S.ent, nova = tk !== draw.ultima, antes = draw.ultima; draw.ultima = tk;
+  const tk = S.tela + '|' + (S.volta ? S.volta.ent : S.ent), nova = tk !== draw.ultima, antes = draw.ultima; draw.ultima = tk;
   if (nova && antes !== undefined && document.getElementById('principal')) Grin.swapView(() => pintar(true)); // troca de tela: movimento do Grin (sem movimento com "reduzir movimento")
   else pintar(nova);
 }
@@ -5836,11 +5851,12 @@ function pintar(nova) {
   const foco = ae && ae.id ? { id: ae.id, v: ae.value, v0: ae.getAttribute('data-v0'), s: ae.selectionStart, e: ae.selectionEnd } : null;
   const rolagem = [...document.querySelectorAll('[data-scroll]')].map(el => [el.dataset.scroll, el.scrollTop, el.scrollLeft]);
   $('#app').dataset.density = S.densidade === 'compacta' ? 'compact' : 'comfortable';
-  if (P && P.combinado && S.ent === 'financeiro') trocarEnt('pessoas'); // Dados financeiros saiu da navegação (06/12/2026)
+  if (P && P.combinado && S.ent === 'financeiro' && !valorAberto()) trocarEnt(S.volta ? S.volta.ent : 'pessoas'); // Dados financeiros saiu da navegação (06/12/2026): só a gaveta de um valor usa a tabela
   $('#app').innerHTML = htmlApp();
   if (nova && !matchMedia('(prefers-reduced-motion: reduce)').matches) $('#principal')?.classList.add('entra'); // as roscas da visão geral se desenham uma vez por entrada
   for (const [k, t, l] of rolagem) { const el = document.querySelector('[data-scroll="' + k + '"]'); if (el) { el.scrollTop = S.topo && (k === 'tabela' || k === 'dups') ? 0 : t; el.scrollLeft = l; } }
   S.topo = false;
+  if (S.rolGaveta != null) { const g = document.querySelector('[data-scroll="gaveta"]'); if (g) g.scrollTop = S.rolGaveta; S.rolGaveta = null; }
   if (S.foco) { const el = document.getElementById(S.foco); S.foco = null; if (el) { el.focus(); if (el.select && el.type === 'text') el.select(); } }
   else if (foco) {
     const el = document.getElementById(foco.id);
@@ -5856,9 +5872,28 @@ function pintar(nova) {
   const pt = document.getElementById('pn-todos'); if (pt) pt.indeterminate = pt.dataset.ind === '1';
   if (S.tela === 'ajuda') marcarIndice(); else if (ioIndice) { ioIndice.disconnect(); ioIndice = null; }
 }
+/* Um valor financeiro abre na gaveta por cima da tela em que a empresa estava. S.volta guarda essa tela (tabela, linha e
+   rolagem da gaveta): noFundo() a desenha com a tabela dela, e fechar o valor volta para a empresa. */
+const valorAberto = () => !!(S.volta && S.gaveta && S.ent === 'financeiro');
+function noFundo(desenhar) {
+  if (!valorAberto()) return desenhar();
+  const { volta, gaveta, pop, trocando } = S;
+  trocarEnt(volta.ent); S.gaveta = volta.gaveta;
+  try { return desenhar(); } finally { trocarEnt('financeiro'); Object.assign(S, { volta, gaveta, pop, trocando }); }
+}
+function abrirValor(id) {
+  const volta = { ent: S.ent, gaveta: S.gaveta, idx: S.gavetaIdx, rol: document.querySelector('[data-scroll="gaveta"]')?.scrollTop || 0 };
+  trocarEnt('financeiro'); Object.assign(S, { volta, gaveta: id, foco: 'dr-fechar', rolGaveta: 0 }); render();
+}
+function fecharLinha() {
+  const v = valorAberto() && S.volta; S.gaveta = null; S.trocando = null;
+  if (v) { trocarEnt(v.ent); Object.assign(S, { gaveta: v.gaveta, gavetaIdx: v.idx, foco: 'dr-fechar', rolGaveta: v.rol }); }
+  render();
+}
+const linhasDaGaveta = () => { if (!valorAberto()) return linhasDaVista(); const e = linhaPorId(S.gaveta).emp; return D.rows.filter(r => r.emp === e && !r.del); }; // o valor percorre os valores da mesma empresa
 function htmlApp() {
   const telas = { painel: htmlPainel, inicio: htmlInicio, mapear: htmlMapear, tabela: htmlLista, revisao: htmlLista, duplicados: htmlDuplicados, historico: htmlHistorico, ajuda: htmlAjuda };
-  return `<div class="app"${S.dlg || S.gaveta ? ' inert' : ''}>${htmlLateral()}<div class="app-main"><main class="main view-swap" id="principal">${telas[S.tela]()}</main></div></div>${htmlGaveta()}${htmlDialogo()}${htmlPop()}${htmlAvisos()}${S.carregando ? `<div class="loading-overlay" role="status"><div class="loading-overlay-card"><span class="spinner" aria-hidden="true"></span>${esc(S.carregando)}</div></div>` : ''}`;
+  return `<div class="app"${S.dlg || S.gaveta ? ' inert' : ''}>${noFundo(() => `${htmlLateral()}<div class="app-main"><main class="main view-swap" id="principal">${telas[S.tela]()}</main></div>`)}</div>${htmlGaveta()}${htmlDialogo()}${htmlPop()}${htmlAvisos()}${S.carregando ? `<div class="loading-overlay" role="status"><div class="loading-overlay-card"><span class="spinner" aria-hidden="true"></span>${esc(S.carregando)}</div></div>` : ''}`;
 }
 document.addEventListener('keydown', e => { const l = e.target.closest?.('.app-logo[role="button"]'); if (l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); l.click(); } });
 const MARCA = '<svg viewBox="0 0 102 58.89" aria-hidden="true" focusable="false"><polygon points="0,29.44 34,29.44 17,0"/><polygon points="68,29.44 102,29.44 85,0"/><polygon points="34,29.44 68,29.44 51,58.89"/></svg>'; // três triângulos iguais: orelhas e rosto
@@ -5869,7 +5904,7 @@ function htmlLateral() {
   const cont = (n, dica) => n ? `<span class="count" title="${dica}">${fmtInt(n)}</span>` : '';
   let itens, pe = '';
   if (P && S.tela !== 'mapear') {
-    const soma = f => Object.keys(P.t).reduce((s, k) => s + f(cache(k).A), 0), crit = soma(a => a.cont.critico), grupos = soma(a => a.grupos.length);
+    const soma = f => Object.keys(P.t).filter(k => !P.combinado || k !== 'financeiro').reduce((s, k) => s + f(cache(k).A), 0), crit = soma(a => a.cont.critico), grupos = soma(a => a.grupos.length);
     const qtd = k => { const n = P.t[k].rows.filter(r => !r.del).length; return `<span class="nav-count" title="${plural(n, 'registro', 'registros')}">${fmtInt(n)}</span>`; };
     const tabelas = P.combinado ? nav('tabela', 'Pessoas', 'pessoas', qtd('pessoas'), 'pessoas') + nav('tabela', 'Empresas', 'empresas', qtd('empresas'), 'empresas') : nav('tabela', 'Tabela', 'tabela');
     const nLog = (P.log || []).length;
@@ -6111,7 +6146,7 @@ function htmlAjuda() {
     <p>As regras de cada problema, com exemplos, estão em <a href="https://github.com/saulossorio/laika/blob/main/docs/regras.md" target="_blank" rel="noopener">docs/regras.md</a>.</p>
     ${h2('tabela')}<p>O nome, na primeira coluna, abre a linha na gaveta, como o clique duplo em qualquer célula. O ícone ao lado do título ordena a tabela; Shift+clique soma uma ordenação.</p>
     <p>As células se marcam como numa planilha, também no Histórico. Um clique marca uma célula; arrastar ou Shift+clique marca um retângulo; o título marca a coluna inteira, com todas as linhas dos filtros em uso, inclusive as das outras páginas. Ctrl+C copia as células para colar no Excel ou no Google Planilhas, com os títulos quando a coluna inteira está marcada. O botão direito numa célula abre um menu com abrir a linha, editar o campo e copiar as células marcadas. O pé da tabela mostra o número de células marcadas.</p>
-    ${h2('revisao')}<p>Lista só as linhas com problema, das mais graves para as mais leves e, dentro do nível, na ordem da planilha. Tipos de problema filtra por tipo, com a contagem de linhas de cada um. As ações que resolvem cada problema, e Conferir, que marca a linha como revisada, ficam na gaveta da linha. O nome abre a linha na gaveta, com todos os campos e problemas.</p>
+    ${h2('revisao')}<p>Lista só as linhas com problema, das mais graves para as mais leves e, dentro do nível, na ordem da planilha. Tipos de problema filtra por tipo, com a contagem de linhas de cada um. As ações que resolvem cada problema, e Conferir, que marca a linha como revisada, ficam na gaveta da linha. O nome abre a linha na gaveta, com todos os campos e problemas. Os problemas dos dados financeiros aparecem na linha da empresa, com o botão que abre o valor.</p>
     ${h2('duplicados')}<p>Agrupa as linhas que parecem o mesmo registro. Mesmo e-mail e mesma identificação são duplicados críticos; mesmo LinkedIn, mesmo site, mesmo celular, mesmo nome e nome de empresa semelhante são possíveis duplicados. Comparar e mesclar junta o grupo numa linha só, campo a campo; Não é duplicado tira o aviso daquele par.</p>
     ${h2('historico')}<p>Registra cada alteração, uma linha por célula alterada: data e hora, linha, tabela, ação e o valor antes e depois. A busca e os filtros por tabela e por ação localizam uma alteração; o número da linha abre a gaveta. Exportar histórico gera um XLSX com todas as alterações.</p>
     ${h2('exportacao')}<p>Gera XLSX ou CSV no layout de importação do Canis, com todas as linhas, só as da visualização atual ou só as selecionadas. As opções acrescentam as colunas situação, conferida e avisos, incluem as linhas excluídas e mescladas, destacam as células alteradas e exportam o histórico num arquivo à parte.</p>
@@ -6149,6 +6184,7 @@ document.addEventListener('click', e => { const a = e.target.closest && e.target
 /* Tabela e Revisão: a mesma lista; a Revisão mostra só linhas com problemas e o resumo por tipo */
 const tituloDe = T => MODELOS[T.modelo].titulo || P.nome.replace(/\.[^.]+$/, '');
 const tituloTabela = () => tituloDe(D);
+const naRevisao = a => a.cont.critico + a.cont.atencao + a.cont.info; // as linhas que a Revisão lista, com as de Observação
 function abasEnt(n, dica) { // Revisão e Duplicados no modelo combinado: escolher entre Pessoas e Empresas
   if (!P.combinado) return '';
   // ícone, nome e contagem; Dados financeiros saiu da Revisão e dos Duplicados (pedido do dono do produto, 06/12/2026)
@@ -6167,7 +6203,7 @@ function htmlLista() {
     : [plural(vivas, 'linha', 'linhas'), A.comProblema ? plural(A.comProblema, 'com problema', 'com problemas') : 'nenhum problema', editadas ? plural(editadas, 'editada', 'editadas') : '', excluidas ? plural(excluidas, 'excluída', 'excluídas') : '', conferidas ? plural(conferidas, 'conferida', 'conferidas') + ' de ' + fmtInt(vivas) : ''].filter(Boolean).join(' · ');
   // resumo da Revisão: níveis e tipos de problema, clicáveis (como no protótipo)
   let resumo = '', btnProbs = '', chipsProbs = '';
-  const ents = revisao ? abasEnt(a => a.comProblema, ['registro com problema', 'registros com problemas']) : '';
+  const ents = revisao ? abasEnt(naRevisao, ['linha na Revisão', 'linhas na Revisão']) : '';
   if (revisao && (A.comProblema || A.cont.info || ents)) {
     // cada nível abre um menu de escolha múltipla com os seus tipos de problema (Grin 2.41: filtro por nível)
     const niveis = ['critico', 'atencao', 'info'].filter(n => A.cont[n]).map(n => {
@@ -6219,7 +6255,7 @@ function htmlLista() {
     return `<tr class="${r.del ? 'row-deleted' : ''}${S.gaveta === r.id ? ' row-current' : ''}"${sel ? ' aria-selected="true"' : ''} tabindex="0" data-row="${ini + j}" data-id="${r.id}">${tds}</tr>`;
   }).join('');
   const largura = L2 + vis.reduce((s, c) => s + c.w, 0); // a soma exata: com sobra, as colunas esticam e as fixas andam alguns px antes de prender
-  const vazioTxt = revisao && !A.comProblema ? `<span class="empty-state-icon">${ic('ok', 24)}</span><h3>Nenhum problema encontrado.</h3>` : `<span class="empty-state-icon">${ic('vazio', 24)}</span><h3>Nenhuma linha corresponde aos filtros.</h3>${nCond ? '<div class="row"><button type="button" class="btn" data-a="limparTudo">Limpar filtros</button></div>' : ''}`;
+  const vazioTxt = revisao && !naRevisao(A) ? `<span class="empty-state-icon">${ic('ok', 24)}</span><h3>Nenhum problema encontrado.</h3>` : `<span class="empty-state-icon">${ic('vazio', 24)}</span><h3>Nenhuma linha corresponde aos filtros.</h3>${nCond ? '<div class="row"><button type="button" class="btn" data-a="limparTudo">Limpar filtros</button></div>' : ''}`;
   const banner = todasPag && total > pag.length ? (rows.every(r => S.sel.has(r.id)) ? `<div class="select-all-banner">Todas as ${fmtInt(total)} linhas estão selecionadas. <button type="button" class="link" data-a="limparSel">Limpar seleção</button></div>` : `<div class="select-all-banner">As ${fmtInt(pag.length)} linhas desta página estão selecionadas. <button type="button" class="link" data-a="selTodasVista">Selecionar todas as ${fmtInt(total)}</button></div>`) : '';
   const nSel = S.sel.size, selRows = nSel ? D.rows.filter(r => S.sel.has(r.id)) : [], nVivasSel = selRows.filter(r => !r.del).length;
   const lote = nSel ? `<div class="bulk-bar" role="toolbar" aria-label="Ações em lote"><span class="bulk-bar-count">${plural(nSel, 'selecionada', 'selecionadas')}</span><span class="divider-v"></span>
@@ -6292,7 +6328,7 @@ function cartaoGrupo(g) {
   const motivos = [...g.motivos].sort((a, b) => RANK[b[1]] - RANK[a[1]]).map(([m, n]) => `<span class="badge ${TOM[n]}">${icNivel(n)}${esc(m)}</span>`).join('');
   const dif = Object.fromEntries(cols.map(c => [c.key, new Set(rows.map(r => norm(String(r.v[c.key] ?? '').trim()))).size > 1]));
   const corpo = rows.map(r => `<tr><td class="numeric"><button type="button" class="link" data-a="abrir" data-id="${r.id}" title="Abrir a linha ${r.linha}">${r.linha}</button></td>${cols.map(c => `<td class="${dif[c.key] ? 'cell-diff' : ''}" title="${esc(r.v[c.key] ?? '')}">${esc(r.v[c.key] ?? '')}</td>`).join('')}</tr>`).join('');
-  return `<article class="card dcard"><header class="dcard-h">${motivos}<span class="sub">${plural(rows.length, 'linha', 'linhas')}</span><span class="spacer"></span><button type="button" class="btn" data-a="naoDup" data-ids="${ids}">Não são duplicados</button><button type="button" class="btn primary" data-a="abrirMescla" data-ids="${ids}">${ic('mesclar')}<span>Comparar e mesclar</span></button></header>
+  return `<article class="card dcard"><header class="dcard-h">${motivos}<span class="sub">${plural(rows.length, 'linha', 'linhas')}</span><div class="dcard-acts"><button type="button" class="btn" data-a="naoDup" data-ids="${ids}">Não são duplicados</button><button type="button" class="btn primary" data-a="abrirMescla" data-ids="${ids}">${ic('mesclar')}<span>Comparar e mesclar</span></button></div></header>
     <div class="dcard-b"><table class="table compact"><thead><tr><th>Linha</th>${cols.map(c => `<th>${esc(c.label)}</th>`).join('')}</tr></thead><tbody>${corpo}</tbody></table></div></article>`;
 }
 
@@ -6364,12 +6400,12 @@ function tituloLinha(r) {
 function htmlGaveta() {
   if (!S.gaveta || !D) return '';
   const r = linhaPorId(S.gaveta), res = resDe(r);
-  const lista = S.tela === 'duplicados' ? null : linhasDaVista(), idx = lista ? lista.indexOf(r) : -1;
+  const lista = S.tela === 'duplicados' && !valorAberto() ? null : linhasDaGaveta(), idx = lista ? lista.indexOf(r) : -1;
   if (idx >= 0) S.gavetaIdx = idx;
   const nav = lista ? `<button type="button" class="btn icon" data-a="moverGaveta" data-d="-1" aria-label="Linha anterior" title="Linha anterior (Alt+↑)"${idx > 0 || (idx < 0 && S.gavetaIdx > 0) ? '' : ' disabled'}>${ic('cima')}</button><button type="button" class="btn icon" data-a="moverGaveta" data-d="1" aria-label="Próxima linha" title="Próxima linha (Alt+↓)"${(idx >= 0 ? idx + 1 : S.gavetaIdx) < lista.length ? '' : ' disabled'}>${ic('baixo')}</button>` : '';
   const selo = (r.del ? `<span class="badge">${r.mesclada ? 'Mesclada na linha ' + linhaDe(r.mesclada) : 'Excluída'}</span>` : res && res.nivel ? `<span class="badge ${TOM[res.nivel]}">${icNivel(res.nivel)}${NIVEL[res.nivel]}</span>` : `<span class="badge ok">${ic('ok', 13)}Sem problemas</span>`) + (r.conf && !r.del ? ` <span class="badge ok">${ic('check', 13)}Conferida</span>` : '');
   const probs = res ? res.probs.slice().sort((a, b) => RANK[b.nivel] - RANK[a.nivel]) : [];
-  const listaProbs = probs.length ? `<section><h3 class="overline sec-t">Problemas (${probs.length})</h3><ul class="probs">${probs.map(p => `<li class="prob">${ic({ critico: 'critico', atencao: 'atencao', info: 'info' }[p.nivel], 16, FG[p.nivel])}<div style="min-width:0"><div><b>${esc(p.rotulo)}</b>${p.col ? ` <span class="text-secondary">· ${esc(rotuloCol(p.col))}</span>` : ''}</div><div class="text-secondary">${esc(p.texto)}</div>${p.tipo === 'dup' ? `<div class="acts"><button type="button" class="btn xs primary" data-a="abrirMescla" data-ids="${[r.id, ...p.outros].join(',')}">${ic('mesclar', 14)}Comparar e mesclar</button><button type="button" class="btn xs" data-a="naoDup" data-so="${r.id}" data-ids="${[r.id, ...p.outros].join(',')}">Não é duplicado</button></div>` : ''}${p.tipo === 'multi' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="separarCelula" data-k="${esc(p.col)}">${ic('varinha', 14)}Separar valores</button></div>` : ''}${p.tipo === 'lista' ? `<div class="acts"><button type="button" class="btn xs" data-a="abrirDePara" data-k="${esc(p.col)}">${ic('trocar', 14)}Trocar valores</button></div>` : ''}${p.tipo === 'generoNome' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="generoTrocar">${ic('trocar', 14)}Trocar para ${GENERO_DE[(sexoDoNome(r.v.nome) || {}).sexo] || ''}</button><button type="button" class="btn xs" data-a="generoCerto">${ic('check', 14)}O gênero está certo</button></div>` : ''}${p.tipo === 'relacionamento' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="relTirar">${ic('x', 14)}Tirar da pessoa</button><button type="button" class="btn xs" data-a="relAcrescentar">${ic('empresas', 14)}Acrescentar na empresa</button></div>` : ''}${p.tipo === 'segAntigo' && !r.del ? `<div class="acts">${segmentoAntigo(r.v.segmento) ? `<button type="button" class="btn xs" data-a="segAntigo">${ic('trocar', 14)}Trocar para ${esc(nomeSegmento(segmentoAntigo(r.v.segmento).seg).segmento)}</button>` : ''}<button type="button" class="btn xs" data-a="abrirDePara" data-k="segmento">${ic('trocar', 14)}Trocar valores</button></div>` : ''}${p.tipo === 'segmentoPelaCnae' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="segmentoPelaCnae">${ic('varinha', 14)}Preencher pela CNAE</button></div>` : ''}</div></li>`).join('')}</ul></section>` : '';
+  const listaProbs = probs.length ? `<section><h3 class="overline sec-t">Problemas (${probs.length})</h3><ul class="probs">${probs.map(p => `<li class="prob">${ic({ critico: 'critico', atencao: 'atencao', info: 'info' }[p.nivel], 16, FG[p.nivel])}<div style="min-width:0"><div><b>${esc(p.rotulo)}</b>${p.col ? ` <span class="text-secondary">· ${esc(rotuloCol(p.col))}</span>` : ''}</div><div class="text-secondary">${esc(p.texto)}</div>${p.tipo === 'dup' ? `<div class="acts"><button type="button" class="btn xs primary" data-a="abrirMescla" data-ids="${[r.id, ...p.outros].join(',')}">${ic('mesclar', 14)}Comparar e mesclar</button><button type="button" class="btn xs" data-a="naoDup" data-so="${r.id}" data-ids="${[r.id, ...p.outros].join(',')}">Não é duplicado</button></div>` : ''}${p.tipo === 'financeiro' ? `<div class="acts"><button type="button" class="btn xs" data-a="abrirFinanceiro" data-id="${p.fin}">${ic('abrir', 14)}Abrir valor</button></div>` : ''}${p.tipo === 'multi' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="separarCelula" data-k="${esc(p.col)}">${ic('varinha', 14)}Separar valores</button></div>` : ''}${p.tipo === 'lista' ? `<div class="acts"><button type="button" class="btn xs" data-a="abrirDePara" data-k="${esc(p.col)}">${ic('trocar', 14)}Trocar valores</button></div>` : ''}${p.tipo === 'generoNome' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="generoTrocar">${ic('trocar', 14)}Trocar para ${GENERO_DE[(sexoDoNome(r.v.nome) || {}).sexo] || ''}</button><button type="button" class="btn xs" data-a="generoCerto">${ic('check', 14)}O gênero está certo</button></div>` : ''}${p.tipo === 'relacionamento' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="relTirar">${ic('x', 14)}Tirar da pessoa</button><button type="button" class="btn xs" data-a="relAcrescentar">${ic('empresas', 14)}Acrescentar na empresa</button></div>` : ''}${p.tipo === 'segAntigo' && !r.del ? `<div class="acts">${segmentoAntigo(r.v.segmento) ? `<button type="button" class="btn xs" data-a="segAntigo">${ic('trocar', 14)}Trocar para ${esc(nomeSegmento(segmentoAntigo(r.v.segmento).seg).segmento)}</button>` : ''}<button type="button" class="btn xs" data-a="abrirDePara" data-k="segmento">${ic('trocar', 14)}Trocar valores</button></div>` : ''}${p.tipo === 'segmentoPelaCnae' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="segmentoPelaCnae">${ic('varinha', 14)}Preencher pela CNAE</button></div>` : ''}</div></li>`).join('')}</ul></section>` : '';
   const campos = D.cols.filter(c => !c.derivado && !c.calc && !c.soExport).map(c => { // as colunas copiadas da empresa aparecem no bloco Empresa
     const v = String(r.v[c.key] ?? ''), cel = res && res.cells[c.key], ed = c.key in r.o, id = 'f-' + c.key;
     const escritas = r.var && r.var[c.key] ? `<div class="field-original">Escritas no arquivo: ${r.var[c.key].map((x, i) => `<button type="button" class="btn xs" aria-pressed="${limpo(x) === limpo(v)}" data-a="usarVariante" data-k="${esc(c.key)}" data-i="${i}" title="Usar esta escrita"${r.del ? ' disabled' : ''}>${esc(limpo(x))}</button>`).join('')}</div>` : '';
@@ -6456,7 +6492,7 @@ function planoTabela(k, escopo, o) {
     if (r.del) continue;
     const f = T.modelo === 'livre' ? [] : obrigatoriosVazios(T.modelo, r.v);
     for (const k of f) faltas.set(k, (faltas.get(k) || 0) + 1);
-    if (f.length || ((resDe(r) || {}).probs || []).some(p => p.nivel === 'critico' || p.recusa)) recusadas++;
+    if (f.length || ((resDe(r) || {}).probs || []).some(p => p.tipo !== 'financeiro' && (p.nivel === 'critico' || p.recusa))) recusadas++;
   }
   return { T, rows, cols, cab, nome, recusadas, faltas };
 }
@@ -6657,6 +6693,7 @@ let vistaCel = '', HIST_ROWS = [];
 const COL_HIST = { quando: x => dataHoraSeg(x.em), linha: x => x.linha, tabela: x => x.tabela, acao: x => x.acao, detalhe: x => x.detalhe };
 function prepararCelulas() {
   const t = document.querySelector('#principal table[data-cells]'); if (!t) return;
+  if (valorAberto()) { Grin.setupCells(t.parentElement); return; } // a tela de trás não mudou: a marca fica
   const k = JSON.stringify([t.dataset.cells, S.ent, t.dataset.cells === 'historico' ? S.histF : [S.tela, S.q, S.filtros, S.soProblemas, S.naoConferidas, S.verExcluidas, S.probs, S.ord], [...t.querySelectorAll('th[data-key]')].map(h => h.dataset.key)]);
   if (k !== vistaCel) { vistaCel = k; Grin.clearCells(t); } else Grin.setupCells(t.parentElement);
 }
@@ -6913,7 +6950,7 @@ async function exportarArquivo(o) {
   try {
     for (const [i, p] of planos.entries()) {
       if (i) await new Promise(ok => setTimeout(ok, 700)); // dois downloads seguidos: o intervalo ajuda o navegador a aceitar os dois
-      const dados = p.rows.map(r => [...p.cols.map(c => c.tipo === 'simnao' ? simNaoDe(r.v[c.key]) ?? String(r.v[c.key] ?? '') : String(r.v[c.key] ?? '')), ...(o.situacao ? [situacao(r)] : []), ...(o.conferida ? [r.conf ? 'sim' : ''] : []), ...(o.avisos ? [((resDe(r) || {}).probs || []).map(x => NIVEL[x.nivel] + ': ' + x.texto).join(' | ')] : [])]);
+      const dados = p.rows.map(r => [...p.cols.map(c => c.tipo === 'simnao' ? simNaoDe(r.v[c.key]) ?? String(r.v[c.key] ?? '') : String(r.v[c.key] ?? '')), ...(o.situacao ? [situacao(r)] : []), ...(o.conferida ? [r.conf ? 'sim' : ''] : []), ...(o.avisos ? [((resDe(r) || {}).probs || []).filter(x => x.tipo !== 'financeiro').map(x => NIVEL[x.nivel] + ': ' + x.texto).join(' | ')] : [])]);
       const blob = o.fmt === 'csv' ? new Blob([paraCSV(p.cab, dados, o.sep)], { type: 'text/csv;charset=utf-8' })
         : await paraXLSX(p.cab, dados, tituloDe(p.T) || 'Dados', o.destacar ? p.rows.map(r => p.cols.map(c => c.key in r.o)) : null);
       baixar(blob, p.nome);
@@ -6970,7 +7007,7 @@ function confirmarDlg() {
 function commitAtivo() { const el = document.activeElement; if (el && el.dataset && el.dataset.ch === 'campo') CH.campo(el); }
 function moverGaveta(d) {
   commitAtivo();
-  const lista = linhasDaVista(); if (!lista.length) return;
+  const lista = linhasDaGaveta(); if (!lista.length) return;
   let i = lista.findIndex(r => r.id === S.gaveta);
   if (i < 0) i = Math.min(S.gavetaIdx, lista.length) - (d > 0 ? 1 : 0); // a linha saiu do filtro: segue para a que ocupou o lugar
   const j = Math.max(0, Math.min(lista.length - 1, i + d));
@@ -6986,7 +7023,7 @@ function fecharTabela() {
 function trocarEnt(k) { // troca entre Pessoas e Empresas; busca, filtros, ordem e seleção de cada uma ficam guardados
   if (!P || !P.t[k] || S.ent === k) return;
   const atual = {}; for (const c in VISTA_PADRAO()) atual[c] = S[c];
-  S.vistas[S.ent] = atual;
+  S.vistas[S.ent] = atual; S.volta = null;
   Object.assign(S, S.vistas[k] || VISTA_PADRAO(), { ent: k, gaveta: null, trocando: null, pop: null });
   usar(k);
 }
@@ -7016,12 +7053,12 @@ const AC = { // cliques: data-a="nome"
   logo: () => { S.tela = P && S.tela !== 'mapear' ? 'painel' : (S.tela === 'mapear' ? 'mapear' : 'inicio'); S.gaveta = null; S.pop = null; render(); },
   ir: el => { if (!P) return;
     // Revisão e Duplicados abrem numa tabela que tem o que mostrar: com zero na tabela atual, vão para a primeira que tem
-    const conta = { revisao: a => a.comProblema, duplicados: a => a.grupos.length }[el.dataset.tela];
-    let ent = el.dataset.ent; if (!ent && conta && P.combinado && !conta(cache(S.ent).A)) ent = ordemTabelas().find(k => conta(cache(k).A));
+    const conta = { revisao: naRevisao, duplicados: a => a.grupos.length }[el.dataset.tela];
+    let ent = el.dataset.ent; if (!ent && conta && P.combinado && !conta(cache(S.ent).A)) ent = ordemTabelas().find(k => k !== 'financeiro' && conta(cache(k).A));
     if (ent) trocarEnt(ent); Object.assign(S, { tela: el.dataset.tela, probs: [], pagina: 1, topo: true, gaveta: null, pop: null }); render(); },
   ent: el => { trocarEnt(el.dataset.ent); S.topo = true; render(); },
-  abrirEmpresa: el => { commitAtivo(); trocarEnt('empresas'); Object.assign(S, { tela: 'tabela', gaveta: +el.dataset.id, foco: 'dr-fechar', topo: true }); render(); },
-  abrirFinanceiro: el => { commitAtivo(); trocarEnt('financeiro'); Object.assign(S, { tela: 'tabela', gaveta: +el.dataset.id, foco: 'dr-fechar', topo: true }); render(); },
+  abrirEmpresa: el => { commitAtivo(); if (valorAberto() && S.volta.ent === 'empresas' && S.volta.gaveta === +el.dataset.id) { fecharLinha(); return; } trocarEnt('empresas'); Object.assign(S, { tela: 'tabela', gaveta: +el.dataset.id, foco: 'dr-fechar', topo: true }); render(); },
+  abrirFinanceiro: el => { commitAtivo(); abrirValor(+el.dataset.id); },
   abrirPessoa: el => { commitAtivo(); trocarEnt('pessoas'); Object.assign(S, { tela: 'tabela', gaveta: +el.dataset.id, foco: 'dr-fechar', topo: true }); render(); },
   trocarEmpresa: () => { S.trocando = S.gaveta; S.foco = 'f-$emp'; render(); },
   cancelarTroca: () => { S.trocando = null; render(); },
@@ -7035,8 +7072,8 @@ const AC = { // cliques: data-a="nome"
     commitAtivo();
     const r = linhaPorId(S.gaveta); if (!r || r.del) return;
     if (!r.conf) mudar('Marcar como conferida a linha ' + r.linha, [[r, '$conf', true]]);
-    if (S.tela === 'duplicados') return; // nos Duplicados a gaveta não percorre linhas
-    const lista = linhasDaVista(), i = lista.indexOf(r);
+    if (S.tela === 'duplicados' && !valorAberto()) return; // nos Duplicados a gaveta não percorre linhas
+    const lista = linhasDaGaveta(), i = lista.indexOf(r);
     if (!lista.length) { S.gaveta = null; aviso('Todas as linhas desta visualização estão conferidas.', 'ok'); render(); return; }
     if (i >= 0 && i === lista.length - 1) { aviso('Esta é a última linha desta visualização.'); return; }
     moverGaveta(1);
@@ -7057,7 +7094,11 @@ const AC = { // cliques: data-a="nome"
   verNaoConferidas: el => { trocarEnt(el.dataset.ent); Object.assign(S, { tela: 'tabela', filtros: [], q: '', qIn: '', soProblemas: false, verExcluidas: false, probs: [], naoConferidas: true, pagina: 1, topo: true, gaveta: null, pop: null }); render(); }, // só o filtro de não conferidas: a contagem bate com a do Resumo
   histOrdem: () => { S.histF.asc = !S.histF.asc; S.histPag = 1; render(); },
   histLimpar: () => { S.histF = { q: '', tabela: '', acao: '', asc: S.histF.asc }; S.histPag = 1; render(); },
-  histAbrir: el => { trocarEnt(el.dataset.ent); S.tela = 'tabela'; S.gaveta = +el.dataset.id; render(); },
+  histAbrir: el => {
+    const id = +el.dataset.id; S.tela = 'tabela';
+    if (P.combinado && el.dataset.ent === 'financeiro') { trocarEnt('empresas'); S.gaveta = linhaEm('financeiro', id).emp; abrirValor(id); return; } // o valor abre sobre a empresa dele
+    trocarEnt(el.dataset.ent); S.gaveta = id; render();
+  },
   histPagina: el => { S.histPag += +el.dataset.d; S.topo = true; render(); },
   exportarHistorico: async () => { try { const nome = await exportarHistorico(); aviso('Arquivo gerado: ' + nome + '.', 'ok'); } catch (e) { console.error(e); aviso('Não foi possível gerar o arquivo.', 'critico'); } },
   abrirDePara: el => abrirDePara(el.dataset.k),
@@ -7128,7 +7169,7 @@ const AC = { // cliques: data-a="nome"
   ferramentas: () => abrirFerramentas(),
   pagina: el => { S.pagina += +el.dataset.d; S.topo = true; render(); },
   abrir: (el, e) => { const td = e.target.closest('td'); abrirLinha(+el.dataset.id, td && td.dataset.k); },
-  fecharGaveta: () => { S.gaveta = null; S.trocando = null; render(); },
+  fecharGaveta: () => fecharLinha(),
   moverGaveta: el => moverGaveta(+el.dataset.d),
   excluirLinha: () => {
     const r = linhaPorId(S.gaveta), n = P.combinado && D.k === 'empresas' ? P.t.pessoas.rows.filter(p => p.emp === r.id && !p.del).length : 0;
@@ -7230,7 +7271,7 @@ document.addEventListener('mousedown', e => { // fecha o popover ao clicar fora;
 });
 document.addEventListener('keydown', e => {
   const tag = e.target.tagName, digitando = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT', mod = e.ctrlKey || e.metaKey;
-  if (e.key === 'Escape') { if (document.querySelector('.sidebar.open')) return; if (S.pop) S.pop = null; else if (S.dlg) S.dlg = null; else if (S.gaveta) { S.gaveta = null; S.trocando = null; } else return; e.preventDefault(); render(); return; }
+  if (e.key === 'Escape') { if (document.querySelector('.sidebar.open')) return; if (S.pop) S.pop = null; else if (S.dlg) S.dlg = null; else if (S.gaveta) { e.preventDefault(); fecharLinha(); return; } else return; e.preventDefault(); render(); return; }
   if (mod && e.key === 'Enter' && S.dlg) { e.preventDefault(); confirmarDlg(); return; }
   const itemCol = e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.target.closest && e.target.closest('.laika-pop [data-col]');
   if (itemCol) { // Alt e setas no menu Colunas: move a coluna um lugar
