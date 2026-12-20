@@ -4313,20 +4313,60 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .hdet { margin-top: 12px; }
 
 /* Gaveta e diálogos: abertos pelo estado da tela, sem a camada superior do navegador */
-.toasts.desvio { right: calc(min(var(--size-drawer), 100vw - 24px) + 36px); }
-.fields { padding: 4px 16px; }
-.field-row .textarea { min-height: 0; }
-.field-label .origem { display: block; margin-top: 2px; font-size: var(--text-xs); line-height: 1.35; color: var(--muted-foreground); }
-.vinc + .fields { margin-top: 12px; }
-.field-row .field-original { flex-wrap: wrap; margin-top: 4px; }
-.probs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.toasts.desvio { right: auto; left: 24px; }
+/* Ficha da linha: as medidas da ficha do Canis (860 px; formulário de 480 px por cima) */
+.ficha { --ficha-x: 24px; width: min(860px, calc(100vw - 24px)); overflow: hidden; }
+.parado, .drawer[open].parado { animation: none; } /* já estava aberta: o desenho não repete a entrada */
+.ficha-topo { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 0 var(--ficha-x); border-bottom: 1px solid var(--border-soft); }
+.ficha-id { display: flex; align-items: flex-start; gap: 14px; }
+.ficha-avatar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--brand-border); border-radius: var(--radius-pill); background: var(--brand-bg); color: var(--brand-fg); font-size: .9375rem; font-weight: var(--weight-semibold); }
+.ficha-avatar.quadrado { border-radius: var(--radius-md); }
+.ficha-nome { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.ficha-nome h2 { margin: 0; font-size: var(--text-xl); overflow-wrap: anywhere; }
+.ficha-sub { font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; }
+.ficha-botoes { flex: none; display: flex; align-items: center; gap: 2px; }
+.ficha-botoes svg, .ficha-barra .btn svg, .ficha-cab .btn svg { width: 14px; height: 14px; } #dr-fechar svg { width: 16px; height: 16px; } #dr-mais svg, .ficha-botoes [data-a="moverGaveta"] svg { width: 18px; height: 18px; }
+.ficha-sub .link-ficha { min-height: 24px; }
+.ficha-barra { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+.ficha-metas { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-left: 6px; font-size: .8125rem; color: var(--muted-foreground); }
+.ficha-meta { display: inline-flex; align-items: center; gap: 6px; } .ficha-meta .v { color: var(--foreground); font-variant-numeric: tabular-nums; }
+.ficha-abas { margin-top: 12px; }
+.ficha .help-button { height: 20px; } .ficha .help-button svg, .laika-editor .help-button svg { width: 14px; height: 14px; }
+.ficha .drawer-body { padding: 20px 24px 24px var(--ficha-x); }
+.ficha-corpo { display: flex; flex-direction: column; gap: 20px; }
+.ficha-sec { display: flex; flex-direction: column; gap: 8px; min-width: 0; } .ficha-sec h3 { margin: 0; }
+.ficha-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; } .ficha-cab .btn { color: var(--muted-foreground); }
+.ficha-dl { display: grid; grid-template-columns: minmax(140px, 210px) minmax(0, 1fr); gap: 10px 16px; margin: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-md); }
+.ficha-dl dt { display: flex; align-items: flex-start; gap: 2px; padding-top: 1px; font-size: .8125rem; color: var(--muted-foreground); }
+.ficha-dl dd { margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: .875rem; }
+.ficha-dl .valor { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; white-space: pre-line; }
+.nota { font-size: .75rem; color: var(--muted-foreground); overflow-wrap: anywhere; } .nota .link { font-size: inherit; }
+.link-ficha { padding: 0; border: 0; background: none; color: var(--link); font: inherit; font-weight: var(--weight-medium); text-align: left; cursor: pointer; } .link-ficha:hover { text-decoration: underline; }
+.table td .link-ficha { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; vertical-align: bottom; }
+.ficha-pe { flex: none; padding: 16px 24px 16px var(--ficha-x); border-top: 1px solid var(--border-soft); font-size: var(--text-sm); line-height: 20px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.ficha-voltar { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; min-height: 24px; padding: 0; border: 0; background: none; color: var(--muted-foreground); font: inherit; font-size: .8125rem; cursor: pointer; } .ficha-voltar:hover { color: var(--foreground); }
+.ficha-tab td { white-space: normal; height: auto; padding-block: 8px; vertical-align: top; } .ficha-tab td:nth-child(6):not(:last-child) { white-space: nowrap; } .ficha-acoes { display: flex; justify-content: flex-end; gap: 2px; }
+.ficha-metricas { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+.ficha-metrica { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; font-size: var(--text-sm); } .ficha-metrica b { font-size: var(--text-base); }
+.ficha-dia { font-size: .75rem; font-weight: var(--weight-semibold); color: var(--muted-foreground); }
+.ficha-hist { list-style: none; margin: 0; padding: 0 0 0 12px; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
+.ficha-hist li { display: flex; flex-direction: column; gap: 2px; padding-left: 10px; font-size: .8125rem; color: var(--muted-foreground); overflow-wrap: anywhere; } .ficha-hist b { font-size: .875rem; color: var(--foreground); } .ficha-hist .text-mono { font-size: .75rem; }
+/* página inteira: começa onde a barra lateral termina */
+.drawer.ficha.cheia[open] { --ficha-x: max(56px, calc((100% - var(--size-content)) / 2)); inset: 0 0 0 var(--size-sidebar); z-index: 20; width: auto; border: 0; border-radius: 0; box-shadow: none; background: var(--background); }
+.app:has(.sidebar.collapsed) ~ .drawer.ficha.cheia[open] { left: var(--size-sidebar-collapsed); }
+.app:has(~ .cheia) .sidebar { z-index: 25; }
+.cheia .ficha-topo { padding: 48px var(--ficha-x) 0; } .cheia .drawer-body { padding-right: var(--ficha-x); } .cheia .ficha-nome h2 { font-size: var(--text-3xl); }
+/* formulário */
+.ed-campos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-5); }
+.ed-campos .field { max-width: 100%; min-width: 0; } .ed-campos .field-label { display: flex; align-items: center; gap: 2px; }
+.ed-g { width: 100%; } .ed-m { width: calc(40ch + 34px); } .ed-p { width: calc(24ch + 34px); } .ed-n { width: calc(12ch + 34px); }
+.ed-dica { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); color: var(--muted-foreground); }
+@media (max-width: 760px) { .drawer.ficha.cheia[open] { --ficha-x: 24px; left: 0; } .cheia .ficha-nome h2 { font-size: var(--text-xl); } .cheia .ficha-topo { padding-top: 56px; } }
+@media (max-width: 520px) { .ficha-dl { grid-template-columns: minmax(96px, 38%) minmax(0, 1fr); } .ficha-botoes .btn { width: 30px; } .ficha-id { flex-wrap: wrap; } .ficha-botoes { order: -1; margin-left: auto; } .ficha-avatar { order: -2; } .ficha-nome { flex-basis: 100%; } .ed-dica { display: none; } }
+.probs { list-style: none; margin: 0; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
 .prob { display: flex; gap: 10px; align-items: flex-start; font-size: var(--text-sm); line-height: var(--leading-ui); }
-.prob > svg { margin-top: 2px; }
+.prob-icone { display: inline-flex; margin-top: 2px; }
 .acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-.vinc { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; font-size: var(--text-sm); }
-.pessoas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; font-size: var(--text-sm); }
-.pessoas li { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.pessoas li .text-secondary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .flabel { display: block; margin-bottom: 8px; }
 .prev { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: var(--text-sm); }
 .prev li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -4366,7 +4406,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .laika-pop .menu-header.crit { color: var(--crit-fg); } .laika-pop .menu-header.warn { color: var(--warn-fg); } .laika-pop .menu-header.info { color: var(--info-fg); }
 .laika-pop .menu-header.row { flex-wrap: nowrap; padding: 4px 6px; color: var(--foreground); }
 .laika-pop .input, .laika-pop .select { flex-shrink: 0; }
-.menu-list { display: flex; flex-direction: column; gap: 2px; min-height: 0; max-height: 320px; overflow: auto; }
+.menu-list { display: flex; flex-direction: column; gap: 2px; min-height: 0; max-height: 320px; overflow: hidden auto; }
 .menu-hint { margin-left: auto; font-size: var(--text-xs); color: var(--muted-foreground); white-space: nowrap; }
 </style>
 </head>
@@ -5220,9 +5260,9 @@ const MODELOS = {
 const TELA = {
   pessoas: {
     ordem: ['nome', 'sobrenome', 'empresa_nome', 'cargo', 'tipo_cargo', 'nivel', 'email', 'celular', 'telefone_comercial', 'linkedin', 'empresa_pais', 'empresa_identificacao_tipo', 'empresa_identificacao', 'empresa_codigo', 'afiliacao', 'relacionamento', 'idioma', 'alcance', 'genero', 'resumo', 'status', 'motivo_status', 'codigo'],
-    blocos: [['Identificação', ['nome', 'sobrenome', 'genero', 'idioma', 'alcance']], ['Contato', ['email', 'telefone_comercial', 'celular', 'linkedin']], ['Afiliação', ['relacionamento', 'afiliacao', 'empresa_nome', 'empresa_pais', 'empresa_identificacao_tipo', 'empresa_identificacao', 'empresa_codigo', 'cargo', 'tipo_cargo', 'nivel']], ['Resumo', ['resumo']], ['Registro', ['codigo', 'status', 'motivo_status']]],
+    blocos: [['Identificação', ['nome', 'sobrenome', 'genero', 'idioma', 'alcance']], ['Contato', ['email', 'telefone_comercial', 'celular', 'linkedin']], ['Afiliação', ['afiliacao', 'empresa_nome', 'empresa_pais', 'empresa_identificacao_tipo', 'empresa_identificacao', 'empresa_codigo', 'cargo', 'tipo_cargo', 'relacionamento', 'nivel']], ['Resumo', ['resumo']], ['Registro', ['codigo', 'status', 'motivo_status']]],
     vazias: ['sobrenome', 'tipo_cargo', 'nivel', 'celular', 'telefone_comercial', 'linkedin', 'relacionamento', 'idioma', 'alcance', 'genero', 'resumo'],
-    aVista: ['sobrenome', 'tipo_cargo', 'nivel'],
+    aVista: ['tipo_cargo', 'nivel'],
   },
   empresas: {
     ordem: ['nome_comercial', 'razao_social', 'pais', 'identificacao_tipo', 'identificacao', 'segmento', 'subsegmento', 'tipo_relacionamento', 'qtd_pessoas', 'cidade', 'uf_estado', 'porte', 'porte_ano', 'site', 'telefone', 'cnae', 'linkedin', 'dominios_email', 'cep', 'logradouro', 'numero', 'complemento', 'bairro', 'nao_divulga_financeiro', 'descricao', 'resumo', 'identificacao_status', 'motivo_sem_identificacao', 'status', 'motivo_status', 'codigo'],
@@ -5243,6 +5283,7 @@ function completarCampos(T) {
   const t = TELA[T.modelo]; if (!t) return [];
   const novas = t.vazias.filter(k => !T.cols.some(c => c.key === k)).map(k => { const f = MODELOS[T.modelo].campos.find(x => x.key === k); return { ...f, label: rotuloTela(f), novo: true }; });
   for (const c of novas) { T.cols.push(c); for (const l of T.rows) if (!(c.key in l.v)) l.v[c.key] = ''; if (!t.aVista.includes(c.key)) T.ocultas.add(c.key); }
+  if (T.modelo === 'pessoas' && T.cols.some(c => c.key === 'nome') && T.cols.some(c => c.key === 'sobrenome')) T.ocultas.add('sobrenome'); // o Canis mostra o nome completo em Nome
   T.escondidas = [...T.ocultas];
   return novas;
 }
@@ -5506,7 +5547,7 @@ const VISTA_PADRAO = () => ({ q: '', qIn: '', filtros: [], soProblemas: false, n
 const S = { // estado da tela
   tela: 'inicio', imp: null, carregando: '', sessao: null, salvo: '', arrastando: false, ent: 'tabela', vistas: {}, ...VISTA_PADRAO(),
   tamanho: +(lerLS('laika-tamanho') || 50), densidade: lerLS('laika-densidade') || 'compacta',
-  gaveta: null, gavetaIdx: 0, trocando: null, pop: null, dlg: null, toasts: [], foco: null, topo: false, hist: [], refazer: [],
+  gaveta: null, gavetaIdx: 0, ed: null, aba: 'dados', cheia: false, pop: null, dlg: null, toasts: [], foco: null, topo: false, hist: [], refazer: [],
   histAberto: new Set(), histPag: 1, // tela Histórico: registros abertos e página
 };
 let P = null;  // tabelas carregadas: { nome, planilha, combinado, t: { tabela } ou { pessoas, empresas }, log: histórico de alterações }
@@ -5514,7 +5555,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.26.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.27.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5563,7 +5604,7 @@ function mudar(rotulo, lista, nd) {
   const feitas = [];
   for (const [r, k, nv] of lista) { const ov = valor(r, k); if (ov === nv) continue; definir(r, k, nv); feitas.push([r.t, r.id, k, ov, nv]); }
   if (!feitas.length && !nd) return 0;
-  for (const [t, , k, , nv] of feitas) { const T = P.t[t]; if (T.escondidas && T.escondidas.includes(k) && !vazio(nv)) { T.ocultas.delete(k); T.escondidas = T.escondidas.filter(x => x !== k); } } // o campo vazio do Canis entra na tabela ao ganhar valor
+  for (const [t, , k, , nv] of feitas) { const T = P.t[t]; if (k !== 'sobrenome' && T.escondidas && T.escondidas.includes(k) && !vazio(nv)) { T.ocultas.delete(k); T.escondidas = T.escondidas.filter(x => x !== k); } } // o campo vazio do Canis entra na tabela ao ganhar valor
   S.hist.push({ rotulo, feitas, nd }); if (S.hist.length > 300) S.hist.shift(); S.refazer = [];
   registrar(rotulo, feitas, nd);
   depoisDeMudar(feitas, nd);
@@ -5914,23 +5955,23 @@ function pintar(nova) {
 const valorAberto = () => !!(S.volta && S.gaveta && S.ent === 'financeiro');
 function noFundo(desenhar) {
   if (!valorAberto()) return desenhar();
-  const { volta, gaveta, pop, trocando } = S;
+  const { volta, gaveta, pop, ed, aba, cheia } = S;
   trocarEnt(volta.ent); S.gaveta = volta.gaveta;
-  try { return desenhar(); } finally { trocarEnt('financeiro'); Object.assign(S, { volta, gaveta, pop, trocando }); }
+  try { return desenhar(); } finally { trocarEnt('financeiro'); Object.assign(S, { volta, gaveta, pop, ed, aba, cheia }); }
 }
 function abrirValor(id) {
-  const volta = { ent: S.ent, gaveta: S.gaveta, idx: S.gavetaIdx, rol: document.querySelector('[data-scroll="gaveta"]')?.scrollTop || 0 };
-  trocarEnt('financeiro'); Object.assign(S, { volta, gaveta: id, foco: 'dr-fechar', rolGaveta: 0 }); render();
+  const volta = { ent: S.ent, gaveta: S.gaveta, idx: S.gavetaIdx, aba: S.aba, cheia: S.cheia, rol: document.querySelector('[data-scroll="gaveta"]')?.scrollTop || 0 };
+  trocarEnt('financeiro'); Object.assign(S, { volta, gaveta: id, aba: 'dados', cheia: volta.cheia, foco: 'dr-fechar', rolGaveta: 0 }); render();
 }
 function fecharLinha() {
-  const v = valorAberto() && S.volta; S.gaveta = null; S.trocando = null;
-  if (v) { trocarEnt(v.ent); Object.assign(S, { gaveta: v.gaveta, gavetaIdx: v.idx, foco: 'dr-fechar', rolGaveta: v.rol }); }
+  const v = valorAberto() && S.volta; S.gaveta = null; S.ed = null;
+  if (v) { trocarEnt(v.ent); Object.assign(S, { gaveta: v.gaveta, gavetaIdx: v.idx, aba: v.aba, cheia: v.cheia, foco: 'dr-fechar', rolGaveta: v.rol }); }
   render();
 }
 const linhasDaGaveta = () => { if (!valorAberto()) return linhasDaVista(); const e = linhaPorId(S.gaveta).emp; return D.rows.filter(r => r.emp === e && !r.del); }; // o valor percorre os valores da mesma empresa
 function htmlApp() {
   const telas = { painel: htmlPainel, inicio: htmlInicio, mapear: htmlMapear, tabela: htmlLista, revisao: htmlLista, duplicados: htmlDuplicados, historico: htmlHistorico, ajuda: htmlAjuda };
-  return `<div class="app"${S.dlg || S.gaveta ? ' inert' : ''}>${noFundo(() => `${htmlLateral()}<div class="app-main"><main class="main view-swap" id="principal">${telas[S.tela]()}</main></div>`)}</div>${htmlGaveta()}${htmlDialogo()}${htmlPop()}${htmlAvisos()}${S.carregando ? `<div class="loading-overlay" role="status"><div class="loading-overlay-card"><span class="spinner" aria-hidden="true"></span>${esc(S.carregando)}</div></div>` : ''}`;
+  return `<div class="app"${S.dlg || S.ed || (S.gaveta && !S.cheia) ? ' inert' : ''}>${noFundo(() => `${htmlLateral()}<div class="app-main"${S.gaveta ? ' inert' : ''}><main class="main view-swap" id="principal">${telas[S.tela]()}</main></div>`)}</div>${htmlGaveta()}${htmlDialogo()}${htmlPop()}${htmlAvisos()}${S.carregando ? `<div class="loading-overlay" role="status"><div class="loading-overlay-card"><span class="spinner" aria-hidden="true"></span>${esc(S.carregando)}</div></div>` : ''}`;
 }
 document.addEventListener('keydown', e => { const l = e.target.closest?.('.app-logo[role="button"]'); if (l && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); l.click(); } });
 const MARCA = '<svg viewBox="0 0 102 58.89" aria-hidden="true" focusable="false"><polygon points="0,29.44 34,29.44 17,0"/><polygon points="68,29.44 102,29.44 85,0"/><polygon points="34,29.44 68,29.44 51,58.89"/></svg>'; // três triângulos iguais: orelhas e rosto
@@ -6182,7 +6223,7 @@ function htmlAjuda() {
     ${h2('niveis')}<div class="table-wrap"><table class="table compact"><thead><tr><th>Nível</th><th>Efeito na importação do Canis</th></tr></thead><tbody>${nivel('crit', 'Crítico', 'A linha é recusada.')}${nivel('warn', 'Atenção', 'A linha é importada; o valor está fora do padrão ou indica um possível erro.')}${nivel('info', 'Observação', 'Nenhum. Nota sobre o valor.')}</tbody></table></div>
     <p>As regras de cada problema, com exemplos, estão em <a href="https://github.com/saulossorio/laika/blob/main/docs/regras.md" target="_blank" rel="noopener">docs/regras.md</a>.</p>
     ${h2('tabela')}<p>O nome, na primeira coluna, abre a linha na gaveta, como o clique duplo em qualquer célula. O ícone ao lado do título ordena a tabela; Shift+clique soma uma ordenação.</p>
-    <p>Os campos têm os nomes e a ordem do Canis. O título que a coluna tem no arquivo aparece embaixo do campo, na gaveta. Os campos que o arquivo não tem aparecem vazios e saem na exportação depois de preenchidos.</p>
+    <p>Os campos têm os nomes e a ordem do Canis. A gaveta mostra os dados em leitura, em blocos; o lápis de cada bloco abre o formulário dele, e Salvar alterações grava. O ícone ao lado do campo mostra o título que a coluna tem no arquivo. Os campos que o arquivo não tem aparecem vazios e saem na exportação depois de preenchidos. A gaveta também abre em página inteira.</p>
     <p>As células se marcam como numa planilha, também no Histórico. Um clique marca uma célula; arrastar ou Shift+clique marca um retângulo; o título marca a coluna inteira, com todas as linhas dos filtros em uso, inclusive as das outras páginas. Ctrl+C copia as células para colar no Excel ou no Google Planilhas, com os títulos quando a coluna inteira está marcada. O botão direito numa célula abre um menu com abrir a linha, editar o campo e copiar as células marcadas. O pé da tabela mostra o número de células marcadas.</p>
     ${h2('revisao')}<p>Lista só as linhas com problema, das mais graves para as mais leves e, dentro do nível, na ordem da planilha. Tipos de problema filtra por tipo, com a contagem de linhas de cada um. As ações que resolvem cada problema, e Conferir, que marca a linha como revisada, ficam na gaveta da linha. O nome abre a linha na gaveta, com todos os campos e problemas. Os problemas dos dados financeiros aparecem na linha da empresa, com o botão que abre o valor.</p>
     ${h2('duplicados')}<p>Agrupa as linhas que parecem o mesmo registro. Mesmo e-mail e mesma identificação são duplicados críticos; mesmo LinkedIn, mesmo site, mesmo celular, mesmo nome e nome de empresa semelhante são possíveis duplicados. Comparar e mesclar junta o grupo numa linha só, campo a campo; Não é duplicado tira o aviso daquele par.</p>
@@ -6331,11 +6372,13 @@ function thCol(key, label, w, left, sombra, extra = '') {
 }
 // a primeira coluna abre a linha; nas outras, o clique marca a célula (Grin › Tabela, data-cells)
 function celula(r, c, res, toks, left, ultimaFixa, abre) {
-  const v = String(r.v[c.key] ?? ''), cel = res && res.cells[c.key], ed = c.key in r.o;
+  const junto = c.key === 'nome' && D.modelo === 'pessoas' && D.ocultas.has('sobrenome'); // sem a coluna Sobrenome, Nome mostra o nome completo
+  const v = junto ? [r.v.nome, r.v.sobrenome].map(x => String(x ?? '').trim()).filter(Boolean).join(' ') : String(r.v[c.key] ?? ''), cs = res && junto ? res.cells.sobrenome : null, cn = res && res.cells[c.key];
+  const cel = cs && cn ? { nivel: maior(cn.nivel, cs.nivel), msgs: [...cn.msgs, ...cs.msgs] } : cn || cs, ed = c.key in r.o || (junto && 'sobrenome' in r.o);
   const cls = ['dado']; if (left != null) cls.push('sticky-col'); if (ultimaFixa) cls.push('last'); if (cel) cls.push({ critico: 'cell-crit', atencao: 'cell-warn', info: 'cell-info' }[cel.nivel]); if (ed) cls.push('cell-edited'); if (c.derivado || c.calc) cls.push('cell-derived');
-  const dica = [cel ? cel.msgs.join('\n') : '', ed ? 'Editado. Original: ' + (r.o[c.key] === '' ? '(vazio)' : r.o[c.key]) : '', c.derivado ? (v ? v + '\n' : '') + 'Vem da empresa ligada e muda na própria empresa.' : '', c.calc ? 'Pessoas ligadas a esta empresa. Não sai na exportação.' : ''].filter(Boolean).join('\n') || v;
+  const dica = [cel ? cel.msgs.join('\n') : '', ed ? 'Editado. Original: ' + ((junto ? ['nome', 'sobrenome'].map(k => r.o[k] ?? r.v[k]).filter(Boolean).join(' ') : r.o[c.key]) || '(vazio)') : '', c.derivado ? (v ? v + '\n' : '') + 'Vem da empresa ligada e muda na própria empresa.' : '', c.calc ? 'Pessoas ligadas a esta empresa. Não sai na exportação.' : ''].filter(Boolean).join('\n') || v;
   const txt = v === '' ? (cel && cel.nivel === 'critico' ? '<span class="cell-empty">vazio</span>' : '') : realce(v, toks);
-  const dentro = abre ? `<button type="button" class="link" data-a="abrir" data-id="${r.id}"${v === '' ? ` aria-label="Abrir a linha ${r.linha}"` : ''}>${txt || '<span class="cell-empty">vazio</span>'}</button>` : txt;
+  const dentro = abre ? `<button type="button" class="link" data-a="abrir" data-id="${r.id}"${v === '' ? ` aria-label="Abrir a linha ${r.linha}"` : ''}>${txt || '<span class="cell-empty">vazio</span>'}</button>` : c.derivado && c.key === 'empresa_nome' && r.emp && v ? `<button type="button" class="link-ficha" data-a="abrirEmpresa" data-id="${r.emp}">${txt}</button>` : txt;
   return `<td class="${cls.join(' ')}"${left != null ? ` style="left:${left}px"` : ''} data-k="${esc(c.key)}" data-value="${esc(v)}" title="${esc(dica)}">${dentro}</td>`;
 }
 const rotuloCampoFiltro = k => ({ $saude: 'Saúde', $problema: 'Problema', $situacao: 'Situação', $conf: 'Conferência' })[k] || rotuloCol(k);
@@ -6435,75 +6478,194 @@ function tituloLinha(r) {
   if (D.modelo === 'financeiro') return [g('metrica'), g('ano')].filter(Boolean).join(' ') + (g('empresa_nome') ? ' · ' + g('empresa_nome') : '');
   const c = D.cols.find(x => x.tipo === 'nome' || x.tipo === 'empresa') || D.cols[0]; return c ? g(c.key) : '';
 }
+/* Ficha da linha: a mesma do Canis (canis-records.js). Os dados aparecem em leitura, em blocos; o lápiz de cada bloco
+   abre o formulário dele por cima (S.ed), e só Salvar alterações muda os dados. S.aba: a aba aberta; S.cheia: página inteira. */
+const ABA_FIN = () => P.combinado && P.t.financeiro;
+const iniciais = t => { const p = limpo(t).split(' ').filter(x => /[\p{L}\d]/u.test(x)); return ((p[0] || '')[0] || '?').toUpperCase() + (p.length > 1 ? p[p.length - 1][0].toUpperCase() : ''); };
+const ICONES_FICHA = { ampliar: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>', reduzir: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>' }; // os do Canis
+Object.assign(ICONES, ICONES_FICHA);
+const ajudaCampo = t => `<button type="button" class="help-button" aria-label="${esc(t)}" data-tooltip="${esc(t)}">${ic('info', 14)}</button>`;
+const textoCampo = r => k => String(r.v[k] ?? '').trim();
+/* Os blocos da ficha: [nome, colunas]. O que não é do modelo fica em Só no arquivo */
+function blocosDaFicha() {
+  const cols = D.cols.filter(c => !c.derivado && !c.calc && !c.soExport), t = TELA[D.modelo];
+  if (!t) return [[D.modelo === 'financeiro' ? 'Valor' : 'Dados', cols]];
+  const l = t.blocos.map(([nome, ks]) => [nome, ks.map(k => cols.find(c => c.key === k)).filter(Boolean)]);
+  l.push(['Só no arquivo', cols.filter(c => !t.blocos.some(([, ks]) => ks.includes(c.key)))]);
+  return l.filter(([nome, cs]) => cs.length || (nome === 'Afiliação' && P.combinado));
+}
+const rotuloFicha = (c, r) => { if (D.modelo !== 'empresas') return c.label; const br = ehBrasil(r, 'pais'); return ({ identificacao: br ? 'CNPJ' : 'Identificação', cep: br ? 'CEP' : 'Código postal', uf_estado: br ? 'UF' : 'Estado ou província', porte_ano: 'Ano do porte' })[c.key] || c.label; };
+function htmlProblemas(r, res) {
+  const probs = res ? res.probs.slice().sort((a, b) => RANK[b.nivel] - RANK[a.nivel]) : []; if (!probs.length) return '';
+  const b = (a, icone, texto, dados = '') => `<button type="button" class="btn xs" data-a="${a}"${dados}>${icone ? ic(icone, 14) : ''}${esc(texto)}</button>`;
+  const acoes = p => {
+    if (p.tipo === 'financeiro') return b('abrirFinanceiro', 'abrir', 'Abrir valor', ` data-id="${p.fin}"`);
+    if (p.tipo === 'dup') { const ids = ` data-ids="${[r.id, ...p.outros].join(',')}"`; return b('abrirMescla', 'mesclar', 'Comparar e mesclar', ids) + b('naoDup', '', 'Não é duplicado', ` data-so="${r.id}"` + ids); }
+    if (r.del) return '';
+    const editar = p.col && blocosDaFicha().some(([, cs]) => cs.some(c => c.key === p.col)) ? b('editarCampo', 'lapis', 'Editar', ` data-k="${esc(p.col)}"`) : '';
+    if (p.tipo === 'multi') return b('separarCelula', 'varinha', 'Separar valores', ` data-k="${esc(p.col)}"`) + editar;
+    if (p.tipo === 'lista') return b('abrirDePara', 'trocar', 'Trocar valores', ` data-k="${esc(p.col)}"`) + editar;
+    if (p.tipo === 'generoNome') return b('generoTrocar', 'trocar', 'Trocar para ' + (GENERO_DE[(sexoDoNome(r.v.nome) || {}).sexo] || '')) + b('generoCerto', 'check', 'O gênero está certo');
+    if (p.tipo === 'relacionamento') return b('relTirar', 'x', 'Tirar da pessoa') + b('relAcrescentar', 'empresas', 'Acrescentar na empresa');
+    if (p.tipo === 'segAntigo') return (segmentoAntigo(r.v.segmento) ? b('segAntigo', 'trocar', 'Trocar para ' + nomeSegmento(segmentoAntigo(r.v.segmento).seg).segmento) : '') + b('abrirDePara', 'trocar', 'Trocar valores', ' data-k="segmento"') + editar;
+    if (p.tipo === 'segmentoPelaCnae') return b('segmentoPelaCnae', 'varinha', 'Preencher pela CNAE');
+    return editar;
+  };
+  return `<section class="ficha-sec"><h3 class="overline">Problemas (${probs.length})</h3><ul class="probs card">${probs.map(p => { const a = acoes(p); return `<li class="prob"><span class="prob-icone ${FG[p.nivel]}" title="${NIVEL[p.nivel]}">${ic(p.nivel, 16)}</span><div style="min-width:0"><b>${esc(p.rotulo)}</b>${p.col ? ` <span class="text-secondary">· ${esc(rotuloCol(p.col))}</span>` : ''}<div class="text-secondary">${esc(p.texto)}</div>${a ? `<div class="acts">${a}</div>` : ''}</div></li>`; }).join('')}</ul></section>`;
+}
+function htmlDados(r, res) { // aba Dados: os blocos em leitura
+  const g = textoCampo(r), e = P.combinado && D.k === 'pessoas' ? empresaDe(r) : null;
+  const par = (rot, valor, ajuda = '', notas = '', tom = '', dica = '') => `<dt>${esc(rot)}${ajuda ? ajudaCampo(ajuda) : ''}</dt><dd><span class="valor${tom ? ' ' + tom : ''}"${dica ? ` title="${esc(dica)}"` : ''}>${valor || '—'}</span>${notas}</dd>`;
+  const campo = c => {
+    const v = g(c.key), cel = res && res.cells[c.key], nota = t => `<span class="nota">${t}</span>`;
+    let txt = c.tipo === 'simnao' ? simNaoDe(v) || v : c.tipo === 'listas' ? valoresDeLista(v).join(', ') : v;
+    if (c.key === 'porte' && v && g('porte_ano')) txt = v + ' (' + g('porte_ano') + ')';
+    if (c.key === 'logradouro' && v && g('numero')) txt = v + ', ' + g('numero');
+    const notas = (c.key in r.o ? nota(`Original: ${esc(r.o[c.key] || '(vazio)')} <button type="button" class="link" data-a="restaurarCampo" data-k="${esc(c.key)}"${r.del ? ' disabled' : ''}>Restaurar</button>`) : '')
+      + (r.var && r.var[c.key] ? nota('Escritas no arquivo: ' + r.var[c.key].map((x, i) => `<button type="button" class="btn xs" aria-pressed="${limpo(x) === limpo(v)}" data-a="usarVariante" data-k="${esc(c.key)}" data-i="${i}" title="Usar esta escrita"${r.del ? ' disabled' : ''}>${esc(limpo(x))}</button>`).join(' ')) : '')
+      + (!v && r.vaz && r.vaz[c.key] ? nota(`No arquivo: ${esc(r.vaz[c.key])}, marcador de vazio do Sirius`) : '')
+      + (r.arq && r.arq[c.key] && !(c.key in r.o) && limpo(r.arq[c.key]) !== limpo(v) ? nota(`No arquivo: ${esc(r.arq[c.key].replace(/\n/g, ' · '))}`) : '');
+    return par(rotuloFicha(c, r), (c.tipo === 'ident' || c.tipo === 'cnpj') && txt ? `<span class="text-mono">${esc(txt)}</span>` : esc(txt), noArquivo(c), notas, cel ? FG[cel.nivel] : '', cel ? cel.msgs.join('\n') : '');
+  };
+  // com outro campo, como no Canis; Não divulga e Status só quando têm valor
+  const junto = c => (c.key === 'porte_ano' && (g('porte') || !g('porte_ano'))) || (c.key === 'numero' && (g('logradouro') || !g('numero'))) || (c.key === 'nao_divulga_financeiro' && !simNaoDe(g(c.key)) && !g(c.key));
+  return blocosDaFicha().map(([nome, cs]) => {
+    let itens = cs.filter(c => !junto(c)).map(campo);
+    if (nome === 'Afiliação' && P.combinado) {
+      const re = e && resDe(e), af = norm(g('afiliacao'));
+      const nota = e && (e.del ? (e.mesclada ? 'Mesclada em outra empresa.' : 'Empresa excluída.') : re && re.nivel ? 'A empresa tem ' + plural(re.probs.length, 'problema', 'problemas') + ' (' + NIVEL[re.nivel] + ').' : '');
+      itens = [par('Afiliação', e ? 'Empresa' : af === 'sem empresa' ? 'Sem empresa' : 'Pendente', e || af === 'sem empresa' ? '' : 'O arquivo não tem empresa para esta pessoa. Na importação, ela entra como Pendente.'),
+        par('Empresa', e ? `<button type="button" class="link-ficha" id="dr-empresa" data-a="abrirEmpresa" data-id="${e.id}">${esc(nomeEmpresa(e))}</button>` : '', '', nota ? `<span class="nota">${esc(nota)}</span>` : ''), ...itens,
+        ...(e && String(e.v.telefone ?? '').trim() ? [par('Telefone da empresa', esc(limpo(e.v.telefone)))] : [])];
+    }
+    if (nome === 'Registro') itens.push(par('Origem', esc(P.nome)), par('Linha no arquivo', fmtInt(r.linha)));
+    return `<section class="ficha-sec"><div class="ficha-cab"><h3 class="overline">${esc(nome)}</h3>${cs.length && !r.del ? `<button type="button" class="btn icon xs ghost" data-a="editarBloco" data-b="${esc(nome)}" aria-label="Editar ${esc(nome)}" title="Editar ${esc(nome)}">${ic('lapis', 14)}</button>` : ''}</div><dl class="ficha-dl">${itens.join('')}</dl></section>`;
+  }).join('') + (TELA[D.modelo] && !blocosDaFicha().some(([n]) => n === 'Registro') ? `<section class="ficha-sec"><div class="ficha-cab"><h3 class="overline">Registro</h3></div><dl class="ficha-dl">${par('Origem', esc(P.nome)) + par('Linha no arquivo', fmtInt(r.linha))}</dl></section>` : '');
+}
+const htmlSaude = r => { const s = resDe(r); return r.del ? '<span class="badge">Excluída</span>' : s && s.nivel ? `<span class="badge ${TOM[s.nivel]}">${icNivel(s.nivel)}${NIVEL[s.nivel]}</span>` : ''; };
+const tabelaFicha = (cab, linhas) => `<div class="table-wrap"><table class="table compact ficha-tab"><thead><tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${linhas.join('')}</tbody></table></div>`;
+const vazioFicha = t => `<div class="empty-state"><span class="empty-state-icon">${ic('vazio', 24)}</span><h3>${t}</h3></div>`;
+function htmlPessoasDaEmpresa(e) { // aba Pessoas
+  const ps = P.t.pessoas.rows.filter(r => r.emp === e.id);
+  if (!ps.length) return vazioFicha('Nenhuma pessoa ligada a esta empresa.');
+  return `<section class="ficha-sec"><h3 class="overline">Pessoas desta empresa</h3>${tabelaFicha(['Nome', 'Cargo', 'Tipo', 'Nível', 'E-mail', 'Celular', 'Saúde'], ps.slice(0, 200).map(r => { const g = textoCampo(r); return `<tr class="${r.del ? 'row-deleted' : ''}"><td><button type="button" class="link-ficha" data-a="abrirPessoa" data-id="${r.id}">${esc([g('nome'), g('sobrenome')].filter(Boolean).join(' ') || g('email') || 'Linha ' + r.linha)}</button></td>${['cargo', 'tipo_cargo', 'nivel', 'email', 'celular'].map(k => `<td>${esc(g(k))}</td>`).join('')}<td>${htmlSaude(r)}</td></tr>`; }))}${ps.length > 200 ? `<span class="nota">Mostrando 200 de ${fmtInt(ps.length)}. Na tabela Pessoas, o filtro por empresa mostra todas.</span>` : ''}</section>`;
+}
+const valorCurto = (v, moeda) => { const n = numeroFinanceiro(v); if (n == null) return [moeda, v].filter(Boolean).join(' '); const [x, u] = n >= 1e9 ? [n / 1e9, ' bi'] : n >= 1e6 ? [n / 1e6, ' mi'] : n >= 1e3 ? [n / 1e3, ' mil'] : [n, '']; return [moeda, x.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + u].filter(Boolean).join(' '); };
+function htmlFinanceiroDaEmpresa(e) { // aba Dados financeiros: o valor mais recente de cada métrica e uma tabela por métrica
+  const fs = P.t.financeiro.rows.filter(r => r.emp === e.id), ms = [...new Set(fs.map(r => textoCampo(r)('metrica')))];
+  if (!fs.length) return vazioFicha('Nenhum dado financeiro desta empresa.');
+  const de = m => fs.filter(r => textoCampo(r)('metrica') === m).sort((a, b) => COMPARAR(textoCampo(b)('ano'), textoCampo(a)('ano')));
+  const cartoes = ms.map(m => { const r = de(m).find(x => !x.del); if (!r) return ''; const g = textoCampo(r); return `<div class="card ficha-metrica"><span>${esc(m || 'Sem métrica')}</span><b>${esc(valorCurto(g('valor'), g('moeda'))) || '—'}</b><span class="text-secondary">${esc([g('ano') ? 'Ano ' + g('ano') : 'Sem ano', g('fonte'), g('confianca') && 'confiança ' + g('confianca').toLowerCase()].filter(Boolean).join(' · '))}</span></div>`; }).join('');
+  return `<section class="ficha-sec"><h3 class="overline">Valor mais recente de cada métrica</h3><div class="ficha-metricas">${cartoes}</div></section>` + ms.map(m => `<section class="ficha-sec"><h3 class="overline">${esc(m || 'Sem métrica')}</h3>${tabelaFicha(['Ano', 'Valor', 'Moeda', 'Fonte', 'Confiança', 'Saúde', '<span class="sr-only">Ações</span>'], de(m).map(r => { const g = textoCampo(r), n = numeroFinanceiro(g('valor')); return `<tr class="${r.del ? 'row-deleted' : ''}"><td><b>${esc(g('ano')) || '—'}</b></td><td class="tabular">${esc(n == null ? g('valor') : n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}</td><td>${esc(g('moeda'))}</td><td>${esc(g('fonte'))}</td><td>${esc(g('confianca'))}</td><td>${htmlSaude(r)}</td><td><div class="ficha-acoes"><button type="button" class="btn icon xs ghost" data-a="abrirFinanceiro" data-id="${r.id}" aria-label="Abrir o valor" title="Abrir o valor">${ic('lapis', 14)}</button><button type="button" class="btn icon xs ghost" data-a="excluirValor" data-id="${r.id}" aria-label="${r.del ? 'Restaurar' : 'Excluir'} o valor" title="${r.del ? 'Restaurar' : 'Excluir'} o valor">${ic(r.del ? 'restaurar' : 'lixo', 14)}</button></div></td></tr>`; }))}</section>`).join('');
+}
+function historicoDaLinha(r) { // as alterações desta linha, da mais nova à mais antiga
+  const nomes = [P.combinado ? MODELOS[D.k].titulo : '', MODELOS[D.modelo] ? MODELOS[D.modelo].titulo : ''], out = [];
+  for (const x of P.log || []) { const its = x.itens.filter(i => String(i[1]) === String(r.linha) && (!P.combinado || nomes.includes(i[0]))); if (its.length) out.push({ em: x.em, acao: x.acao, itens: its }); }
+  return out.reverse();
+}
+function htmlHistoricoDaLinha(r) {
+  const h = historicoDaLinha(r); if (!h.length) return vazioFicha('Nenhuma alteração registrada.');
+  const dias = [...new Set(h.map(x => dataHora(x.em).slice(0, 10)))], v = x => x === '' ? 'vazio' : String(x);
+  return `<section class="ficha-sec" style="gap:14px">${dias.map(d => `<div class="ficha-sec"><h3 class="ficha-dia">${d}</h3><ol class="ficha-hist">${h.filter(x => dataHora(x.em).startsWith(d)).map(x => `<li><div><span class="text-mono">${dataHora(x.em).slice(11)}</span> <b>${esc(tipoAcao(x.acao))}</b></div>${x.itens.map(i => `<span>${esc(i[2])}: ${esc(v(i[3]))} → ${esc(v(i[4]))}</span>`).join('')}</li>`).join('')}</ol></div>`).join('')}</section>`;
+}
+function abasDaFicha(r) {
+  const l = [['dados', 'Dados']];
+  if (P.combinado && D.k === 'empresas') { l.push(['pessoas', 'Pessoas', P.t.pessoas.rows.filter(x => x.emp === r.id && !x.del).length]); if (ABA_FIN()) l.push(['financeiro', 'Dados financeiros', P.t.financeiro.rows.filter(x => x.emp === r.id && !x.del).length]); }
+  l.push(['historico', 'Histórico', historicoDaLinha(r).length]);
+  return l;
+}
+let fichaAntes = '', edAntes = false; // o que já estava aberto não repete a entrada a cada desenho
 function htmlGaveta() {
-  if (!S.gaveta || !D) return '';
-  const r = linhaPorId(S.gaveta), res = resDe(r);
+  if (!S.gaveta || !D) { fichaAntes = ''; S.ed = null; S.cheia = false; return ''; }
+  const r = linhaPorId(S.gaveta), res = resDe(r), g = textoCampo(r), emp = D.modelo === 'empresas';
   const lista = S.tela === 'duplicados' && !valorAberto() ? null : linhasDaGaveta(), idx = lista ? lista.indexOf(r) : -1;
   if (idx >= 0) S.gavetaIdx = idx;
-  const nav = lista ? `<button type="button" class="btn icon" data-a="moverGaveta" data-d="-1" aria-label="Linha anterior" title="Linha anterior (Alt+↑)"${idx > 0 || (idx < 0 && S.gavetaIdx > 0) ? '' : ' disabled'}>${ic('cima')}</button><button type="button" class="btn icon" data-a="moverGaveta" data-d="1" aria-label="Próxima linha" title="Próxima linha (Alt+↓)"${(idx >= 0 ? idx + 1 : S.gavetaIdx) < lista.length ? '' : ' disabled'}>${ic('baixo')}</button>` : '';
-  const selo = (r.del ? `<span class="badge">${r.mesclada ? 'Mesclada na linha ' + linhaDe(r.mesclada) : 'Excluída'}</span>` : res && res.nivel ? `<span class="badge ${TOM[res.nivel]}">${icNivel(res.nivel)}${NIVEL[res.nivel]}</span>` : `<span class="badge ok">${ic('ok', 13)}Sem problemas</span>`) + (r.conf && !r.del ? ` <span class="badge ok">${ic('check', 13)}Conferida</span>` : '');
-  const probs = res ? res.probs.slice().sort((a, b) => RANK[b.nivel] - RANK[a.nivel]) : [];
-  const listaProbs = probs.length ? `<section><h3 class="overline sec-t">Problemas (${probs.length})</h3><ul class="probs">${probs.map(p => `<li class="prob">${ic({ critico: 'critico', atencao: 'atencao', info: 'info' }[p.nivel], 16, FG[p.nivel])}<div style="min-width:0"><div><b>${esc(p.rotulo)}</b>${p.col ? ` <span class="text-secondary">· ${esc(rotuloCol(p.col))}</span>` : ''}</div><div class="text-secondary">${esc(p.texto)}</div>${p.tipo === 'dup' ? `<div class="acts"><button type="button" class="btn xs primary" data-a="abrirMescla" data-ids="${[r.id, ...p.outros].join(',')}">${ic('mesclar', 14)}Comparar e mesclar</button><button type="button" class="btn xs" data-a="naoDup" data-so="${r.id}" data-ids="${[r.id, ...p.outros].join(',')}">Não é duplicado</button></div>` : ''}${p.tipo === 'financeiro' ? `<div class="acts"><button type="button" class="btn xs" data-a="abrirFinanceiro" data-id="${p.fin}">${ic('abrir', 14)}Abrir valor</button></div>` : ''}${p.tipo === 'multi' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="separarCelula" data-k="${esc(p.col)}">${ic('varinha', 14)}Separar valores</button></div>` : ''}${p.tipo === 'lista' ? `<div class="acts"><button type="button" class="btn xs" data-a="abrirDePara" data-k="${esc(p.col)}">${ic('trocar', 14)}Trocar valores</button></div>` : ''}${p.tipo === 'generoNome' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="generoTrocar">${ic('trocar', 14)}Trocar para ${GENERO_DE[(sexoDoNome(r.v.nome) || {}).sexo] || ''}</button><button type="button" class="btn xs" data-a="generoCerto">${ic('check', 14)}O gênero está certo</button></div>` : ''}${p.tipo === 'relacionamento' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="relTirar">${ic('x', 14)}Tirar da pessoa</button><button type="button" class="btn xs" data-a="relAcrescentar">${ic('empresas', 14)}Acrescentar na empresa</button></div>` : ''}${p.tipo === 'segAntigo' && !r.del ? `<div class="acts">${segmentoAntigo(r.v.segmento) ? `<button type="button" class="btn xs" data-a="segAntigo">${ic('trocar', 14)}Trocar para ${esc(nomeSegmento(segmentoAntigo(r.v.segmento).seg).segmento)}</button>` : ''}<button type="button" class="btn xs" data-a="abrirDePara" data-k="segmento">${ic('trocar', 14)}Trocar valores</button></div>` : ''}${p.tipo === 'segmentoPelaCnae' && !r.del ? `<div class="acts"><button type="button" class="btn xs" data-a="segmentoPelaCnae">${ic('varinha', 14)}Preencher pela CNAE</button></div>` : ''}</div></li>`).join('')}</ul></section>` : '';
-  const br = ehBrasil(r, 'pais'), rotulo = c => D.modelo !== 'empresas' || c.label !== c.campo && c.campo ? c.label : ({ identificacao: br ? 'CNPJ' : c.label, cep: br ? 'CEP' : 'Código postal', uf_estado: br ? 'UF' : 'Estado ou província' })[c.key] || c.label; // como na ficha do Canis
-  const campo1 = c => {
-    const v = String(r.v[c.key] ?? ''), cel = res && res.cells[c.key], ed = c.key in r.o, id = 'f-' + c.key;
-    const escritas = r.var && r.var[c.key] ? `<div class="field-original">Escritas no arquivo: ${r.var[c.key].map((x, i) => `<button type="button" class="btn xs" aria-pressed="${limpo(x) === limpo(v)}" data-a="usarVariante" data-k="${esc(c.key)}" data-i="${i}" title="Usar esta escrita"${r.del ? ' disabled' : ''}>${esc(limpo(x))}</button>`).join('')}</div>` : '';
-    const marcador = !v && r.vaz && r.vaz[c.key] ? `<div class="field-original">No arquivo: <span class="text-mono">${esc(r.vaz[c.key])}</span>, marcador de vazio do Sirius</div>` : '';
-    const lido = r.arq && r.arq[c.key] && !(c.key in r.o) && limpo(r.arq[c.key]) !== limpo(v) ? `<div class="field-original">No arquivo: <span class="text-mono">${esc(r.arq[c.key].replace(/\n/g, ' · '))}</span></div>` : ''; // texto do Sirius que o Laika interpretou
-    const campo = noArquivo(c) ? `<span class="origem">${esc(noArquivo(c))}</span>` : '';
-    return `<div class="field-row"><label class="field-label" for="${esc(id)}">${esc(rotulo(c))}${campo}</label><div>${v.includes('\n') /* o campo de uma linha perderia as quebras: vários valores ou texto em parágrafos */
-      ? `<textarea id="${esc(id)}" class="textarea" rows="${Math.min(6, v.split('\n').length)}" data-v0="${esc(v)}" data-ch="campo" data-k="${esc(c.key)}"${cel ? ` aria-invalid="${cel.nivel === 'critico'}" aria-describedby="${esc('m-' + c.key)}"` : ''}${r.del ? ' disabled' : ''}>${esc(v)}</textarea>`
-      : `<input id="${esc(id)}" class="input" type="text" value="${esc(v)}" data-v0="${esc(v)}" data-ch="campo" data-k="${esc(c.key)}" autocomplete="off"${ehLista(c) ? ` list="dl-${c.lista}"` : ''}${cel ? ` aria-invalid="${cel.nivel === 'critico'}" aria-describedby="${esc('m-' + c.key)}"` : ''}${r.del ? ' disabled' : ''}>`}${cel ? `<div class="field-message ${TOM[cel.nivel]}" id="${esc('m-' + c.key)}">${esc(cel.msgs.join(' '))}</div>` : ''}${ed ? `<div class="field-original">Original: <span class="text-mono">${esc(r.o[c.key] || '(vazio)')}</span><button type="button" class="link" data-a="restaurarCampo" data-k="${esc(c.key)}"${r.del ? ' disabled' : ''}>Restaurar</button></div>` : ''}${escritas}${marcador}${lido}</div></div>`;
+  const btn = (a, icone, rot, extra = '', tam = 14) => `<button type="button" class="btn ghost icon" data-a="${a}" aria-label="${rot}" title="${rot}"${extra}>${ic(icone, tam)}</button>`;
+  const nav = lista ? btn('moverGaveta', 'cima', 'Linha anterior (Alt+↑)', ` data-d="-1"${idx > 0 || (idx < 0 && S.gavetaIdx > 0) ? '' : ' disabled'}`) + btn('moverGaveta', 'baixo', 'Próxima linha (Alt+↓)', ` data-d="1"${(idx >= 0 ? idx + 1 : S.gavetaIdx) < lista.length ? '' : ' disabled'}`) : '';
+  const abas = abasDaFicha(r); if (!abas.some(a => a[0] === S.aba)) S.aba = 'dados';
+  const titulo = (D.modelo === 'financeiro' ? [g('metrica'), g('ano')].filter(Boolean).join(' ') : tituloLinha(r)) || 'Linha ' + r.linha, e = D.modelo !== 'empresas' && P.combinado ? empresaDe(r) : null;
+  const rels = emp ? valoresDeLista(g('tipo_relacionamento')).filter(v => !foraDaLista('relacionamento', v)) : [];
+  const selos = rels.map(v => `<span class="badge${norm(v) === 'patrocinador' ? ' ok' : ''}">${esc(v)}</span>`).join('') + (r.del ? `<span class="badge">${r.mesclada ? 'Mesclada na linha ' + linhaDe(r.mesclada) : 'Excluída'}</span>` : htmlSaude(r));
+  const linkEmp = e ? `<button type="button" class="link-ficha" data-a="abrirEmpresa" data-id="${e.id}">${esc(nomeEmpresa(e))}</button>` : esc(g('empresa_nome'));
+  const sub = emp ? [g('razao_social') && g('razao_social') !== titulo ? `<span class="text-secondary">${esc(g('razao_social'))}</span>` : '', [g('pais'), g('identificacao')].filter(Boolean).map(esc).join(' · ')].filter(Boolean)
+    : D.modelo === 'pessoas' ? [[esc(g('cargo')), linkEmp].filter(Boolean).join(' · ')].filter(Boolean) : linkEmp ? [linkEmp] : [];
+  const meta = (rot, v, ajuda) => `<span class="ficha-meta"><span>${rot}</span>${ajuda ? ajudaCampo(ajuda) : ''}<span class="v">${v}</span></span>`;
+  const metas = meta('Linha no arquivo', fmtInt(r.linha)) + (emp && g('porte') ? meta('Porte', esc([g('porte'), g('porte_ano')].filter(Boolean).join(' · '))) : '') + (emp && P.combinado ? meta('Pessoas no arquivo', plural(+g('qtd_pessoas') || 0, 'pessoa', 'pessoas')) : '');
+  const corpo = S.aba === 'pessoas' ? htmlPessoasDaEmpresa(r) : S.aba === 'financeiro' ? htmlFinanceiroDaEmpresa(r) : S.aba === 'historico' ? htmlHistoricoDaLinha(r)
+    : (r.del ? `<div class="alert neutral">${ic(r.mesclada ? 'mesclar' : 'lixo')}<div class="alert-body">${r.mesclada ? 'Esta linha foi mesclada na linha ' + linhaDe(r.mesclada) + ' e não sai na exportação.' : 'Esta linha foi excluída e não sai na exportação.'}</div></div>` : '') + htmlProblemas(r, res) + htmlDados(r, res);
+  const parado = fichaAntes === (S.cheia ? 'cheia' : 'gaveta') ? ' parado' : ''; fichaAntes = S.cheia ? 'cheia' : 'gaveta';
+  const voltar = S.cheia ? `<button type="button" class="ficha-voltar" data-a="fecharGaveta">${ic('voltar', 14)}<span>${esc({ revisao: 'Revisão', duplicados: 'Duplicados' }[S.tela] || (P.combinado ? MODELOS[S.volta ? S.volta.ent : D.k].titulo : 'Tabela'))}</span></button>` : '';
+  return `${S.cheia ? '' : `<div class="dialog-veil${parado}" data-a="fecharGaveta"></div>`}<dialog class="drawer laika-drawer ficha${S.cheia ? ' cheia' : ''}${parado}"${S.dlg || S.ed ? ' inert' : ''} open${S.cheia ? '' : ' aria-modal="true"'} aria-labelledby="dr-t">
+    <div class="ficha-topo"><div class="ficha-id"><div class="ficha-avatar${emp ? ' quadrado' : ''}" aria-hidden="true">${esc(iniciais(titulo))}</div>
+      <div class="ficha-nome">${voltar}<div class="row"><h2 id="dr-t">${esc(titulo)}</h2>${selos}</div>${sub.map(x => `<div class="ficha-sub">${x}</div>`).join('')}</div>
+      <div class="ficha-botoes"><button type="button" class="btn ghost icon" id="dr-mais" data-a="menuFicha" data-pop-anchor aria-haspopup="menu" aria-expanded="${!!(S.pop && S.pop.tipo === 'ficha')}" aria-label="Mais ações" title="Mais ações">${ICONE_MAIS}</button>${nav}${btn('fichaCheia', S.cheia ? 'reduzir' : 'ampliar', S.cheia ? 'Voltar ao painel' : 'Abrir em página inteira')}${btn('fecharGaveta', 'x', 'Fechar (Esc)', ' id="dr-fechar"', 16)}</div></div>
+      <div class="ficha-barra">${r.del ? `<button type="button" class="btn" data-a="restaurarLinha">${ic('restaurar')}<span>Restaurar linha</span></button>` : `<button type="button" class="btn" id="dr-conf" data-a="conferir" aria-pressed="${!!r.conf}" title="Marca que esta linha já foi revisada, mudando ou não${lista ? '' : ' (Alt+Enter)'}">${ic('ok', 14)}<span>Conferida</span></button>${lista ? `<button type="button" class="btn" data-a="conferirProxima" title="Marca como conferida e abre a próxima linha (Alt+Enter)"><span>Conferir e abrir a próxima</span></button>` : ''}`}<div class="ficha-metas">${metas}</div></div>
+      ${valorAberto() ? '<div style="height:6px"></div>' : `<div class="tabs ficha-abas" role="tablist" aria-label="Seções da linha">${abas.map(([k, n, q]) => `<button type="button" role="tab" class="tab" id="aba-${k}" data-a="abaFicha" data-k="${k}" aria-selected="${S.aba === k}">${n}${q != null ? `<span class="nav-count">${fmtInt(q)}</span>` : ''}</button>`).join('')}</div>`}</div>
+    <div class="drawer-body" data-scroll="gaveta"><div class="ficha-corpo">${corpo}</div></div>
+    <div class="ficha-pe">${lista ? `${fmtInt((idx >= 0 ? idx : S.gavetaIdx) + 1)} de ${fmtInt(lista.length)} · Alt+↑ ↓ muda de linha` : 'Linha ' + fmtInt(r.linha) + ' do arquivo'}</div>
+  </dialog>${htmlEditor(r, res)}`;
+}
+const ICONE_MAIS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + Grin.ICONS['more-horizontal'] + '</svg>';
+/* Formulário de um bloco (S.ed = { nome, v, emp, af }): v guarda só o que foi digitado */
+const valorEd = (r, k) => S.ed.v[k] ?? String(r.v[k] ?? '');
+const mudouEd = r => { const e = S.ed; return !!e && (Object.entries(e.v).some(([k, v]) => v !== String(r.v[k] ?? '')) || (e.af != null && !(e.af === 'Empresa' ? e.emp === r.emp || !e.emp : !r.emp && norm(String(r.v.afiliacao ?? '').trim()) === 'sem empresa'))); };
+function htmlEditor(r, res) {
+  if (!S.ed) { edAntes = false; return ''; }
+  const bl = blocosDaFicha().find(b => b[0] === S.ed.nome); if (!bl || r.del) { S.ed = null; edAntes = false; return ''; }
+  const obrig = new Set(obrigatoriosVazios(D.modelo, P.combinado && r.emp ? { empresa_nome: 'x' } : {})), parado = edAntes ? ' parado' : ''; edAntes = true;
+  const opc = (v, sel, rot = v) => `<option value="${esc(v)}"${sel ? ' selected' : ''}>${esc(rot)}</option>`;
+  const campo = c => {
+    const id = 'f-' + c.key, v = valorEd(r, c.key), cel = c.key in S.ed.v ? null : res && res.cells[c.key], req = obrig.has(c.key);
+    const at = `id="${esc(id)}" data-k="${esc(c.key)}"${cel ? ` aria-invalid="${cel.nivel === 'critico'}" aria-describedby="${esc('m-' + c.key)}"` : ''}${req ? ' aria-required="true"' : ''}`;
+    let larg = 'm', ctl;
+    if (c.tipo === 'listas') {
+      const on = valoresDeLista(v), todos = [...LISTAS[c.lista], ...on.filter(x => foraDaLista(c.lista, x))]; larg = 'g';
+      ctl = `<div class="row" role="group" id="${esc(id)}" tabindex="-1" aria-label="${esc(c.label)}">${todos.map(x => { const s = on.some(y => norm(y) === norm(x)); return `<button type="button" class="btn sm" data-a="edLista" data-k="${esc(c.key)}" data-v="${esc(x)}" aria-pressed="${s}">${s ? ic('check', 14) : ''}<span>${esc(x)}</span></button>`; }).join('')}</div>`;
+    } else if (c.tipo === 'lista' && !LISTAS_ABERTAS.has(c.lista)) {
+      const seg = c.key === 'subsegmento' && segmentoDe(valorEd(r, 'segmento')), ops = seg ? seg.subs.map(x => x[1]) : LISTAS[c.lista], atual = ops.find(x => norm(x) === norm(v.trim()));
+      if (c.lista === 'segmento' || c.lista === 'subsegmento') larg = 'g'; else larg = 'p';
+      ctl = `<select class="select" ${at} data-ch="edCampo">${opc('', !v.trim(), '—')}${v.trim() && !atual ? opc(v, true, limpo(v) + ' (fora da lista)') : ''}${ops.map(x => opc(x === atual ? v : x, x === atual, x)).join('')}</select>`;
+    } else if (c.tipo === 'simnao') {
+      const s = simNaoDe(v) === 'Sim' || simNaoDe(v) === 'sim'; larg = 'p';
+      ctl = `<label class="switch"><input type="checkbox" role="switch" ${at} data-ch="edSimNao"${s ? ' checked' : ''}><span>${s ? 'Sim' : 'Não'}</span></label>`;
+    } else if (v.includes('\n') || ['resumo', 'descricao'].includes(c.key)) { larg = 'g'; ctl = `<textarea class="textarea" ${at} data-in="edCampo" rows="${Math.max(3, Math.min(8, v.split('\n').length))}">${esc(v)}</textarea>`; }
+    else { if (['ano', 'uf', 'cep'].includes(c.tipo) || ['numero', 'porte_ano'].includes(c.key)) larg = 'n'; ctl = `<input class="input" type="text" ${at} value="${esc(v)}" data-in="edCampo" autocomplete="off" spellcheck="false"${c.lista ? ` list="dl-${c.lista}"` : ''}>${c.lista ? `<datalist id="dl-${c.lista}">${LISTAS[c.lista].map(x => `<option value="${esc(x)}">`).join('')}</datalist>` : ''}`; }
+    return `<div class="field ed-${larg}"><div class="field-label"><label for="${esc(id)}">${esc(rotuloFicha(c, r))}${req ? '<span class="required" aria-hidden="true">*</span>' : ''}</label>${noArquivo(c) ? ajudaCampo(noArquivo(c)) : ''}</div>${ctl}${cel ? `<div class="field-message ${TOM[cel.nivel]}" id="${esc('m-' + c.key)}">${esc(cel.msgs.join(' '))}</div>` : ''}</div>`;
   };
-  // blocos da ficha do Canis; o que não é do modelo fica em Só no arquivo
-  const editaveis = D.cols.filter(c => !c.derivado && !c.calc && !c.soExport), t = TELA[D.modelo]; // as colunas copiadas da empresa aparecem no cartão da empresa
-  const bloco = (nome, cs, antes = '') => cs.length || antes ? `<section><h3 class="overline sec-t">${nome}</h3>${antes}${cs.length ? `<div class="card fields">${cs.map(campo1).join('')}</div>` : ''}</section>` : '';
-  const listas = [...new Set(D.cols.filter(ehLista).map(c => c.lista))].map(l => `<datalist id="dl-${l}">${LISTAS[l].map(x => `<option value="${esc(x)}">`).join('')}</datalist>`).join('');
-  const vinculo = P.combinado && D.k === 'pessoas' ? htmlVinculo(r) : P.combinado && D.k === 'financeiro' ? htmlEmpresaDoValor(r) : '', equipe = P.combinado && D.k === 'empresas' ? htmlPessoasDaEmpresa(r) + htmlFinanceiroDaEmpresa(r) : '';
-  const naoVistos = t ? editaveis.filter(c => !t.blocos.some(([, ks]) => ks.includes(c.key))) : editaveis;
-  const campos = t ? t.blocos.map(([nome, ks]) => bloco(nome, ks.map(k => editaveis.find(c => c.key === k)).filter(Boolean), nome === 'Afiliação' ? vinculo : '')).join('') + bloco('Só no arquivo', naoVistos) : vinculo + bloco('Campos', editaveis);
-  const titulo = tituloLinha(r);
-  return `<div class="dialog-veil" data-a="fecharGaveta"></div><dialog class="drawer laika-drawer"${S.dlg ? ' inert' : ''} open aria-modal="true" aria-labelledby="dr-t">
-    <div class="drawer-header"><div class="drawer-heading"><div class="row"><h2 id="dr-t">${esc(titulo) || 'Linha ' + r.linha}</h2>${selo}</div><span class="text-secondary">${titulo ? 'Linha ' + r.linha : 'Sem nome'}</span></div><div class="row" style="flex-wrap:nowrap">${nav}<button type="button" class="btn ghost icon" id="dr-fechar" data-a="fecharGaveta" aria-label="Fechar" title="Fechar (Esc)">${ic('x')}</button></div></div>
-    <div class="drawer-body" data-scroll="gaveta">${r.del ? `<div class="alert neutral">${ic(r.mesclada ? 'mesclar' : 'lixo')}<div class="alert-body">${r.mesclada ? 'Esta linha foi mesclada na linha ' + linhaDe(r.mesclada) + ' e não sai na exportação.' : 'Esta linha foi excluída e não sai na exportação.'}</div></div>` : ''}${listaProbs}${campos}${equipe}${listas}</div>
-    <div class="drawer-footer" style="flex-wrap:wrap">${r.del ? `<button type="button" class="btn" data-a="restaurarLinha">${ic('restaurar')}<span>Restaurar linha</span></button>` : `<button type="button" class="btn" data-a="excluirLinha">${ic('lixo')}<span>Excluir linha</span></button>`}<span class="spacer"></span>${r.del ? '' : `<button type="button" class="btn" id="dr-conf" data-a="conferir" aria-pressed="${!!r.conf}" title="Marca que esta linha já foi revisada, mudando ou não${lista ? '' : ' (Alt+Enter)'}">${ic('check')}<span>Conferida</span></button>${lista ? `<button type="button" class="btn primary" data-a="conferirProxima" title="Marca como conferida e abre a próxima linha (Alt+Enter)">Conferir e ir para a próxima</button>` : ''}`}</div>
+  let emp = '';
+  if (S.ed.nome === 'Afiliação' && P.combinado) {
+    const af = S.ed.af || (r.emp ? 'Empresa' : norm(String(r.v.afiliacao ?? '').trim()) === 'sem empresa' ? 'Sem empresa' : ''), e = P.t.empresas.rows[(S.ed.emp || r.emp || 0) - 1];
+    emp = `<div class="field ed-g"><span class="field-label">Afiliação</span><div class="segmented" role="radiogroup" aria-label="Afiliação">${[['Empresa', 'empresas'], ['Sem empresa', 'desligar']].map(([x, i]) => `<label><input type="radio" name="ed-af" value="${x}" data-ch="edAfiliacao"${af === x ? ' checked' : ''}><span>${ic(i, 14)}${x}</span></label>`).join('')}</div></div>`
+      + (af === 'Empresa' ? `<div class="field ed-m"><label class="field-label" for="f-$emp">Empresa</label><input class="input" id="f-$emp" type="text" list="dl-empresas" placeholder="Nome ou CNPJ da empresa" value="${esc(S.ed.txt ?? (e ? nomeEmpresa(e) : ''))}" data-in="edEmpresa" autocomplete="off"><datalist id="dl-empresas">${P.t.empresas.rows.filter(x => !x.del).map(x => `<option value="${esc(rotuloEmpresa(x))}">`).join('')}</datalist>${S.ed.txt != null && S.ed.emp === undefined ? '<div class="field-message">A empresa muda ao escolher uma da lista.</div>' : ''}</div>` : '');
+  }
+  const campos = bl[1].map(campo), nome = S.ed.nome === 'Só no arquivo' ? 'campos só do arquivo' : S.ed.nome.toLowerCase();
+  return `<div class="dialog-veil${parado}" data-a="edCancelar"></div><dialog class="drawer laika-editor${parado}"${S.dlg ? ' inert' : ''} open aria-modal="true" aria-labelledby="ed-t">
+    <div class="drawer-header"><div class="drawer-heading"><h2 id="ed-t">Editar ${esc(nome)}</h2><span class="text-secondary">${esc(tituloLinha(r) || 'Linha ' + r.linha)}</span></div><button type="button" class="btn ghost icon" data-a="edCancelar" aria-label="Fechar" title="Fechar (Esc)">${ic('x')}</button></div>
+    <div class="drawer-body" data-scroll="editor">${bl[1].some(c => obrig.has(c.key)) ? '<p class="field-hint" style="margin:0"><span class="required" style="margin-left:0">*</span> obrigatório</p>' : ''}<div class="ed-campos">${emp}${campos.join('')}</div></div>
+    <div class="drawer-footer"><span class="ed-dica">Ctrl+Enter salva · Esc fecha</span><button type="button" class="btn" data-a="edCancelar">Cancelar</button><button type="button" class="btn primary" id="ed-salvar" data-a="edSalvar">Salvar alterações</button></div>
   </dialog>`;
+}
+function abrirEditor(nome, key) {
+  const r = linhaPorId(S.gaveta), bl = blocosDaFicha().find(b => key ? b[1].some(c => c.key === key) : b[0] === nome); if (!r || r.del || !bl) return;
+  S.pop = null; S.aba = 'dados'; S.ed = { nome: bl[0], v: {} };
+  S.foco = 'f-' + (key || (bl[0] === 'Afiliação' && r.emp ? '$emp' : bl[1][0] ? bl[1][0].key : '')); render();
+}
+function fecharEditor() { // com algo digitado, pergunta antes, como no Canis
+  if (!S.ed) return;
+  const sai = () => { S.ed = null; render(); };
+  if (mudouEd(linhaPorId(S.gaveta))) confirmar('Descartar alterações?', 'As alterações feitas neste formulário serão perdidas.', 'Descartar', true, sai); else sai();
+}
+function salvarEditor() {
+  const r = linhaPorId(S.gaveta), e = S.ed; if (!r || !e) return;
+  const lista = Object.entries(e.v).filter(([k, v]) => v !== String(r.v[k] ?? '')).map(([k, v]) => [r, k, v]), rot = lista.length === 1 ? rotuloCol(lista[0][1]) : e.nome.toLowerCase();
+  if (e.af && mudouEd(r)) { const id = e.af === 'Empresa' ? e.emp || r.emp : null; if (id || e.af === 'Sem empresa') { if (id !== r.emp) lista.push([r, '$emp', id]); if (temCol('afiliacao')) lista.push([r, 'afiliacao', id ? 'Empresa' : 'Sem empresa']); } }
+  S.ed = null;
+  const n = lista.length ? mudar('Editar ' + (lista.length && !lista.some(x => x[1] === '$emp') ? rot : 'afiliação') + ' na linha ' + r.linha, lista) : 0;
+  if (n) aviso('Alterações salvas.', 'ok', true);
+  S.foco = 'dr-fechar'; render();
 }
 const nomeEmpresa = e => String(e.v.nome_comercial ?? '').trim() || String(e.v.razao_social ?? '').trim() || 'Empresa sem nome';
 const rotuloEmpresa = e => [nomeEmpresa(e), String(e.v.identificacao ?? '').trim(), 'linha ' + e.linha].filter(Boolean).join(' · '); // único: cada empresa começa numa linha
-function htmlVinculo(r) { // pessoa: a empresa ligada, com Abrir, Trocar e Sem empresa
-  const e = empresaDe(r), dis = r.del ? ' disabled' : '', af = norm(String(r.v.afiliacao ?? '').trim());
-  let info, botoes;
-  if (e) {
-    const re = resDe(e), ident = String(e.v.identificacao ?? '').trim();
-    const estado = e.del ? (e.mesclada ? 'Mesclada em outra empresa.' : 'Empresa excluída.') : re && re.nivel ? 'A empresa tem ' + plural(re.probs.length, 'problema', 'problemas') + ' (' + NIVEL[re.nivel] + ').' : 'Empresa sem problemas.';
-    info = `<b>${esc(nomeEmpresa(e))}</b>${ident ? `<div class="text-mono text-secondary">${esc(ident)}</div>` : ''}<div class="sub small">${estado}</div>`;
-    botoes = `<button type="button" class="btn xs" id="dr-empresa" data-a="abrirEmpresa" data-id="${e.id}">${ic('abrir', 14)}Abrir empresa</button><button type="button" class="btn xs" data-a="trocarEmpresa"${dis}>${ic('trocar', 14)}Trocar empresa</button><button type="button" class="btn xs" data-a="semEmpresa"${dis}>${ic('desligar', 14)}Sem empresa</button>`;
-  } else {
-    info = `<b>Sem empresa</b><div class="sub small">${af === 'sem empresa' ? 'Marcada como Sem empresa.' : 'O arquivo não tem empresa para esta pessoa: na importação, ela entra como Pendente.'}</div>`;
-    botoes = `<button type="button" class="btn xs" id="dr-empresa" data-a="trocarEmpresa"${dis}>${ic('trocar', 14)}Escolher empresa</button>${af === 'sem empresa' ? '' : `<button type="button" class="btn xs" data-a="semEmpresa"${dis}>${ic('desligar', 14)}Marcar Sem empresa</button>`}`;
-  }
-  const busca = S.trocando === r.id && !r.del ? `<div class="row" style="flex-wrap:nowrap"><input class="input" id="f-$emp" list="dl-empresas" placeholder="Nome ou CNPJ da empresa" data-v0="" data-in="vincular" autocomplete="off" aria-label="Empresa"><button type="button" class="btn" data-a="cancelarTroca">Cancelar</button></div><datalist id="dl-empresas">${P.t.empresas.rows.filter(x => !x.del && x.id !== r.emp).map(x => `<option value="${esc(rotuloEmpresa(x))}">`).join('')}</datalist>` : '';
-  return `<div class="card vinc"><div class="row" style="flex-wrap:nowrap;align-items:flex-start">${ic('empresas', 18)}<div style="min-width:0;flex:1">${info}</div></div><div class="row">${botoes}</div>${busca}</div>`; // no bloco Afiliação
-}
-function htmlEmpresaDoValor(r) { // dado financeiro: a empresa dele, com Abrir
-  const e = empresaDe(r); if (!e) return '';
-  const ident = String(e.v.identificacao ?? '').trim();
-  return `<section><h3 class="overline sec-t">Empresa</h3><div class="card vinc"><div class="row" style="flex-wrap:nowrap;align-items:flex-start">${ic('empresas', 18)}<div style="min-width:0;flex:1"><b>${esc(nomeEmpresa(e))}</b>${ident ? `<div class="text-mono text-secondary">${esc(ident)}</div>` : ''}<div class="sub small">${e.del ? (e.mesclada ? 'Mesclada em outra empresa.' : 'Empresa excluída.') : 'Linha ' + e.linha + ' do arquivo.'}</div></div></div><div class="row"><button type="button" class="btn xs" id="dr-empresa" data-a="abrirEmpresa" data-id="${e.id}">${ic('abrir', 14)}Abrir empresa</button></div></div></section>`;
-}
-function htmlFinanceiroDaEmpresa(e) { // empresa: os dados financeiros dela, por métrica e ano
-  if (!P.t.financeiro) return '';
-  const fs = P.t.financeiro.rows.filter(r => r.emp === e.id), g = (r, k) => String(r.v[k] ?? '').trim();
-  if (!fs.length) return '';
-  const itens = fs.slice(0, 200).map(r => `<li><button type="button" class="link" data-a="abrirFinanceiro" data-id="${r.id}" title="Abrir o valor">${esc([g(r, 'metrica'), g(r, 'ano') || 'sem ano'].join(' · '))}</button><span class="text-secondary">${esc([g(r, 'valor'), g(r, 'moeda')].filter(Boolean).join(' '))}${r.del ? ' · excluído' : ''}</span></li>`).join('');
-  return `<section><h3 class="overline sec-t">Dados financeiros desta empresa (${fmtInt(fs.filter(r => !r.del).length)})</h3><ul class="pessoas">${itens}</ul></section>`;
-}
-function htmlPessoasDaEmpresa(e) { // empresa: as pessoas ligadas a ela
-  const ps = P.t.pessoas.rows.filter(r => r.emp === e.id), vivas = ps.filter(r => !r.del).length, g = (r, k) => String(r.v[k] ?? '').trim();
-  const nome = r => [g(r, 'nome'), g(r, 'sobrenome')].filter(Boolean).join(' ') || g(r, 'email') || 'Linha ' + r.linha;
-  const itens = ps.slice(0, 200).map(r => `<li><button type="button" class="link" data-a="abrirPessoa" data-id="${r.id}" title="Abrir a pessoa (linha ${r.linha})">${esc(nome(r))}</button><span class="text-secondary">${esc([g(r, 'cargo'), g(r, 'email')].filter(Boolean).join(' · '))}${r.del ? ' · excluída' : ''}</span></li>`).join('');
-  return `<section><h3 class="overline sec-t">Pessoas desta empresa (${fmtInt(vivas)})</h3>${ps.length ? `<ul class="pessoas">${itens}</ul>${ps.length > 200 ? `<div class="sub small" style="margin-top:6px">Mostrando 200 de ${fmtInt(ps.length)}. Na tabela Pessoas, filtre pela empresa para ver todas.</div>` : ''}` : '<div class="sub">Nenhuma pessoa ligada a esta empresa.</div>'}</section>`;
-}
 
 /* Diálogos: exportar, ferramentas de limpeza, mesclar e confirmar. Diálogo desenhado do Grin: open + .dialog-veil, o resto da tela fica inert */
 function dlg(largura, titulo, sub, corpo, rodape) {
@@ -6527,7 +6689,7 @@ function planoTabela(k, escopo, o) {
     const lugar = c => { const i = MODELOS[T.modelo].campos.findIndex(f => f.key === c.key); return i < 0 ? 1e9 : i; };
     rows = T.rows; cols = T.cols.map((c, i) => [c, i]).sort(([a, i], [b, j]) => lugar(a) - lugar(b) || i - j).map(x => x[0]);
   }
-  else { cols = T.cols.filter(c => !T.ocultas.has(c.key)); rows = escopo === 'sel' ? T.rows.filter(r => S.sel.has(r.id)) : linhasDaVista(); } // as colunas empresa_* (só exportação) saem sempre
+  else { cols = T.cols.filter(c => !T.ocultas.has(c.key) || (c.key === 'sobrenome' && !T.ocultas.has('nome'))); rows = escopo === 'sel' ? T.rows.filter(r => S.sel.has(r.id)) : linhasDaVista(); } // as colunas empresa_* (só exportação) saem sempre
   cols = cols.filter(c => !c.calc && !semDados(T, c)); // a coluna Pessoas e os campos que o arquivo não tem são só da tela
   if (!o.excluidas) rows = rows.filter(r => !r.del);
   const vistos = new Map();
@@ -6682,8 +6844,14 @@ function dlgConfirmar() {
 /* Popovers: filtro e colunas */
 function htmlPop() {
   if (!S.pop || !D) return '';
-  const p = S.pop, w = p.tipo === 'filtro' ? 320 : p.tipo === 'colunas' ? 340 : 300, x = Math.max(8, Math.min(p.x, innerWidth - w - 8));
+  const p = S.pop, w = p.tipo === 'filtro' ? 320 : p.tipo === 'colunas' ? 340 : p.tipo === 'ficha' ? 220 : 300, x = Math.max(8, Math.min(p.x, innerWidth - w - 8));
   const caixa = conteudo => `<div class="menu laika-pop" style="left:${x}px;top:${p.y}px;width:${w}px;max-height:calc(100vh - ${p.y + 12}px)">${conteudo}</div>`;
+  if (p.tipo === 'ficha') {
+    const r = linhaPorId(S.gaveta); if (!r) return '';
+    const it = (a, icone, t, cls = '') => `<button type="button" class="menu-item${cls}" role="menuitem" data-a="${a}">${ic(icone, 14)}<span class="menu-label">${t}</span></button>`;
+    const vinc = P.combinado && D.k === 'pessoas' && !r.del ? it('trocarEmpresa', 'trocar', r.emp ? 'Trocar de empresa' : 'Escolher empresa') + (r.emp || norm(String(r.v.afiliacao ?? '').trim()) !== 'sem empresa' ? it('semEmpresa', 'desligar', r.emp ? 'Desvincular' : 'Marcar Sem empresa') : '') + '<div class="menu-separator" role="separator"></div>' : '';
+    return caixa(`<div class="menu-list" role="menu" aria-label="Mais ações">${vinc}${r.del ? it('restaurarLinha', 'restaurar', 'Restaurar linha') : it('excluirLinha', 'lixo', 'Excluir linha', ' danger')}</div>`);
+  }
   if (p.tipo === 'dup') {
     const mot = S._dupMotivos || new Map(), por = n => [...mot].filter(([, x]) => x.nivel === n);
     return caixa(`<div class="menu-list" role="group" aria-label="Tipos de duplicado">${['critico', 'atencao', 'info'].filter(n => por(n).length).map(n => `<div class="menu-header ${TOM[n]}">${icNivel(n, 14)}${NIVEL[n]}</div>${por(n).map(([m, x]) => `<label class="menu-item"><input type="checkbox" data-ch="dupTipo" data-m="${esc(m)}"${S.dupMotivos.includes(m) ? ' checked' : ''}><span class="menu-label">${esc(m)}</span><span class="count-inline">${fmtInt(x.n)}</span></label>`).join('')}`).join('')}</div>`);
@@ -6734,7 +6902,7 @@ function aviso(texto, tom = 'info', comDesfazer = false) {
 }
 function confirmar(titulo, texto, ok, perigo, acao, comExportar) { S.pop = null; S.dlg = { tipo: 'confirmar', titulo, texto, ok, perigo, acao, comExportar }; S.foco = 'dlg-cancelar'; render(); } // confirmação: o foco começa em Cancelar (Grin)
 const tiposDoNivel = n => [...A.tipos].filter(([, t]) => t.nivel === n).sort((a, b) => b[1].n - a[1].n).map(([rot]) => rot);
-function abrirLinha(id, key) { const c = key && D.cols.find(x => x.key === key); S.gaveta = id; S.foco = c ? (c.derivado ? 'dr-empresa' : 'f-' + c.key) : 'dr-fechar'; render(); } // coluna da empresa: foco no bloco Empresa
+function abrirLinha(id) { S.gaveta = id; S.aba = 'dados'; S.ed = null; S.foco = 'dr-fechar'; render(); } // abre em leitura, como no Canis
 /* Células marcadas como numa planilha (Grin, table[data-cells]): o Grin marca, desenha e copia. A coluna marcada cobre todas
    as linhas da vista, não só a página: a cópia sai daqui. A marca some quando mudam os filtros, a ordem ou as colunas. */
 let vistaCel = '', HIST_ROWS = [];
@@ -6758,14 +6926,14 @@ document.addEventListener('grin:cellrow', e => { // a célula ativa fora da pág
 });
 document.addEventListener('grin:cellopen', e => { // clique duplo ou Enter: abre a linha
   if (e.target.dataset.cells === 'historico') { const b = e.target.querySelector(`tr[data-row="${e.detail.row}"] [data-a="histAbrir"]`); if (b) AC.histAbrir(b); return; }
-  const r = linhasDaVista()[e.detail.row]; if (r) abrirLinha(r.id, e.detail.key);
+  const r = linhasDaVista()[e.detail.row]; if (r) abrirLinha(r.id);
 });
 document.addEventListener('grin:cellmenu', e => { // botão direito: só abrir e editar; excluir e mesclar ficam na gaveta e nas ações em lote
   const { row, key, items } = e.detail;
   if (e.target.dataset.cells === 'historico') { const b = e.target.querySelector(`tr[data-row="${row}"] [data-a="histAbrir"]`); if (b) items.push({ label: 'Abrir linha', icon: 'eye', onSelect: () => AC.histAbrir(b) }); return; }
   const r = linhasDaVista()[row], c = D && D.cols.find(x => x.key === key); if (!r) return;
   items.push({ label: 'Abrir linha', icon: 'eye', onSelect: () => abrirLinha(r.id) });
-  if (c && !r.del && !c.derivado && !c.calc) items.push({ label: 'Editar ' + c.label, icon: 'pencil', onSelect: () => abrirLinha(r.id, key) });
+  if (c && !r.del && !c.derivado && !c.calc) items.push({ label: 'Editar ' + c.label, icon: 'pencil', onSelect: () => { abrirLinha(r.id); abrirEditor(null, key); } });
 });
 function mudouVista() { S.pagina = 1; S.topo = true; render(); }
 async function importar(file) {
@@ -6790,7 +6958,7 @@ async function abrirMapeamento(imp) {
 function larguras(cols, rows) {
   const amostra = rows.slice(0, 300);
   for (const c of cols) {
-    const lens = amostra.map(r => String(r.v[c.key] ?? '').length).sort((a, b) => a - b), p90 = lens[Math.floor(lens.length * 0.9)] || 0;
+    const lens = amostra.map(r => String(r.v[c.key] ?? '').length + (c.key === 'nome' && r.v.sobrenome ? String(r.v.sobrenome).length + 1 : 0)).sort((a, b) => a - b), p90 = lens[Math.floor(lens.length * 0.9)] || 0;
     c.w = Math.round(Math.max(110, Math.min(320, Math.max(c.label.length * 7.5 + 84, p90 * 7.4 + 30)))); // cabeçalho com ícone de ordem e contador
   }
 }
@@ -6804,7 +6972,7 @@ function carregar() {
   if (comb) { sincronizarPessoas(); sincronizarVinculo('financeiro'); contarPessoas(); }
   for (const T of Object.values(P.t)) { completarCampos(T); if (TELA[T.modelo]) ordenarColunas(T); larguras(T.cols, T.rows); }
   S.imp = null; S.tela = 'painel'; S.sessao = null; // ao abrir um arquivo, a tela inicial é a visão geral
-  Object.assign(S, VISTA_PADRAO(), { ent: comb ? 'pessoas' : 'tabela', vistas: {}, gaveta: null, trocando: null, hist: [], refazer: [], topo: true, histAberto: new Set(), histPag: 1 });
+  Object.assign(S, VISTA_PADRAO(), { ent: comb ? 'pessoas' : 'tabela', vistas: {}, gaveta: null, ed: null, aba: 'dados', cheia: false, hist: [], refazer: [], topo: true, histAberto: new Set(), histPag: 1 });
   analisarTudo();
   salvar();
   const n = k => P.t[k].rows.length;
@@ -7053,27 +7221,25 @@ function confirmarDlg() {
   } else if (o.tipo === 'confirmar') { S.dlg = null; o.acao(); }
   render();
 }
-function commitAtivo() { const el = document.activeElement; if (el && el.dataset && el.dataset.ch === 'campo') CH.campo(el); }
 function moverGaveta(d) {
-  commitAtivo();
+  if (S.ed || S.dlg) return;
   const lista = linhasDaGaveta(); if (!lista.length) return;
   let i = lista.findIndex(r => r.id === S.gaveta);
   if (i < 0) i = Math.min(S.gavetaIdx, lista.length) - (d > 0 ? 1 : 0); // a linha saiu do filtro: segue para a que ocupou o lugar
   const j = Math.max(0, Math.min(lista.length - 1, i + d));
   S.gaveta = lista[j].id; S.gavetaIdx = j;
-  const ae = document.activeElement; S.foco = ae && ae.id && ae.id.startsWith('f-') ? ae.id : null;
-  render();
+  S.rolGaveta = 0; render();
 }
 function fecharTabela() {
   P = null; D = null; A = null; for (const k in CACHE) delete CACHE[k];
-  Object.assign(S, VISTA_PADRAO(), { tela: 'inicio', ent: 'tabela', vistas: {}, gaveta: null, trocando: null, hist: [], refazer: [], sessao: null, salvo: '', histAberto: new Set(), histPag: 1 });
+  Object.assign(S, VISTA_PADRAO(), { tela: 'inicio', ent: 'tabela', vistas: {}, gaveta: null, ed: null, aba: 'dados', cheia: false, hist: [], refazer: [], sessao: null, salvo: '', histAberto: new Set(), histPag: 1 });
   clearTimeout(tSalvar); apagarSessao(); render();
 }
 function trocarEnt(k) { // troca entre Pessoas e Empresas; busca, filtros, ordem e seleção de cada uma ficam guardados
   if (!P || !P.t[k] || S.ent === k) return;
   const atual = {}; for (const c in VISTA_PADRAO()) atual[c] = S[c];
   S.vistas[S.ent] = atual; S.volta = null;
-  Object.assign(S, S.vistas[k] || VISTA_PADRAO(), { ent: k, gaveta: null, trocando: null, pop: null });
+  Object.assign(S, S.vistas[k] || VISTA_PADRAO(), { ent: k, gaveta: null, ed: null, aba: 'dados', cheia: false, pop: null });
   usar(k);
 }
 function ligar(r, id) { // pessoa: liga a uma empresa (id) ou deixa Sem empresa (null), com a afiliação junto
@@ -7114,20 +7280,27 @@ const AC = { // cliques: data-a="nome"
     let ent = el.dataset.ent; if (!ent && conta && P.combinado && !conta(cache(S.ent).A)) ent = ordemTabelas().find(k => k !== 'financeiro' && conta(cache(k).A));
     if (ent) trocarEnt(ent); Object.assign(S, { tela: el.dataset.tela, probs: [], pagina: 1, topo: true, gaveta: null, pop: null }); render(); },
   ent: el => { trocarEnt(el.dataset.ent); S.topo = true; render(); },
-  abrirEmpresa: el => { commitAtivo(); if (valorAberto() && S.volta.ent === 'empresas' && S.volta.gaveta === +el.dataset.id) { fecharLinha(); return; } trocarEnt('empresas'); Object.assign(S, { tela: 'tabela', gaveta: +el.dataset.id, foco: 'dr-fechar', topo: true }); render(); },
-  abrirFinanceiro: el => { commitAtivo(); abrirValor(+el.dataset.id); },
-  abrirPessoa: el => { commitAtivo(); trocarEnt('pessoas'); Object.assign(S, { tela: 'tabela', gaveta: +el.dataset.id, foco: 'dr-fechar', topo: true }); render(); },
-  trocarEmpresa: () => { S.trocando = S.gaveta; S.foco = 'f-$emp'; render(); },
-  cancelarTroca: () => { S.trocando = null; render(); },
-  semEmpresa: () => { S.trocando = null; ligar(linhaPorId(S.gaveta), null); render(); },
+  abrirEmpresa: el => { if (valorAberto() && S.volta.ent === 'empresas' && S.volta.gaveta === +el.dataset.id) { fecharLinha(); return; } trocarEnt('empresas'); Object.assign(S, { tela: 'tabela', gaveta: +el.dataset.id, foco: 'dr-fechar', topo: true }); render(); },
+  abrirFinanceiro: el => { abrirValor(+el.dataset.id); },
+  abrirPessoa: el => { trocarEnt('pessoas'); Object.assign(S, { tela: 'tabela', gaveta: +el.dataset.id, foco: 'dr-fechar', topo: true }); render(); },
+  trocarEmpresa: () => { abrirEditor('Afiliação'); if (S.ed) { S.ed.af = 'Empresa'; S.foco = 'f-$emp'; } },
+  menuFicha: el => abrirPop(el, { tipo: 'ficha' }),
+  fichaCheia: () => { S.cheia = !S.cheia; S.foco = 'dr-fechar'; render(); },
+  abaFicha: el => { S.aba = el.dataset.k; S.rolGaveta = 0; render(); },
+  editarBloco: el => abrirEditor(el.dataset.b),
+  editarCampo: el => abrirEditor(null, el.dataset.k),
+  edCancelar: () => fecharEditor(),
+  edSalvar: () => salvarEditor(),
+  edLista: el => { const r = linhaPorId(S.gaveta), k = el.dataset.k, on = valoresDeLista(valorEd(r, k)), tem = on.some(x => norm(x) === norm(el.dataset.v)); S.ed.v[k] = juntarLista(tem ? on.filter(x => norm(x) !== norm(el.dataset.v)) : [...on, el.dataset.v]); render(); },
+  excluirValor: el => { const r = linhaEm('financeiro', +el.dataset.id); mudar((r.del ? 'Restaurar' : 'Excluir') + ' a linha ' + r.linha, [[r, '$del', !r.del]]); aviso(r.del ? 'Valor excluído.' : 'Valor restaurado.', 'info', true); },
+  semEmpresa: () => { S.pop = null; ligar(linhaPorId(S.gaveta), null); render(); },
   usarVariante: el => { const r = linhaPorId(S.gaveta), k = el.dataset.k; mudar('Escolher a escrita de ' + rotuloCol(k) + ' na linha ' + r.linha, [[r, k, r.var[k][+el.dataset.i]], [r, '$ok:' + k, true]]); },
   mSugestao: el => { usarSugestao(S.imp.mapa[+el.dataset.i], true); render(); },
   mSugestoes: () => { for (const m of S.imp.mapa) if (m.sugestao && m.destino === '$ignorar') usarSugestao(m, false); render(); },
   mManterOutras: () => { manterOutras(S.imp); render(); },
   conferir: el => { const r = linhaPorId(idAlvo(el)); if (!r || r.del) return; mudar((r.conf ? 'Desmarcar como conferida' : 'Marcar como conferida') + ' a linha ' + r.linha, [[r, '$conf', !r.conf]]); },
   conferirProxima: () => { // marca a linha aberta como conferida e abre a próxima da visualização atual
-    commitAtivo();
-    const r = linhaPorId(S.gaveta); if (!r || r.del) return;
+      const r = linhaPorId(S.gaveta); if (!r || r.del) return;
     if (!r.conf) mudar('Marcar como conferida a linha ' + r.linha, [[r, '$conf', true]]);
     if (S.tela === 'duplicados' && !valorAberto()) return; // nos Duplicados a gaveta não percorre linhas
     const lista = linhasDaGaveta(), i = lista.indexOf(r);
@@ -7225,15 +7398,15 @@ const AC = { // cliques: data-a="nome"
   addCampo: el => { adicionarCampo(el.dataset.k); S.pop = null; aviso('Coluna ' + rotuloCol(el.dataset.k) + ' adicionada, vazia.', 'ok'); },
   ferramentas: () => abrirFerramentas(),
   pagina: el => { S.pagina += +el.dataset.d; S.topo = true; render(); },
-  abrir: (el, e) => { const td = e.target.closest('td'); abrirLinha(+el.dataset.id, td && td.dataset.k); },
+  abrir: el => abrirLinha(+el.dataset.id),
   fecharGaveta: () => fecharLinha(),
   moverGaveta: el => moverGaveta(+el.dataset.d),
-  excluirLinha: () => {
+  excluirLinha: () => { S.pop = null;
     const r = linhaPorId(S.gaveta), n = P.combinado && D.k === 'empresas' ? P.t.pessoas.rows.filter(p => p.emp === r.id && !p.del).length : 0;
     mudar('Excluir a linha ' + r.linha, [[r, '$del', true]]);
     aviso('Linha ' + r.linha + ' excluída.' + (n ? ' ' + plural(n, 'pessoa ligada a ela ficou sinalizada', 'pessoas ligadas a ela ficaram sinalizadas') + ' para trocar de empresa.' : ''), 'info', true);
   },
-  restaurarLinha: () => { const r = linhaPorId(S.gaveta); mudar('Restaurar a linha ' + r.linha, [[r, '$del', false], [r, '$mesclada', null]]); },
+  restaurarLinha: () => { S.pop = null; const r = linhaPorId(S.gaveta); mudar('Restaurar a linha ' + r.linha, [[r, '$del', false], [r, '$mesclada', null]]); },
   restaurarCampo: el => { const r = linhaPorId(S.gaveta), k = el.dataset.k; mudar('Restaurar ' + rotuloCol(k) + ' na linha ' + r.linha, [[r, k, r.o[k]]]); },
   selTodasVista: () => { for (const r of linhasDaVista()) S.sel.add(r.id); render(); },
   limparSel: () => { S.sel.clear(); render(); },
@@ -7268,7 +7441,9 @@ const CH = { // mudanças em campos de formulário: data-ch="nome"
   sel: el => { const id = +el.dataset.id; if (el.checked) S.sel.add(id); else S.sel.delete(id); render(); },
   selPagina: el => { const rows = linhasDaVista(), pag = rows.slice((S.pagina - 1) * S.tamanho, S.pagina * S.tamanho); for (const r of pag) if (el.checked) S.sel.add(r.id); else S.sel.delete(r.id); render(); },
   tamanho: el => { S.tamanho = +el.value; gravarLS('laika-tamanho', el.value); mudouVista(); },
-  campo: el => { const r = S.gaveta && linhaPorId(S.gaveta); if (!r || r.del) return; const k = el.dataset.k; if (String(r.v[k] ?? '') === el.value) return; mudar('Editar ' + rotuloCol(k) + ' na linha ' + r.linha, [[r, k, el.value]]); },
+  edCampo: el => { S.ed.v[el.dataset.k] = el.value; if (el.dataset.k === 'segmento') { const g = segmentoDe(el.value), b = valorEd(linhaPorId(S.gaveta), 'subsegmento'); if (b && g && !subsegmentoDe(g, b)) S.ed.v.subsegmento = ''; } S.foco = el.id; render(); }, // o subsegmento é do segmento escolhido
+  edSimNao: el => { S.ed.v[el.dataset.k] = el.checked ? 'Sim' : 'Não'; S.foco = el.id; render(); },
+  edAfiliacao: el => { S.ed.af = el.value; render(); },
   mPlanilha: async el => { const i = +el.value; S.carregando = 'Lendo a planilha…'; draw(); try { await abrirFolha(S.imp, i); S.imp.planilha = i; S.imp.cab = cabecalhoProvavel(S.imp); S.imp.modelo = modeloProvavel(S.imp); sugerirEUsar(S.imp); } catch (e) { aviso(e.message, 'critico'); } S.carregando = ''; render(); },
   mSep: el => { S.imp.sep = el.value; prepararTexto(S.imp, false); S.imp.cab = cabecalhoProvavel(S.imp); S.imp.modelo = modeloProvavel(S.imp); sugerirEUsar(S.imp); render(); },
   mEnc: el => { S.imp.enc = el.value; try { prepararTexto(S.imp, true); } catch (e) { aviso(e.message, 'critico'); return; } if (S.imp.planilha >= S.imp.folhas.length) S.imp.planilha = 0; sugerirEUsar(S.imp); render(); },
@@ -7299,11 +7474,8 @@ const IN = { // digitação: data-in="nome"
   pfTexto: el => { S.pop.texto = el.value; render(); },
   dlgCampo: el => { S.dlg[el.dataset.k] = el.value; render(); },
   mNome: el => { S.imp.mapa[+el.dataset.i].nome = el.value; render(); }, // nome da coluna na tabela, escrito à mão
-  vincular: el => { // liga ao escolher uma empresa da lista
-    const r = S.gaveta && linhaPorId(S.gaveta), e = r && P.t.empresas.rows.find(x => !x.del && rotuloEmpresa(x) === el.value);
-    if (!e) return;
-    S.trocando = null; ligar(r, e.id);
-  },
+  edCampo: el => { S.ed.v[el.dataset.k] = el.value; }, // só guarda: o desenho fica para quando algo muda na tela
+  edEmpresa: el => { const e = P.t.empresas.rows.find(x => !x.del && rotuloEmpresa(x) === el.value); S.ed.af = 'Empresa'; S.ed.emp = e ? e.id : undefined; S.ed.txt = e ? nomeEmpresa(e) : el.value; if (e) { el.value = S.ed.txt; render(); } },
 };
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
@@ -7328,8 +7500,9 @@ document.addEventListener('mousedown', e => { // fecha o popover ao clicar fora;
 });
 document.addEventListener('keydown', e => {
   const tag = e.target.tagName, digitando = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT', mod = e.ctrlKey || e.metaKey;
-  if (e.key === 'Escape') { if (document.querySelector('.sidebar.open')) return; if (S.pop) S.pop = null; else if (S.dlg) S.dlg = null; else if (S.gaveta) { e.preventDefault(); fecharLinha(); return; } else return; e.preventDefault(); render(); return; }
+  if (e.key === 'Escape') { if (document.querySelector('.sidebar.open')) return; if (S.pop) S.pop = null; else if (S.dlg) S.dlg = null; else if (S.ed) { e.preventDefault(); fecharEditor(); return; } else if (S.gaveta) { e.preventDefault(); fecharLinha(); return; } else return; e.preventDefault(); render(); return; }
   if (mod && e.key === 'Enter' && S.dlg) { e.preventDefault(); confirmarDlg(); return; }
+  if (mod && e.key === 'Enter' && S.ed) { e.preventDefault(); salvarEditor(); return; }
   const itemCol = e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp') && e.target.closest && e.target.closest('.laika-pop [data-col]');
   if (itemCol) { // Alt e setas no menu Colunas: move a coluna um lugar
     e.preventDefault();
@@ -7339,7 +7512,7 @@ document.addEventListener('keydown', e => {
     S.foco = 'pc-' + k; render(); return;
   }
   if (S.gaveta && e.altKey && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); moverGaveta(e.key === 'ArrowDown' ? 1 : -1); return; }
-  if (S.gaveta && !S.dlg && e.altKey && e.key === 'Enter') { e.preventDefault(); commitAtivo(); AC.conferirProxima(); return; } // confere e vai para a próxima
+  if (S.gaveta && !S.dlg && !S.ed && e.altKey && e.key === 'Enter') { e.preventDefault(); AC.conferirProxima(); return; } // confere e vai para a próxima
   if (D && !digitando && mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) refazer(); else desfazer(); return; }
   if (D && !digitando && mod && e.key.toLowerCase() === 'y') { e.preventDefault(); refazer(); return; }
   // com uma célula marcada, Enter abre a linha dela (grin:cellopen)
@@ -7481,7 +7654,7 @@ const TOUR = [
   { titulo: 'Abrir uma linha', texto: 'Os problemas da linha aparecem junto de cada campo.',
     acao: 'Clique no nome, numa linha com problema crítico', alvo: [() => $('#app .wrap tbody tr:has(.cell-crit) [data-a="abrir"]'), '#app .wrap tbody [data-a="abrir"]'], tarefa: () => !!linhaAberta() },
   { titulo: 'Corrigir', texto: 'Toda mudança fica no histórico e pode ser desfeita.',
-    acao: 'Corrija um dos campos marcados', alvo: ['.laika-drawer .drawer-body'], tarefa: () => { const r = linhaAberta(); return !!r && Object.keys(r.o).length > 0; } },
+    acao: 'Corrija um dos campos marcados', alvo: ['.laika-editor', '.laika-drawer .drawer-body'], tarefa: () => { const r = linhaAberta(); return !!r && Object.keys(r.o).length > 0; } },
   { titulo: 'Conferida', texto: 'Marca a linha como revisada. O filtro Não conferidas mostra o que falta.',
     acao: 'Clique em Conferida', alvo: ['#dr-conf'], tarefa: () => { const r = linhaAberta(); return !!r && !!r.conf; } },
   { titulo: 'Fechar a linha', texto: 'A tabela volta com a linha corrigida.', acao: 'Clique no X', alvo: ['#dr-fechar'], tarefa: () => !S.gaveta },

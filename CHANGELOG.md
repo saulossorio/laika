@@ -2,6 +2,18 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.27.0] - 2026-12-20
+
+### Mudado
+- A gaveta da linha é a ficha do Canis: mesma largura, cabeçalho com iniciais, cargo e empresa (ou razão social, país e identificação), selos, abas e rodapé com a posição na lista. Os dados aparecem em leitura, com traço nos campos vazios; o lápis de cada bloco abre o formulário dele por cima, com listas, botões de relacionamento e Salvar alterações. Sair com algo digitado pede confirmação.
+- Empresas têm as abas Pessoas e Dados financeiros, com o valor mais recente de cada métrica e uma tabela por métrica. A aba Histórico traz as alterações da linha.
+- Trocar de empresa, Desvincular e Excluir linha ficam no menu Mais ações. A ficha abre também em página inteira.
+- Na tabela Pessoas, a coluna Nome mostra o nome completo, e Sobrenome fica no menu Colunas. O nome da empresa é um link para a ficha dela.
+- O título que a coluna tem no arquivo aparece no ícone ao lado do campo.
+
+### Corrigido
+- A gaveta repetia a animação de entrada a cada mudança.
+
 ## [1.26.0] - 2026-12-20
 
 ### Mudado
