@@ -4335,7 +4335,6 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 /* Painel de filtro e de colunas (menu do Grin com listas que rolam) */
 .laika-pop { position: fixed; gap: 6px; overflow: hidden; }
 /* Visão geral (logo com tabela carregada): roscas de saúde lado a lado e, embaixo, as últimas alterações; na altura da janela */
-.painel-titulo .salvo { /* título da página do Grin: quebra em linhas, nunca reticências (Grin 3.26) */ color: var(--muted-foreground); font-size: var(--text-sm); white-space: nowrap; }
 .painel { display: flex; flex-direction: column; gap: 32px; }
 .painel h2 { font-size: var(--text-lg); font-weight: var(--weight-semibold); margin: 0; }
 .roscas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; margin-top: 20px; }
@@ -5478,7 +5477,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.24.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.24.1'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5904,9 +5903,9 @@ function htmlPainel() {
     return `<div class="rosca"><b class="rosca-tit">${ic(d.k === 'empresas' ? 'empresas' : 'pessoas')}${esc(d.titulo)}</b><svg width="124" height="124" viewBox="0 0 160 160" role="img" aria-label="${esc(d.titulo)}: ${plural(d.vivas, 'linha', 'linhas')}, ${['critico', 'atencao', 'info', 'ok'].map(n => ROT[n] + ' ' + d.c[n]).join(', ')}"><circle r="62" cx="80" cy="80" fill="none" stroke="var(--muted)" stroke-width="20"/>${arcos}<text x="80" y="80" text-anchor="middle" font-size="30" font-weight="700" fill="var(--foreground)">${fmtInt(d.vivas)}</text><text x="80" y="101" text-anchor="middle" font-size="12" fill="var(--muted-foreground)">linhas</text></svg>
       <div class="rosca-info"><ul class="rosca-leg">${['critico', 'atencao', 'info', 'ok'].map(n => `<li><i style="background:${COR[n]}"></i>${ROT[n]}<b class="tabular">${fmtInt(d.c[n])}</b></li>`).join('')}</ul></div></div>`; };
   const ult = (P.log || []).slice(-5).reverse(); // as 5 mais recentes
-  return `<div class="page-header"><div class="page-title-row"><div class="page-title painel-titulo"><h1>${esc(P.nome)}</h1><span class="salvo" id="salvo">${textoSalvo()}</span></div><div class="toolbar">${btnExportar()}</div></div></div>
+  return `<div class="page-header"><div class="page-title-row"><div><div class="page-title"><h1>Saúde da tabela</h1></div>${metaArquivo()}</div><div class="toolbar">${btnExportar()}</div></div></div>
   <div class="page" data-scroll="painel"><div class="secao painel">
-    <section><h2>Saúde da tabela</h2><div class="roscas">${dados.map(rosca).join('')}</div></section>
+    <section aria-label="Linhas por nível de problema"><div class="roscas">${dados.map(rosca).join('')}</div></section>
     <section><h2>Últimas alterações</h2>${ult.length ? `<div class="table-wrap painel-hist"><table class="table"><colgroup><col class="c-data"><col><col class="c-cel"></colgroup><thead><tr><th>Data e hora</th><th>Alteração</th><th class="numeric">Células alteradas</th></tr></thead><tbody>${ult.map(e => `<tr><td class="tabular">${dataHora(e.em)}</td><td>${esc(e.acao)}</td><td class="numeric tabular">${e.itens.length ? fmtInt(e.itens.length) : '–'}</td></tr>`).join('')}</tbody></table></div>` : '<p class="sub" style="margin:8px 0 0">Sem alterações desde a carga.</p>'}
       <button type="button" class="link" data-a="ir" data-tela="historico" style="margin-top:12px">Ver o histórico</button></section>
   </div></div>`;

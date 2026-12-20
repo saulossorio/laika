@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.24.1] - 2026-12-20
+
+### Corrigido
+- Na visão geral, o título da página é Saúde da tabela; o nome do arquivo fica na linha de dados embaixo dele, como nas outras telas. Antes, estava trocado.
+
 ## [1.24.0] - 2026-12-20
 
 ### Mudado
