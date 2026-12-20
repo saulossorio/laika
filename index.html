@@ -5484,7 +5484,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.22.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.22.1'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -6198,7 +6198,7 @@ function htmlLista() {
     : filtrando ? fmtInt(total) + ' de ' + plural(S.verExcluidas ? D.rows.length : vivas, 'linha', 'linhas')
     : [plural(vivas, 'linha', 'linhas'), A.comProblema ? plural(A.comProblema, 'com problema', 'com problemas') : 'nenhum problema', editadas ? plural(editadas, 'editada', 'editadas') : '', excluidas ? plural(excluidas, 'excluída', 'excluídas') : '', conferidas ? plural(conferidas, 'conferida', 'conferidas') + ' de ' + fmtInt(vivas) : ''].filter(Boolean).join(' · ');
   // resumo da Revisão: níveis e tipos de problema, clicáveis (como no protótipo)
-  let resumo = '';
+  let resumo = '', btnProbs = '', chipsProbs = '';
   const ents = revisao ? abasEnt(a => a.comProblema, ['registro com problema', 'registros com problemas']) : '';
   if (revisao && (A.comProblema || A.cont.info || ents)) {
     // cada nível abre um menu de escolha múltipla com os seus tipos de problema (Grin 2.41: filtro por nível)
@@ -6208,9 +6208,9 @@ function htmlLista() {
     }).join('');
     // Tipos de problema: botão próprio com menu de escolha múltipla por nível, como Tipos de duplicado e como no Canis (17/12/2026); os escolhidos viram chips ao lado
     const abertoP = S.pop && S.pop.tipo === 'probs';
-    const probs = A.tipos.size ? `<div class="row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn" data-a="menuProbs" data-pop-anchor aria-haspopup="menu" aria-expanded="${!!abertoP}">${ic('atencao')}Tipos de problema${S.probs.length ? `<span class="count-inline">${fmtInt(S.probs.length)}</span>` : ''}</button>${S.probs.map(t => `<span class="chip"><span class="chip-label">${esc(t)}</span><button type="button" class="chip-remove" data-a="tirarProb" data-p="${esc(t)}" aria-label="Remover filtro ${esc(t)}">${ic('x', 14)}</button></span>`).join('')}</div>` : '';
-    // primeira linha: tabela e tipos de problema; a segunda é a barra de busca
-    if (ents || probs) resumo = `<div class="row filtros-rev">${ents}${ents && probs ? '<span class="divider-v"></span>' : ''}${probs}</div>`; void niveis;
+    if (A.tipos.size) { btnProbs = `<button type="button" class="btn" data-a="menuProbs" data-pop-anchor aria-haspopup="menu" aria-expanded="${!!abertoP}">${ic('atencao')}<span class="btn-text">Tipos de problema</span>${S.probs.length ? `<span class="count-inline">${fmtInt(S.probs.length)}</span>` : ''}</button>`; chipsProbs = S.probs.map(t => `<span class="chip"><span class="chip-label">${esc(t)}</span><button type="button" class="chip-remove" data-a="tirarProb" data-p="${esc(t)}" aria-label="Remover filtro ${esc(t)}">${ic('x', 14)}</button></span>`).join(''); }
+    // primeira linha: a tabela; Tipos de problema fica na barra, ao lado de Filtros
+    if (ents) resumo = `<div class="row filtros-rev">${ents}</div>`; void niveis;
   }
   const chips = S.filtros.map((f, i) => `<span class="chip"><button type="button" class="chip-label" data-a="editarFiltro" data-i="${i}" data-pop-anchor title="Editar filtro">${esc(rotuloFiltro(f))}</button><button type="button" class="chip-remove" data-a="removerFiltro" data-i="${i}" aria-label="Remover filtro ${esc(rotuloFiltro(f))}">${ic('x', 14)}</button></span>`).join('');
   const nCond = S.filtros.length + (S.q ? 1 : 0) + (S.soProblemas ? 1 : 0) + (S.naoConferidas ? 1 : 0) + (S.verExcluidas ? 1 : 0) + (S.probs.length ? 1 : 0);
@@ -6226,7 +6226,8 @@ function htmlLista() {
   const barra = `<div class="table-toolbar list-toolbar" role="toolbar" aria-label="Busca, filtros e visualização">
     <div class="search">${ic('busca')}<input id="busca" class="input" type="text" role="searchbox" aria-label="Buscar na tabela" placeholder="Buscar" value="${esc(S.qIn)}" data-in="busca" autocomplete="off">${S.qIn ? `<button type="button" class="btn ghost icon xs" data-a="limparBusca" aria-label="Limpar busca">${ic('x')}</button>` : ''}</div>
     <button type="button" class="btn" data-a="menuFiltros" data-pop-anchor aria-haspopup="dialog" aria-expanded="${!!abertoF}">${ic('filtro')}<span class="btn-text">Filtros</span>${nFiltros ? `<span class="count-inline">${fmtInt(nFiltros)}</span>` : ''}</button>
-    ${chipsVista || chips ? `<div class="chip-group">${chipsVista}${chips}</div>` : ''}
+    ${btnProbs}
+    ${chipsProbs || chipsVista || chips ? `<div class="chip-group">${chipsProbs}${chipsVista}${chips}</div>` : ''}
     ${nCond >= 2 ? `<button type="button" class="link" data-a="limparTudo">Limpar tudo</button>` : ''}
     <span class="spacer"></span>
     <button type="button" class="btn icon" data-a="ferramentas" aria-label="Ferramentas de limpeza" data-tooltip="Ferramentas de limpeza">${ic('varinha')}</button>
@@ -6255,7 +6256,7 @@ function htmlLista() {
     return `<tr class="${r.del ? 'row-deleted' : ''}${S.gaveta === r.id ? ' row-current' : ''}"${sel ? ' aria-selected="true"' : ''} tabindex="0" data-row="${ini + j}" data-id="${r.id}">${tds}</tr>`;
   }).join('');
   if (comAcoes) th += thAcoes;
-  const largura = 52 + 132 + 88 + vis.reduce((s, c) => s + c.w, 0) + (comAcoes ? LARG_ACOES : 0);
+  const largura = L2 + vis.reduce((s, c) => s + c.w, 0) + (comAcoes ? LARG_ACOES : 0); // a soma exata: com sobra, as colunas esticam e as fixas andam alguns px antes de prender
   const vazioTxt = revisao && !A.comProblema ? `<span class="empty-state-icon">${ic('ok', 24)}</span><h3>Nenhum problema encontrado.</h3>` : `<span class="empty-state-icon">${ic('vazio', 24)}</span><h3>Nenhuma linha corresponde aos filtros.</h3>${nCond ? '<div class="row"><button type="button" class="btn" data-a="limparTudo">Limpar filtros</button></div>' : ''}`;
   const banner = todasPag && total > pag.length ? (rows.every(r => S.sel.has(r.id)) ? `<div class="select-all-banner">Todas as ${fmtInt(total)} linhas estão selecionadas. <button type="button" class="link" data-a="limparSel">Limpar seleção</button></div>` : `<div class="select-all-banner">As ${fmtInt(pag.length)} linhas desta página estão selecionadas. <button type="button" class="link" data-a="selTodasVista">Selecionar todas as ${fmtInt(total)}</button></div>`) : '';
   const nSel = S.sel.size, selRows = nSel ? D.rows.filter(r => S.sel.has(r.id)) : [], nVivasSel = selRows.filter(r => !r.del).length;
@@ -6669,7 +6670,7 @@ function htmlPop() {
     // Ações rápidas, só na Revisão: sempre no fim da tabela (no meio, partiria as células marcadas); dá para esconder e para soltar da borda
     const presa = !D.acoesSolta, dica = presa ? 'Soltar' : 'Fixar à direita', comAc = S.tela === 'revisao' && (!q || norm('Ações rápidas').includes(q));
     const itemAcoes = comAc ? `<div class="menu-header">${presa ? 'Fixa à direita' : 'No fim da tabela'}</div><div class="menu-item sortable fim"><span class="drag-handle" aria-hidden="true"></span><input type="checkbox" id="pc-acoes" data-ch="pcAcoes"${D.semAcoes ? '' : ' checked'}><label class="menu-label" for="pc-acoes">Ações rápidas</label><button type="button" class="btn icon xs ghost" data-a="pcFixarAcoes" aria-pressed="${presa}" aria-label="${presa ? 'Soltar Ações rápidas' : 'Fixar Ações rápidas à direita'}" data-tooltip="${dica}">${ic('fixar', 14)}</button></div>` : '';
-    return caixa(`<div class="menu-header row"><b>Colunas</b><span class="spacer"></span><button type="button" class="link" data-a="pcRestaurar">Restaurar</button></div>${busca ? `<input class="input sm" id="pc-q" placeholder="Buscar coluna" value="${esc(p.q || '')}" data-in="popQ" autocomplete="off">` : ''}<div class="menu-list" role="group" aria-label="Colunas: arrastar ou Alt e setas mudam a ordem">${q ? '' : `<label class="menu-item"><span class="drag-handle" aria-hidden="true"></span><input type="checkbox" id="pc-linha" data-ch="pcLinha"${D.verLinha ? ' checked' : ''}><span class="menu-label" title="O número de cada linha na planilha original">Linha da planilha</span></label>`}${grupo('Fixas', vistas.filter(c => fxs.has(c.key)))}${itemAcoes}${grupo('Outras', vistas.filter(c => !fxs.has(c.key)))}${vistas.length || itemAcoes ? '' : '<div class="sub small" style="padding:6px 8px">Nenhuma coluna com esse nome.</div>'}</div>${faltam.length ? `<div class="menu-separator" role="separator"></div><div class="sub small" style="padding:0 4px">Adicionar campo do modelo (coluna vazia)</div><div class="menu-list" style="max-height:180px">${faltam.map(f => `<button type="button" class="menu-item" data-a="addCampo" data-k="${f.key}">${ic('mais', 14)}<span class="menu-label">${esc(f.label)}</span></button>`).join('')}</div>` : ''}`);
+    return caixa(`<div class="menu-header row"><b>Colunas</b><span class="spacer"></span><button type="button" class="link" data-a="pcRestaurar">Restaurar</button></div>${busca ? `<input class="input sm" id="pc-q" placeholder="Buscar coluna" value="${esc(p.q || '')}" data-in="popQ" autocomplete="off">` : ''}<div class="menu-list" role="group" aria-label="Colunas: arrastar ou Alt e setas mudam a ordem">${q ? '' : `<label class="menu-item"><span class="drag-handle" aria-hidden="true"></span><input type="checkbox" id="pc-linha" data-ch="pcLinha"${D.verLinha ? ' checked' : ''}><span class="menu-label" title="O número de cada linha na planilha original">Linha da planilha</span></label>`}${grupo('Fixas', vistas.filter(c => fxs.has(c.key)))}${grupo('Outras', vistas.filter(c => !fxs.has(c.key)))}${itemAcoes}${vistas.length || itemAcoes ? '' : '<div class="sub small" style="padding:6px 8px">Nenhuma coluna com esse nome.</div>'}</div>${faltam.length ? `<div class="menu-separator" role="separator"></div><div class="sub small" style="padding:0 4px">Adicionar campo do modelo (coluna vazia)</div><div class="menu-list" style="max-height:180px">${faltam.map(f => `<button type="button" class="menu-item" data-a="addCampo" data-k="${f.key}">${ic('mais', 14)}<span class="menu-label">${esc(f.label)}</span></button>`).join('')}</div>` : ''}`);
   }
   if (p.passo === 'campo') {
     const campos = [{ key: '$saude', label: 'Saúde', hint: 'Nível' }, { key: '$problema', label: 'Problema', hint: 'Tipo' }, { key: '$situacao', label: 'Situação', hint: 'Edição' }, { key: '$conf', label: 'Conferência', hint: 'Revisão' }, ...D.cols.filter(c => !c.soExport).map(c => ({ key: c.key, label: c.label, hint: c.calc ? 'Calculada' : TIPOS[c.tipo] || 'Texto' }))].filter(f => norm(f.label).includes(norm(p.q)));

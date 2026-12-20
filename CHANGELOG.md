@@ -2,6 +2,15 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.22.1] - 2026-12-20
+
+### Mudado
+- Na Revisão, o botão Tipos de problema fica ao lado de Filtros, na barra da tabela, com os tipos escolhidos como chips.
+- No menu Colunas, Ações rápidas vem no fim da lista, na mesma ordem da tabela.
+
+### Corrigido
+- Com a rolagem horizontal, as colunas fixas à esquerda andavam até 10 px antes de prender: a tabela era mais larga que a soma das colunas, e elas esticavam.
+
 ## [1.22.0] - 2026-12-20
 
 ### Mudado
