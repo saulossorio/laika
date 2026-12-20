@@ -2,6 +2,18 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.19.0] - 2026-12-19
+
+### Adicionado
+- **Células marcadas como no Excel** na Tabela, na Revisão e no Histórico (pedido do dono do produto; Grin › Tabela, `data-cells`), como no Vezen e no Canis: clique, arraste ou Shift+clique para um retângulo; o título marca a coluna inteira, com todas as linhas dos filtros em uso; setas, Shift+setas, Shift+Espaço, Ctrl+Espaço e Ctrl+A; Esc limpa. Ctrl+C copia em tabulações, com o título quando a coluna inteira está marcada. O pé da tabela mostra o número de células.
+- Ajuda: seção Tabela e células e os atalhos novos.
+
+### Alterado
+- **Grin 3.30**, a mesma versão do Vezen e do Canis.
+- Um clique na linha marca a célula, sem abrir a gaveta. A linha abre pelo nome (a primeira coluna), pelo clique duplo ou com Enter.
+- O ícone ao lado do título ordena a tabela; o texto do título marca a coluna.
+- Tour: o passo Abrir uma linha pede o clique no nome.
+
 ## [1.18.1] - 2026-12-18
 
 ### Corrigido
