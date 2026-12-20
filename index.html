@@ -10,12 +10,12 @@
   Laika: ferramenta para analisar, limpar e exportar tabelas importadas.
   Um único arquivo. Abra no Chrome, Edge, Firefox ou Safari recentes. Funciona sem internet.
   Os dados ficam só neste computador, no armazenamento do navegador, até você fechar a tabela.
-  Visual: Grin 3.34, copiado de https://github.com/saulossorio/grin/releases/tag/v3.34 (dist/grin.inline.css e dist/grin.js).
+  Visual: Grin 3.36, copiado de https://github.com/saulossorio/grin/releases/tag/v3.36 (dist/grin.inline.css e dist/grin.js).
   Regras e listas: as do Canis (docs/regras.md).
 -->
-<!-- Grin 3.34, copiado de https://github.com/saulossorio/grin/releases/tag/v3.34 -->
+<!-- Grin 3.36, copiado de https://github.com/saulossorio/grin/releases/tag/v3.36 -->
 <style>
-/* Grin 3.34 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
+/* Grin 3.36 · CSS com as fontes dentro (Geist e Geist Mono, licença SIL OFL 1.1) · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 /* ---------- styles/fonts.css ---------- */
 /* Grin: fonts. Geist and Geist Mono, variable weight 100 to 900, from the official release
@@ -1365,6 +1365,11 @@ a.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md);
 .table td.sticky-col { background: var(--surface); }
 .table .sticky-col + .sticky-col { left: 44px; }
 .table .sticky-col.last { box-shadow: 6px 0 8px -8px oklch(0 0 0 / 0.35); }
+.table .sticky-end { position: sticky; right: 0; z-index: 1; background: var(--surface); box-shadow: inset 1px 0 0 var(--border), -6px 0 8px -8px oklch(0 0 0 / 0.35); } /* actions column: always the last one, so it never splits a block of marked cells */
+.table th.sticky-end { z-index: 3; background: var(--table-head); }
+.table tbody tr:hover td.sticky-end { background: var(--row-hover); }
+.table tr[aria-selected="true"] td.sticky-end { background: var(--row-selected); }
+@media (max-width: 900px) { .table .sticky-end { position: static; box-shadow: none; } } /* small screens: at the end, not pinned */
 .table tbody tr:hover td.sticky-col { background: var(--row-hover); }
 .table tr[aria-selected="true"] td.sticky-col { background: var(--row-selected); }
 
@@ -1422,7 +1427,7 @@ a.card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md);
    after copying, the line is dashed and runs clockwise around the rectangle, as in Excel. --cell-x and --cell-y
    (cells.js) are the cell's place in the rectangle, so the dashes continue from one cell to the next. The marked header shows the whole column. */
 .table[data-cells] td { user-select: none; -webkit-user-select: none; }
-.table[data-cells] td:not(.sticky-col) { position: relative; }
+.table[data-cells] td:not(.sticky-col, .sticky-end) { position: relative; }
 .table[data-cells] thead th[data-key] { cursor: default; user-select: none; -webkit-user-select: none; }
 .table[data-cells] tbody td.cell-selected, .table[data-cells] tbody tr:hover td.cell-selected, .table[data-cells] th.cell-selected { background: color-mix(in oklch, var(--primary) 16%, var(--surface)); }
 /* The row of the right-click menu, lightly marked while it is open; the menu opens at once, like those of the system */
@@ -1565,13 +1570,14 @@ a.tab { text-decoration: none; }
 /* Grin toast: confirms something that already happened and offers undo. It goes away on its own;
    anything that needs a decision goes in a dialog. Tones: ok, crit, warn, info. Created by toast.js. */
 .toasts { position: fixed; right: 24px; bottom: 24px; z-index: 99; display: flex; flex-direction: column; gap: 10px; width: min(420px, calc(100vw - 32px)); pointer-events: none; }
+.toasts[popover] { inset: auto 24px 24px auto; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: visible; }
 .toast { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: var(--radius-lg); background: var(--popover); border: 1px solid var(--border); box-shadow: var(--shadow-md); font-size: var(--text-base); color: var(--foreground); pointer-events: auto; animation: grin-pop var(--dur-slow) var(--ease-spring); }
 .toast > svg { box-sizing: content-box; width: 18px; height: 18px; padding: 7px; border-radius: var(--radius-sm); background: var(--muted); }
 .toast-text { flex: 1 1 auto; min-width: 0; }
 .toast.ok > svg { color: var(--ok-fg); background: var(--ok-bg); } .toast.crit > svg { color: var(--crit-fg); background: var(--crit-bg); }
 .toast.warn > svg { color: var(--warn-fg); background: var(--warn-bg); } .toast.info > svg { color: var(--info-fg); background: var(--info-bg); }
 .toast.leaving { animation: grin-fade var(--dur) var(--ease) reverse forwards; }
-@media (max-width: 520px) { .toasts { right: 16px; left: 16px; bottom: 16px; width: auto; } }
+@media (max-width: 520px) { .toasts, .toasts[popover] { right: 16px; left: 16px; bottom: 16px; width: auto; } }
 
 /* ---------- components/empty-state/empty-state.css ---------- */
 /* Grin empty state: says what will show up here and the next step. */
@@ -2236,11 +2242,11 @@ span.health, span.health:hover { background: transparent; cursor: inherit; }
 .field-filter-add { flex-shrink: 0; }
 </style>
 <script>
-/* Grin 3.34 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
+/* Grin 3.36 · comportamentos em JavaScript; inclua com <script src="grin.js" defer> · https://github.com/saulossorio/grin
    Gerado por tools/bundle.mjs a partir dos arquivos do repositório. Não edite à mão. */
 'use strict';
 const Grin = (window.Grin = window.Grin || {});
-Grin.version = '3.34';
+Grin.version = '3.36';
 
 // ---------- scripts/utils.js ----------
 {
@@ -2956,6 +2962,8 @@ function toast(text, { type = 'ok', action, onAction, duration = 5000 } = {}) {
     region.setAttribute('role', 'status');
     document.body.append(region);
   }
+  // with a modal dialog or drawer open, the region goes to the top layer, above it
+  if (region.showPopover && document.querySelector('dialog:modal')) { region.popover = 'manual'; if (region.matches(':popover-open')) region.hidePopover(); region.showPopover(); }
   const el = document.createElement('div');
   el.className = `toast ${type}`;
   el.innerHTML = `${icon(ICON[type] ?? 'info')}<div class="toast-text"></div>${action ? '<button type="button" class="link"></button>' : ''}<button type="button" class="btn icon xs ghost" aria-label="Fechar aviso">${icon('x', 14)}</button>`;
@@ -3656,8 +3664,8 @@ const bodyRows = (t) => (t.tBodies[0] ? [...t.tBodies[0].rows].filter((r) => !r.
 const rowOf = (t, tr) => (tr.dataset.row != null ? Number(tr.dataset.row) : bodyRows(t).indexOf(tr));
 const lastRow = (t) => (t.dataset.rows != null ? Number(t.dataset.rows) : bodyRows(t).length) - 1;
 const range = (s) => s && { r0: Math.min(s.a[0], s.b[0]), r1: Math.max(s.a[0], s.b[0]), c0: Math.min(s.a[1], s.b[1]), c1: Math.max(s.a[1], s.b[1]) };
-// the focus is on the page (the body or a container of the table, such as main[tabindex]) or in the table, outside its fields, and the table is not behind a modal layer
-const hasKeys = (t) => { const f = document.activeElement; return !t.closest('[inert]') && !document.querySelector('dialog[open]') && !isField(f) && (!f || f.contains(t) || t.contains(f)); };
+// the focus is on the page (the body or a container of the table, such as main[tabindex]) or in the table, outside its fields, and the table is not behind a modal layer (a table inside the open dialog or drawer keeps its keys)
+const hasKeys = (t) => { const f = document.activeElement; return !t.closest('[inert]') && [...document.querySelectorAll('dialog[open]')].every((d) => d.contains(t)) && !isField(f) && (!f || f.contains(t) || t.contains(f)); };
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 const fmt = (n) => n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
 const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
@@ -3672,8 +3680,8 @@ function cellValue(td) {
 
 // the visible cells of a column, by row position
 function cellsByRow(t) {
-  const map = new Map(), hs = heads(t);
-  for (const tr of bodyRows(t)) { const r = rowOf(t, tr), cols = []; for (const td of tr.cells) { const c = colOf(t, td); if (c >= 0) cols[c] = td; } map.set(r, cols); }
+  const map = new Map(), hs = heads(t), col = hs.map((h) => h.cellIndex); // the columns are read once: a long table has thousands of cells
+  bodyRows(t).forEach((tr, i) => { const cells = tr.cells; map.set(tr.dataset.row != null ? Number(tr.dataset.row) : i, col.map((c) => cells[c])); });
   return { map, hs };
 }
 
@@ -3722,8 +3730,9 @@ function reveal(t) {
   const c = td.getBoundingClientRect(), b = box.getBoundingClientRect(), top = b.top + box.clientTop + t.tHead.offsetHeight, bottom = b.top + box.clientTop + box.clientHeight;
   if (c.top < top) box.scrollTop -= top - c.top; else if (c.bottom > bottom) box.scrollTop += c.bottom - bottom;
   if (getComputedStyle(td).position === 'sticky') return;
-  let left = b.left + box.clientLeft; const right = left + box.clientWidth;
+  let left = b.left + box.clientLeft, right = left + box.clientWidth;
   for (const x of td.parentElement.cells) if (getComputedStyle(x).position === 'sticky' && getComputedStyle(x).left !== 'auto') left = Math.max(left, x.getBoundingClientRect().right);
+    else if (x.classList.contains('sticky-end') && getComputedStyle(x).position === 'sticky') right = Math.min(right, x.getBoundingClientRect().left);
   if (c.left < left) box.scrollLeft -= left - c.left; else if (c.right > right) box.scrollLeft += c.right - right;
 }
 
@@ -3735,6 +3744,7 @@ function announce(t) {
 }
 
 function selectCells(t, a, b, { column = false, scroll = false } = {}) {
+  if (active && active !== t && document.contains(active)) clearCells(active); // one marked table at a time
   state.set(nameOf(t), { a, b, column, scroll }); active = t;
   // the arrows reached a cell outside the page: the page changes the page and redraws. Marking a column or everything keeps the page
   if (scroll && !bodyRows(t).some((tr) => rowOf(t, tr) === b[0])) t.dispatchEvent(new CustomEvent('grin:cellrow', { bubbles: true, detail: { row: b[0] } }));
@@ -3750,8 +3760,10 @@ function clearCells(t) { if (!state.has(nameOf(t))) return; state.delete(nameOf(
 function copyText(t) {
   const s = state.get(nameOf(t)), R = range(s); if (!R) return '';
   const { map, hs } = cellsByRow(t), clean = (v) => String(v ?? '').replace(/[\t\r\n]+/g, ' '), lines = [];
+  // a number in td[data-value] has a decimal point; the copy has a comma, which is what a spreadsheet in Portuguese reads
+  const value = (td, c) => { const v = cellValue(td); return td && td.dataset.value != null && hs[c].classList.contains('numeric') && /^-?\d+\.\d+$/.test(v) ? v.replace('.', ',') : v; };
   if (s.column) lines.push(hs.slice(R.c0, R.c1 + 1).map((h) => clean(h.textContent.trim())).join('\t'));
-  for (const [r, cols] of [...map].sort((x, y) => x[0] - y[0])) if (r >= R.r0 && r <= R.r1) { const row = []; for (let c = R.c0; c <= R.c1; c++) row.push(clean(cellValue(cols[c]))); lines.push(row.join('\t')); }
+  for (const [r, cols] of [...map].sort((x, y) => x[0] - y[0])) if (r >= R.r0 && r <= R.r1) { const row = []; for (let c = R.c0; c <= R.c1; c++) row.push(clean(value(cols[c], c))); lines.push(row.join('\t')); }
   return lines.join('\r\n');
 }
 
@@ -3761,7 +3773,7 @@ const isField = (el) => el && el.matches && el.matches('input, select, textarea,
 document.addEventListener('pointerdown', (e) => {
   const t = tableOf(e.target);
   if (!t) { if (active && !e.target.closest('[data-cells-status], .toasts, .cells-menu')) clearCells(active); return; }
-  if (e.button !== 0 || (e.ctrlKey && isMac()) || e.target.closest('input, select, textarea, label, .col-resize, thead button')) return;
+  if (e.button !== 0 || (e.ctrlKey && isMac()) || e.target.closest('input, select, textarea, label, .col-resize, thead button, thead a')) return;
   const th = e.target.closest('thead th[data-key]'), td = e.target.closest('tbody td'), s = state.get(nameOf(t));
   if (th) { const c = heads(t).indexOf(th); selectCells(t, e.shiftKey && s && s.column ? [0, s.a[1]] : [0, c], [lastRow(t), c], { column: true }); drag = { t, column: true }; return; }
   if (!td) return;
@@ -3795,7 +3807,7 @@ document.addEventListener('keydown', (e) => {
   // after the arrows, a name button clicked before does not keep Enter for its own row
   if (mv && !mod && !e.altKey) { e.preventDefault(); if (document.activeElement !== document.body) document.activeElement.blur(); const n = [Math.max(0, Math.min(nr, s.b[0] + mv[0])), Math.max(0, Math.min(nc, s.b[1] + mv[1]))]; selectCells(t, e.shiftKey ? s.a : n, n, { column: e.shiftKey && s.column && !mv[0], scroll: true }); return; }
   if (e.key === 'Enter' && !mod && !e.altKey && !(document.activeElement.closest && document.activeElement.closest('a, button'))) { e.preventDefault(); openCell(t, s.b[0], s.b[1]); return; }
-  if (e.key === 'Escape') { clearCells(t); return; }
+  if (e.key === 'Escape') { e.preventDefault(); clearCells(t); return; } // in a drawer, the next Esc closes it
   if (mod && e.key.toLowerCase() === 'a') { e.preventDefault(); selectCells(t, [0, 0], [nr, nc], { column: true }); return; }
   if (e.key === ' ' && e.shiftKey && !mod) { e.preventDefault(); selectCells(t, [s.a[0], 0], [s.b[0], nc]); return; }
   if (e.key === ' ' && mod) { e.preventDefault(); selectCells(t, [0, s.a[1]], [nr, s.b[1]], { column: true }); }
@@ -3843,7 +3855,7 @@ function openCellsMenu(t, tr, items, x, y) {
     b.addEventListener('click', () => { closeCellsMenu(true); it.onSelect(); }); el.append(b);
   }
   el.addEventListener('contextmenu', (e) => e.preventDefault());
-  document.body.append(el);
+  (t.closest('dialog[open]') || document.body).append(el); // above an open drawer
   const r = el.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
   el.style.left = `${Math.max(8, Math.min(x, vw - r.width - 8))}px`;
   el.style.top = `${y + r.height + 8 <= vh ? y : Math.max(8, y - r.height)}px`;
@@ -5468,7 +5480,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.20.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.21.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -6219,22 +6231,20 @@ function htmlLista() {
   const todasPag = pag.length > 0 && pag.every(r => S.sel.has(r.id)), algumaPag = pag.some(r => S.sel.has(r.id));
   let th = `<th class="select-col sticky-col" style="left:0;width:52px"><input type="checkbox" id="sel-pagina" data-ch="selPagina" aria-label="Selecionar as linhas desta página"${todasPag ? ' checked' : ''} data-ind="${algumaPag && !todasPag ? 1 : 0}"></th>`;
   th += thCol('$saude', 'Saúde', 132, L0) + `<th scope="col" class="sticky-col conf-col${!D.verLinha && nFix === 0 ? ' last' : ''}" style="left:${L1}px" aria-label="Conferida"><span data-tooltip="Conferida">${ic('check', 14)}</span></th>` + (D.verLinha ? thCol('$linha', 'Linha', 80, LL, nFix === 0) : '');
-  const thAcoes = `<th scope="col" style="width:${LARG_ACOES}px;min-width:${LARG_ACOES}px;max-width:${LARG_ACOES}px"><div class="thw"><span class="tl">Ações rápidas</span></div></th>`;
-  if (revisao && nFix === 0) th += thAcoes;
-  vis.forEach((c, i) => { if (revisao && i === nFix && i > 0) th += thAcoes; const cc = A.colCont[c.key]; th += thCol(c.key, c.label, c.w, esq[i], i === nFix - 1, cc ? `<button type="button" class="badge ${TOM[cc.nivel]} hcount" data-a="filtroColuna" data-k="${esc(c.key)}" title="${plural(cc.n, 'linha com problema', 'linhas com problemas')} nesta coluna. O clique filtra.">${fmtInt(cc.n)}</button>` : ''); });
+  const thAcoes = `<th scope="col" class="sticky-end" style="width:${LARG_ACOES}px;min-width:${LARG_ACOES}px;max-width:${LARG_ACOES}px"><div class="thw"><span class="tl">Ações rápidas</span></div></th>`;
+  vis.forEach((c, i) => { const cc = A.colCont[c.key]; th += thCol(c.key, c.label, c.w, esq[i], i === nFix - 1, cc ? `<button type="button" class="badge ${TOM[cc.nivel]} hcount" data-a="filtroColuna" data-k="${esc(c.key)}" title="${plural(cc.n, 'linha com problema', 'linhas com problemas')} nesta coluna. O clique filtra.">${fmtInt(cc.n)}</button>` : ''); });
   const corpo = pag.map((r, j) => {
     const res = resDe(r), sel = S.sel.has(r.id);
     let saude = '';
     if (r.del) saude = `<span class="badge" title="${r.mesclada ? 'Mesclada na linha ' + linhaDe(r.mesclada) : 'Excluída'}">${ic(r.mesclada ? 'mesclar' : 'lixo', 13)}${r.mesclada ? 'Mesclada' : 'Excluída'}</span>`;
     else if (res && res.nivel) saude = `<span class="badge ${TOM[res.nivel]}" title="${esc(res.probs.map(p => NIVEL[p.nivel] + ': ' + p.texto).join('\n'))}">${icNivel(res.nivel)}${NIVEL[res.nivel]}</span>`;
     let tds = `<td class="select-col sticky-col" style="left:0" data-a="nada"><input type="checkbox" data-ch="sel" data-id="${r.id}" aria-label="Selecionar linha ${r.linha}"${sel ? ' checked' : ''}></td><td class="sticky-col" style="left:${L0}px" data-value="${esc(saudeTxt(r))}">${saude}</td><td class="sticky-col conf-col${!D.verLinha && nFix === 0 ? ' last' : ''}" style="left:${L1}px">${r.conf ? `<span class="conf" title="Conferida" aria-label="Conferida">${ic('check', 13)}</span>` : ''}</td>${D.verLinha ? `<td class="sticky-col tabular${nFix === 0 ? ' last' : ''}" style="left:${LL}px">${r.linha}</td>` : ''}`;
-    const tdAcoes = `<td>${acoesRapidas(r, res)}</td>`;
-    if (revisao && nFix === 0) tds += tdAcoes;
-    vis.forEach((c, i) => { if (revisao && i === nFix && i > 0) tds += tdAcoes; tds += celula(r, c, res, toks, esq[i], i === nFix - 1, i === 0); });
-    if (revisao && nFix > 0 && nFix === vis.length) tds += tdAcoes;
+    const tdAcoes = `<td class="sticky-end">${acoesRapidas(r, res)}</td>`; // sempre a última: no meio, partia as células marcadas
+    vis.forEach((c, i) => { tds += celula(r, c, res, toks, esq[i], i === nFix - 1, i === 0); });
+    if (revisao) tds += tdAcoes;
     return `<tr class="${r.del ? 'row-deleted' : ''}${S.gaveta === r.id ? ' row-current' : ''}"${sel ? ' aria-selected="true"' : ''} tabindex="0" data-row="${ini + j}" data-id="${r.id}">${tds}</tr>`;
   }).join('');
-  if (revisao && nFix > 0 && nFix === vis.length) th += thAcoes;
+  if (revisao) th += thAcoes;
   const largura = 52 + 132 + 88 + vis.reduce((s, c) => s + c.w, 0) + (revisao ? LARG_ACOES : 0);
   const vazioTxt = revisao && !A.comProblema ? `<span class="empty-state-icon">${ic('ok', 24)}</span><h3>Nenhum problema encontrado.</h3>` : `<span class="empty-state-icon">${ic('vazio', 24)}</span><h3>Nenhuma linha corresponde aos filtros.</h3>${nCond ? '<div class="row"><button type="button" class="btn" data-a="limparTudo">Limpar filtros</button></div>' : ''}`;
   const banner = todasPag && total > pag.length ? (rows.every(r => S.sel.has(r.id)) ? `<div class="select-all-banner">Todas as ${fmtInt(total)} linhas estão selecionadas. <button type="button" class="link" data-a="limparSel">Limpar seleção</button></div>` : `<div class="select-all-banner">As ${fmtInt(pag.length)} linhas desta página estão selecionadas. <button type="button" class="link" data-a="selTodasVista">Selecionar todas as ${fmtInt(total)}</button></div>`) : '';

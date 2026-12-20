@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.21.0] - 2026-12-20
+
+### Mudado
+- Na Revisão, Ações rápidas passa a ser sempre a última coluna, presa na borda direita. No meio da tabela, partia em dois um bloco de células marcadas. Em telas de até 900 px, fica no fim, sem prender.
+- Grin 3.36. Os decimais das colunas numéricas são copiados com vírgula, e os avisos aparecem por cima de uma janela aberta.
+
 ## [1.20.0] - 2026-12-20
 
 ### Adicionado
