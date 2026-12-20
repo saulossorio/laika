@@ -2,6 +2,14 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.22.0] - 2026-12-20
+
+### Mudado
+- Na Revisão, Ações rápidas mostra um botão por linha, o do problema mais grave; as outras ações e Conferir ficam no menu do botão de três pontos. A coluna passa de 440 para 250 px. O menu traz todas as ações da linha; antes, apareciam no máximo três.
+
+### Adicionado
+- Ações rápidas aparece no menu Colunas da Revisão: dá para esconder a coluna e para soltá-la da borda direita. Ela fica sempre no fim da tabela.
+
 ## [1.21.0] - 2026-12-20
 
 ### Mudado
