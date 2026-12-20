@@ -5555,7 +5555,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.27.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.27.1'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -6599,7 +6599,7 @@ function htmlGaveta() {
     <div class="ficha-topo"><div class="ficha-id"><div class="ficha-avatar${emp ? ' quadrado' : ''}" aria-hidden="true">${esc(iniciais(titulo))}</div>
       <div class="ficha-nome">${voltar}<div class="row"><h2 id="dr-t">${esc(titulo)}</h2>${selos}</div>${sub.map(x => `<div class="ficha-sub">${x}</div>`).join('')}</div>
       <div class="ficha-botoes"><button type="button" class="btn ghost icon" id="dr-mais" data-a="menuFicha" data-pop-anchor aria-haspopup="menu" aria-expanded="${!!(S.pop && S.pop.tipo === 'ficha')}" aria-label="Mais ações" title="Mais ações">${ICONE_MAIS}</button>${nav}${btn('fichaCheia', S.cheia ? 'reduzir' : 'ampliar', S.cheia ? 'Voltar ao painel' : 'Abrir em página inteira')}${btn('fecharGaveta', 'x', 'Fechar (Esc)', ' id="dr-fechar"', 16)}</div></div>
-      <div class="ficha-barra">${r.del ? `<button type="button" class="btn" data-a="restaurarLinha">${ic('restaurar')}<span>Restaurar linha</span></button>` : `<button type="button" class="btn" id="dr-conf" data-a="conferir" aria-pressed="${!!r.conf}" title="Marca que esta linha já foi revisada, mudando ou não${lista ? '' : ' (Alt+Enter)'}">${ic('ok', 14)}<span>Conferida</span></button>${lista ? `<button type="button" class="btn" data-a="conferirProxima" title="Marca como conferida e abre a próxima linha (Alt+Enter)"><span>Conferir e abrir a próxima</span></button>` : ''}`}<div class="ficha-metas">${metas}</div></div>
+      <div class="ficha-barra">${r.del ? `<button type="button" class="btn" data-a="restaurarLinha">${ic('restaurar')}<span>Restaurar linha</span></button>` : `<button type="button" class="btn" id="dr-conf" data-a="conferir" aria-pressed="${!!r.conf}" title="Marca que esta linha já foi revisada, mudando ou não. Alt+Enter marca e abre a próxima">${ic('ok', 14)}<span>Conferida</span></button>`}<div class="ficha-metas">${metas}</div></div>
       ${valorAberto() ? '<div style="height:6px"></div>' : `<div class="tabs ficha-abas" role="tablist" aria-label="Seções da linha">${abas.map(([k, n, q]) => `<button type="button" role="tab" class="tab" id="aba-${k}" data-a="abaFicha" data-k="${k}" aria-selected="${S.aba === k}">${n}${q != null ? `<span class="nav-count">${fmtInt(q)}</span>` : ''}</button>`).join('')}</div>`}</div>
     <div class="drawer-body" data-scroll="gaveta"><div class="ficha-corpo">${corpo}</div></div>
     <div class="ficha-pe">${lista ? `${fmtInt((idx >= 0 ? idx : S.gavetaIdx) + 1)} de ${fmtInt(lista.length)} · Alt+↑ ↓ muda de linha` : 'Linha ' + fmtInt(r.linha) + ' do arquivo'}</div>

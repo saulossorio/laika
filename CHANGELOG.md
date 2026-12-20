@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.27.1] - 2026-12-20
+
+### Mudado
+- Sai da ficha o botão Conferir e abrir a próxima, que o Canis não tem. Alt+Enter continua marcando a linha como conferida e abrindo a próxima.
+
 ## [1.27.0] - 2026-12-20
 
 ### Mudado
