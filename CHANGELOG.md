@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.23.0] - 2026-12-20
+
+### Removido
+- Ações rápidas na Revisão, por decisão do dono do produto: a coluna, o menu de três pontos e a opção no menu Colunas. As ações de cada problema e Conferir continuam na gaveta da linha. O código fica no histórico do Git (1.22.2).
+
 ## [1.22.2] - 2026-12-20
 
 ### Corrigido
