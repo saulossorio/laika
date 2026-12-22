@@ -4378,6 +4378,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .ficha-topo { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 0 var(--ficha-x); border-bottom: 1px solid var(--border-soft); }
 .ficha-id { display: flex; align-items: flex-start; gap: 14px; }
 .ficha-avatar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--brand-border); border-radius: var(--radius-pill); background: var(--brand-bg); color: var(--brand-fg); font-size: .9375rem; font-weight: var(--weight-semibold); }
+.rel-badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--muted); color: var(--muted-foreground); font-size: var(--text-sm); font-weight: 500; line-height: 1; white-space: nowrap; } .rel-badge svg { flex: none; } .rel-badge.brand { border-color: var(--brand-border); background: var(--brand-bg); color: var(--brand-fg); }
 .ficha-avatar.quadrado { border-radius: var(--radius-md); }
 .ficha-nome { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .ficha-nome h2 { margin: 0; font-size: var(--text-xl); overflow-wrap: anywhere; }
@@ -4396,7 +4397,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .ficha-dl dd { margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: .875rem; }
 .ficha-dl .valor { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; white-space: pre-line; }
 .nota { font-size: .75rem; color: var(--muted-foreground); overflow-wrap: anywhere; } .nota .link { font-size: inherit; }
-.link-ficha { padding: 0; border: 0; background: none; color: var(--link); font: inherit; font-weight: var(--weight-medium); text-align: left; cursor: pointer; } .link-ficha:hover { text-decoration: underline; }
+.link-ficha { padding: 0; border: 0; background: none; color: var(--link); font: inherit; font-weight: var(--weight-medium); text-align: left; text-decoration: none; cursor: pointer; } .link-ficha:hover { text-decoration: underline; }
 .table td .link-ficha { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; vertical-align: bottom; }
 .ficha-pe { flex: none; padding: 16px 24px 16px var(--ficha-x); border-top: 1px solid var(--border-soft); font-size: var(--text-sm); line-height: 20px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 .ficha-voltar { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; min-height: 24px; padding: 0; border: 0; background: none; color: var(--muted-foreground); font: inherit; font-size: .8125rem; cursor: pointer; } .ficha-voltar:hover { color: var(--foreground); }
@@ -5610,7 +5611,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.29.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.30.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -6538,7 +6539,11 @@ function tituloLinha(r) {
 const ABA_FIN = () => P.combinado && P.t.financeiro;
 const iniciais = t => { const p = limpo(t).split(' ').filter(x => /[\p{L}\d]/u.test(x)); return ((p[0] || '')[0] || '?').toUpperCase() + (p.length > 1 ? p[p.length - 1][0].toUpperCase() : ''); };
 const ICONES_FICHA = { ampliar: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>', reduzir: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>' }; // os do Canis
-Object.assign(ICONES, ICONES_FICHA);
+Object.assign(ICONES, ICONES_FICHA, { // selos de relacionamento: os ícones do Canis
+  'rel-evento': '<path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/>',
+  'rel-patrocinador': '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
+  'rel-fornecedor': '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
+  'rel-parceiro': '<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>' });
 const ajudaCampo = t => `<button type="button" class="help-button" aria-label="${esc(t)}" data-tooltip="${esc(t)}">${ic('info', 14)}</button>`;
 const textoCampo = r => k => String(r.v[k] ?? '').trim();
 /* Os blocos da ficha: [nome, colunas]. O que não é do modelo fica em Só no arquivo */
@@ -6580,7 +6585,7 @@ function htmlDados(r, res) { // aba Dados: os blocos em leitura
       + (r.var && r.var[c.key] ? nota('Escritas no arquivo: ' + r.var[c.key].map((x, i) => `<button type="button" class="btn xs" aria-pressed="${limpo(x) === limpo(v)}" data-a="usarVariante" data-k="${esc(c.key)}" data-i="${i}" title="Usar esta escrita"${r.del ? ' disabled' : ''}>${esc(limpo(x))}</button>`).join(' ')) : '')
       + (!v && r.vaz && r.vaz[c.key] ? nota(`No arquivo: ${esc(r.vaz[c.key])}, marcador de vazio do Sirius`) : '')
       + (r.arq && r.arq[c.key] && !(c.key in r.o) && limpo(r.arq[c.key]) !== limpo(v) ? nota(`No arquivo: ${esc(r.arq[c.key].replace(/\n/g, ' · '))}`) : '');
-    return par(rotuloFicha(c, r), (c.tipo === 'ident' || c.tipo === 'cnpj') && txt ? `<span class="text-mono">${esc(txt)}</span>` : esc(txt), noArquivo(c), notas, cel && cel.nivel === 'critico' ? FG[cel.nivel] : '', cel ? cel.msgs.join('\n') : '');
+    return par(rotuloFicha(c, r), (c.tipo === 'ident' || c.tipo === 'cnpj') && txt ? `<span class="text-mono">${esc(txt)}</span>` : c.key === 'site' && txt ? `<a class="link-ficha" href="${esc(/^https?:\/\//i.test(txt) ? txt : 'https://' + txt)}" target="_blank" rel="noopener">${esc(txt.replace(/^https?:\/\//i, ''))}</a>` : esc(txt), noArquivo(c), notas, cel && cel.nivel === 'critico' ? FG[cel.nivel] : '', cel ? cel.msgs.join('\n') : '');
   };
   // com outro campo, como no Canis; Não divulga e Status só quando têm valor
   const junto = c => (c.key === 'porte_ano' && (g('porte') || !g('porte_ano'))) || (c.key === 'numero' && (g('logradouro') || !g('numero'))) || (c.key === 'nao_divulga_financeiro' && !simNaoDe(g(c.key)) && !g(c.key));
@@ -6640,7 +6645,7 @@ function htmlGaveta() {
   const abas = abasDaFicha(r); if (!abas.some(a => a[0] === S.aba)) S.aba = 'dados';
   const titulo = (D.modelo === 'financeiro' ? [g('metrica'), g('ano')].filter(Boolean).join(' ') : tituloLinha(r)) || 'Linha ' + r.linha, e = D.modelo !== 'empresas' && P.combinado ? empresaDe(r) : null;
   const rels = emp ? valoresDeLista(g('tipo_relacionamento')).filter(v => !foraDaLista('relacionamento', v)) : [];
-  const selos = rels.map(v => `<span class="badge${norm(v) === 'patrocinador' ? ' ok' : ''}">${esc(v)}</span>`).join('') + (r.del ? `<span class="badge">${r.mesclada ? 'Mesclada na linha ' + linhaDe(r.mesclada) : 'Excluída'}</span>` : htmlSaude(r));
+  const selos = rels.map(v => `<span class="rel-badge${norm(v) === 'patrocinador' ? ' brand' : ''}">${ICONES['rel-' + norm(v)] ? ic('rel-' + norm(v), 14) : ''}${esc(v)}</span>`).join('') + (r.del ? `<span class="badge">${r.mesclada ? 'Mesclada na linha ' + linhaDe(r.mesclada) : 'Excluída'}</span>` : htmlSaude(r));
   const linkEmp = e ? `<button type="button" class="link-ficha" data-a="abrirEmpresa" data-id="${e.id}">${esc(nomeEmpresa(e))}</button>` : esc(g('empresa_nome'));
   const sub = emp ? [g('razao_social') && g('razao_social') !== titulo ? `<span class="text-secondary">${esc(g('razao_social'))}</span>` : '', [g('pais'), g('identificacao')].filter(Boolean).map(esc).join(' · ')].filter(Boolean)
     : D.modelo === 'pessoas' ? [[esc(g('cargo')), linkEmp].filter(Boolean).join(' · ')].filter(Boolean) : linkEmp ? [linkEmp] : [];
@@ -6914,7 +6919,7 @@ function dlgConfirmar() {
 /* Popovers: filtro e colunas */
 function htmlPop() {
   if (!S.pop || !D) return '';
-  const p = S.pop, w = p.tipo === 'filtro' ? 320 : p.tipo === 'colunas' ? 340 : p.tipo === 'ficha' ? 220 : 300, x = Math.max(8, Math.min(p.x, innerWidth - w - 8));
+  const p = S.pop, w = p.tipo === 'filtro' ? 320 : p.tipo === 'colunas' ? 340 : p.tipo === 'ficha' ? 260 : 300, x = Math.max(8, Math.min(p.x, innerWidth - w - 8));
   const caixa = conteudo => `<div class="menu laika-pop" style="left:${x}px;top:${p.y}px;width:${w}px;max-height:calc(100vh - ${p.y + 12}px)">${conteudo}</div>`;
   if (p.tipo === 'ficha') {
     const r = linhaPorId(S.gaveta); if (!r) return '';
@@ -7197,7 +7202,7 @@ function abrirPop(el, cfg) {
   const ancora = el.dataset.a + (el.dataset.i || '');
   if (S.pop && S.pop.ancora === ancora) { S.pop = null; render(); return; }
   const r = el.getBoundingClientRect();
-  S.pop = { ...cfg, x: Math.round(r.left), y: Math.round(r.bottom + 6), ancora };
+  S.pop = { ...cfg, x: Math.round(cfg.tipo === 'ficha' ? r.right - 260 : r.left), y: Math.round(r.bottom + 6), ancora }; // Mais ações da ficha: borda direita no botão, como no Canis
   S.foco = cfg.tipo === 'filtro' ? (cfg.passo === 'campo' ? 'pf-q' : 'pf-busca') : null;
   render();
 }

@@ -2,6 +2,8 @@
 
 Este documento lista todas as regras que o Laika aplica, agrupadas pelo nível de severidade. É a referência para revisar à mão: cada regra diz o que confere, um exemplo que a dispara, a ferramenta que ajuda a resolver e a função de `index.html` onde está o código.
 
+A comparação com o Canis, critério por critério, com as diferenças a decidir, está no documento 18 do Canis (`docs/18-criterios-de-deteccao.md` no repositório saulossorio/canis).
+
 Os IDs (`RN-PES-001`, `D-58`, `Q-20`) vêm da especificação do Canis: o Laika usa as mesmas regras de detecção. O texto de cada regra está aqui, então não é preciso ter a especificação do Canis para entendê-las. Veja [decisoes.md](decisoes.md#de-onde-vêm-os-ids).
 
 Os testes em `tests/regras.test.cjs` rodam as regras deste documento (`node tests/regras.test.cjs`). A coluna **Teste** diz se a regra tem teste automático (**sim**) ou só foi confirmada lendo o código (**leitura**). Veja a [verificação do código](#verificação-do-código).

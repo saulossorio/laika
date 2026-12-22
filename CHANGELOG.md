@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.30.0] - 2026-12-22
+
+### Mudado
+- Ficha igual à do Canis: os selos de relacionamento têm o ícone e as cores do Canis (Patrocinador na cor da marca); o Site é um link que abre o endereço; o menu Mais ações tem 260 px e abre alinhado à direita do botão, como no Canis.
+
 ## [1.29.0] - 2026-12-22
 
 ### Mudado
