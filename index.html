@@ -4377,20 +4377,31 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .parado, .drawer[open].parado { animation: none; } /* já estava aberta: o desenho não repete a entrada */
 .ficha-topo { flex: none; display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 0 var(--ficha-x); border-bottom: 1px solid var(--border-soft); }
 .ficha-id { display: flex; align-items: flex-start; gap: 14px; }
-.ficha-avatar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--brand-border); border-radius: var(--radius-pill); background: var(--brand-bg); color: var(--brand-fg); font-size: .9375rem; font-weight: var(--weight-semibold); }
-.rel-badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--muted); color: var(--muted-foreground); font-size: var(--text-sm); font-weight: 500; line-height: 1; white-space: nowrap; } .rel-badge svg { flex: none; } .rel-badge.brand { border-color: var(--brand-border); background: var(--brand-bg); color: var(--brand-fg); }
+.ficha-avatar { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border: 1px solid var(--brand-border); border-radius: var(--radius-pill); background: var(--brand-bg); color: var(--brand-fg); font-size: var(--text-lg); font-weight: var(--weight-semibold); }
+.rel-badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--muted); color: var(--muted-foreground); font-size: var(--text-sm); font-weight: 500; line-height: 1; white-space: nowrap; } .rel-badge svg { flex: none; } .rel-badge.ok { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-fg); } .ficha-tab td .rel-badge { margin-left: 6px; vertical-align: middle; }
+.rel-badge.info { border-color: var(--info-border); background: var(--info-bg); color: var(--info-fg); }
+.ficha-sec-sub { margin: 2px 0 0; font-size: .75rem; color: var(--muted-foreground); }
+.ficha-vazio { padding: 14px 16px; border: 1px dashed var(--border-strong); border-radius: 12px; font-size: var(--text-sm); }
 .ficha-avatar.quadrado { border-radius: var(--radius-md); }
 .ficha-nome { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .ficha-nome h2 { margin: 0; font-size: var(--text-xl); overflow-wrap: anywhere; }
-.ficha-sub { font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; }
+.ficha-sub { margin-top: 6px; font-size: .875rem; line-height: 20px; color: var(--muted-foreground); overflow-wrap: anywhere; } /* margem + gap de 4px: 10px abaixo do título, como no Canis */
 .ficha-botoes { flex: none; display: flex; align-items: center; gap: 2px; }
-.ficha-botoes svg, .ficha-cab .btn svg { width: 14px; height: 14px; } #dr-fechar svg { width: 16px; height: 16px; } #dr-mais svg, .ficha-botoes [data-a="moverGaveta"] svg { width: 18px; height: 18px; }
+.ficha-botoes svg, .ficha-cab .btn svg { width: 14px; height: 14px; } #dr-fechar svg { width: 16px; height: 16px; } #dr-mais svg, #dr-conf svg, .ficha-botoes [data-a="moverGaveta"] svg { width: 18px; height: 18px; }
 .ficha-sub .link-ficha { min-height: 24px; }
 .ficha-abas { margin-top: 12px; }
 .ficha .help-button { height: 20px; } .ficha .help-button svg, .laika-editor .help-button svg { width: 14px; height: 14px; }
 .ficha .drawer-body { padding: 20px 24px 24px var(--ficha-x); }
 .ficha-corpo { display: flex; flex-direction: column; gap: 20px; }
 .ficha-sec { display: flex; flex-direction: column; gap: 8px; min-width: 0; } .ficha-sec h3 { margin: 0; }
+.ficha-vf { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.ficha-vf-txt { margin-right: 4px; font-size: var(--text-xs); color: var(--muted-foreground); } .ficha-vf-txt.rec { color: var(--brand-fg); } .ficha-vf-txt.nunca { color: var(--warn-fg); }
+.ficha-vf-txt.just { animation: canis-fade var(--dur-slow) var(--ease); }
+.vf-btn.rec, .ficha-cab .vf-btn.rec { color: var(--brand-fg); background: var(--brand-bg); box-shadow: inset 0 0 0 1px var(--brand-border); }
+.vf-btn.just { animation: vf-pulso 600ms var(--ease-spring, var(--ease)); }
+@keyframes vf-pulso { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes canis-fade { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .vf-btn.just, .ficha-vf-txt.just { animation: none; } }
 .ficha-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; } .ficha-cab .btn { color: var(--muted-foreground); }
 .ficha-dl { display: grid; grid-template-columns: minmax(140px, 210px) minmax(0, 1fr); gap: 10px 16px; margin: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-md); }
 .ficha-dl dt { display: flex; align-items: flex-start; gap: 2px; padding-top: 1px; font-size: .8125rem; color: var(--muted-foreground); }
@@ -4402,8 +4413,13 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .ficha-pe { flex: none; padding: 16px 24px 16px var(--ficha-x); border-top: 1px solid var(--border-soft); font-size: var(--text-sm); line-height: 20px; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
 .ficha-voltar { display: inline-flex; align-items: center; gap: 4px; align-self: flex-start; min-height: 24px; padding: 0; border: 0; background: none; color: var(--muted-foreground); font: inherit; font-size: .8125rem; cursor: pointer; } .ficha-voltar:hover { color: var(--foreground); }
 .ficha-tab td { white-space: normal; height: auto; padding-block: 8px; vertical-align: top; } .ficha-tab td:nth-child(6):not(:last-child) { white-space: nowrap; } .ficha-acoes { display: flex; justify-content: flex-end; gap: 2px; }
-.ficha-metricas { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
-.ficha-metrica { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; font-size: var(--text-sm); } .ficha-metrica b { font-size: var(--text-base); }
+.ficha-tab th .help-button { margin-left: 4px; vertical-align: middle; }
+.ficha-fin.com-grafico { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 16px; align-items: start; }
+.ficha-grafico { margin: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); display: flex; flex-direction: column; gap: 6px; }
+.ficha-grafico figcaption { font-size: .75rem; color: var(--muted-foreground); }
+.ficha-grafico svg { overflow: visible; } .ficha-grafico polyline { stroke: var(--primary); } .ficha-grafico circle { fill: var(--background); stroke: var(--primary); }
+.ficha-grafico-anos { display: flex; justify-content: space-between; font-size: .6875rem; color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+.ficha-grafico-val { display: flex; justify-content: space-between; gap: 8px; font-size: .75rem; font-variant-numeric: tabular-nums; } .ficha-grafico-val span { color: var(--muted-foreground); } .ficha-grafico-val b { font-weight: 600; }
 .ficha-dia { font-size: .75rem; font-weight: var(--weight-semibold); color: var(--muted-foreground); }
 .ficha-hist { list-style: none; margin: 0; padding: 0 0 0 12px; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: 10px; }
 .ficha-hist li { display: flex; flex-direction: column; gap: 2px; padding-left: 10px; font-size: .8125rem; color: var(--muted-foreground); overflow-wrap: anywhere; } .ficha-hist b { font-size: .875rem; color: var(--foreground); } .ficha-hist .text-mono { font-size: .75rem; }
@@ -5611,7 +5627,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.30.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.31.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5641,6 +5657,7 @@ const ehBrasil = (r, k) => !k || !temCol(k) || ehPaisBrasil(r.v[k]);
    $conf (linha conferida: quem limpa marca o que já revisou, mudando ou não) */
 function valor(r, k) {
   if (k === '$conf') return !!r.conf;
+  if (k.startsWith('$vf:')) return (r.vf && r.vf[k.slice(4)]) || null;
   if (k === '$del') return !!r.del;
   if (k === '$mesclada') return r.mesclada || null;
   if (k === '$emp') return r.emp || null;
@@ -5649,6 +5666,7 @@ function valor(r, k) {
 }
 function definir(r, k, v) { // guarda o valor original da primeira edição (r.o), para mostrar e exportar o que mudou
   if (k === '$conf') { if (v) r.conf = true; else delete r.conf; }
+  else if (k.startsWith('$vf:')) { r.vf = r.vf || {}; if (v) r.vf[k.slice(4)] = v; else delete r.vf[k.slice(4)]; }
   else if (k === '$del') r.del = v;
   else if (k === '$mesclada') r.mesclada = v;
   else if (k.startsWith('$ok:')) { const c = k.slice(4); r.ok = (r.ok || []).filter(x => x !== c); if (v) r.ok.push(c); }
@@ -5656,6 +5674,29 @@ function definir(r, k, v) { // guarda o valor original da primeira edição (r.o
   else { if (!(k in r.o)) r.o[k] = String(r.v[k] ?? ''); r.v[k] = v; if (r.o[k] === v) delete r.o[k]; cache(r.t).palheiro.delete(r.id); }
 }
 /* Toda edição passa por aqui: aplica, registra no Desfazer e no Histórico e reanalisa. nd: { t, chaves } marcadas como não duplicadas */
+/* Verificação por área, como no Canis (canis-app.js verificar; AREAS de canis-core.js). Cada área guarda a data;
+   a linha fica conferida quando todas as áreas estão verificadas. Verificado há até 30 dias: ícone verde. */
+const AREAS_VF = {
+  pessoas: [['identificacao', 'Identificação'], ['contato', 'Contato'], ['afiliacao', 'Afiliação'], ['vinculos', 'Vínculos'], ['resumo', 'Resumo']],
+  empresas: [['identificacao', 'Identificação'], ['classificacao', 'Classificação'], ['contato', 'Contato e endereço'], ['descricao', 'Descrição'], ['pessoas', 'Pessoas'], ['financeiro', 'Dados financeiros']],
+};
+const areasVf = r => AREAS_VF[r.t] || [];
+const hojeISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const dataBR = iso => iso.split('-').reverse().join('/');
+const diasDesde = iso => Math.round((new Date(hojeISO()) - new Date(iso)) / 864e5);
+const vfRecente = (r, area) => { const x = r.vf && r.vf[area]; return !!x && diasDesde(x) <= 30; };
+const tudoRecente = r => areasVf(r).length > 0 && areasVf(r).every(([k]) => vfRecente(r, k));
+function mudancasVf(r, alvo) { // as áreas pedidas ganham a data de hoje; a linha fica conferida se todas tiverem data
+  const hoje = hojeISO(), l = alvo.map(k => [r, '$vf:' + k, hoje]);
+  const todas = areasVf(r).every(([k]) => alvo.includes(k) || (r.vf && r.vf[k]));
+  if (todas && !r.conf) l.push([r, '$conf', true]);
+  return l;
+}
+function htmlVf(r, area, extra = '') { // texto e botão de verificar ao lado do título do bloco, como o vf() do Canis
+  const a = areasVf(r).find(([k]) => k === area); if (!a || r.del) return extra ? `<div class="ficha-vf">${extra}</div>` : '';
+  const x = r.vf && r.vf[area], rec = vfRecente(r, area), just = S.vfJust && S.vfJust.id === r.id && (S.vfJust.area === area || S.vfJust.area === null) && Date.now() - S.vfJust.t < 900;
+  return `<div class="ficha-vf"><span class="ficha-vf-txt${rec ? ' rec' : x ? '' : ' nunca'}${just ? ' just' : ''}">${x ? 'Verificado em ' + dataBR(x) : 'Nunca verificado'}</span><button type="button" class="btn icon xs ghost vf-btn${rec ? ' rec' : ''}${just ? ' just' : ''}" data-a="verificarArea" data-area="${area}" data-id="${r.id}" title="${esc(rec ? a[1] + ': verificado em ' + dataBR(x) + '. Verificar de novo' : 'Verificar ' + a[1])}" aria-label="${esc('Verificar ' + a[1])}">${ic('ok', 14)}</button>${extra}</div>`;
+}
 function mudar(rotulo, lista, nd) {
   const feitas = [];
   for (const [r, k, nv] of lista) { const ov = valor(r, k); if (ov === nv) continue; definir(r, k, nv); feitas.push([r.t, r.id, k, ov, nv]); }
@@ -5686,6 +5727,7 @@ function refazer() {
 const NOME_TABELA = { pessoas: 'Pessoas', empresas: 'Empresas', financeiro: 'Dados financeiros', tabela: '' };
 function textoValor(t, k, v) {
   if (k === '$conf') return v ? 'conferida' : 'não conferida';
+  if (k.startsWith('$vf:')) return v ? 'verificada em ' + dataBR(v) : 'não verificada';
   if (k === '$del') return v ? 'excluída' : 'ativa';
   if (k === '$mesclada') return v ? 'mesclada na linha ' + linhaEm(t, v).linha : '';
   if (k === '$emp') { const e = v && P.t.empresas.rows[v - 1]; return e ? nomeEmpresa(e) + ' (linha ' + e.linha + ')' : 'sem empresa'; }
@@ -5724,7 +5766,7 @@ function depoisDeMudar(feitas, nd) {
   for (const k of ordemAnalise()) if (mudou(k) || (k === 'empresas' && P.t.financeiro && mudou('financeiro'))) analisarTabela(k, ids[k]);
   salvarDepois(); render();
 }
-const temEdicoes = () => !!P && (S.hist.length > 0 || Object.values(P.t).some(T => T.rows.some(r => r.del || r.conf || Object.keys(r.o).length)));
+const temEdicoes = () => !!P && (S.hist.length > 0 || Object.values(P.t).some(T => T.rows.some(r => r.del || r.conf || (r.vf && Object.keys(r.vf).length) || Object.keys(r.o).length)));
 /* Gravação no navegador (IndexedDB): a sessão volta se a página for fechada sem querer */
 const BANCO = {
   abrir() { return new Promise((ok, erro) => { const r = indexedDB.open('laika', 1); r.onupgradeneeded = () => r.result.createObjectStore('dados'); r.onsuccess = () => ok(r.result); r.onerror = () => erro(r.error); }); },
@@ -6539,7 +6581,9 @@ function tituloLinha(r) {
 const ABA_FIN = () => P.combinado && P.t.financeiro;
 const iniciais = t => { const p = limpo(t).split(' ').filter(x => /[\p{L}\d]/u.test(x)); return ((p[0] || '')[0] || '?').toUpperCase() + (p.length > 1 ? p[p.length - 1][0].toUpperCase() : ''); };
 const ICONES_FICHA = { ampliar: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>', reduzir: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>' }; // os do Canis
-Object.assign(ICONES, ICONES_FICHA, { // selos de relacionamento: os ícones do Canis
+Object.assign(ICONES, ICONES_FICHA, { // selos de status e de relacionamento: os ícones do Canis
+  inativo: Grin.ICONS['circle-pause'],
+  arquivado: '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
   'rel-evento': '<path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/>',
   'rel-patrocinador': '<path d="m15.477 12.89 1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"/><circle cx="12" cy="8" r="6"/>',
   'rel-fornecedor': '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>',
@@ -6596,27 +6640,48 @@ function htmlDados(r, res) { // aba Dados: os blocos em leitura
       const nota = e && (e.del ? (e.mesclada ? 'Mesclada em outra empresa.' : 'Empresa excluída.') : re && re.nivel ? 'A empresa tem ' + plural(re.probs.length, 'problema', 'problemas') + ' (' + NIVEL[re.nivel] + ').' : '');
       itens = [par('Afiliação', e ? 'Empresa' : af === 'sem empresa' ? 'Sem empresa' : 'Pendente', e || af === 'sem empresa' ? '' : 'O arquivo não tem empresa para esta pessoa. Na importação, ela entra como Pendente.'),
         par('Empresa', e ? `<button type="button" class="link-ficha" id="dr-empresa" data-a="abrirEmpresa" data-id="${e.id}">${esc(nomeEmpresa(e))}</button>` : '', '', nota ? `<span class="nota">${esc(nota)}</span>` : ''), ...itens,
-        ...(e && String(e.v.telefone ?? '').trim() ? [par('Telefone da empresa', esc(limpo(e.v.telefone)))] : [])];
+        ...(e ? [par('Início do vínculo', ''), par('Telefone da empresa', esc(limpo(e.v.telefone ?? '')), '', String(e.v.telefone ?? '').trim() ? '<span class="nota">Lido da empresa, só para leitura.</span>' : '')] : [])];
     }
-    if (nome === 'Registro') itens.push(par('Origem', esc(P.nome)), par('Linha no arquivo', fmtInt(r.linha)));
-    return `<section class="ficha-sec"><div class="ficha-cab"><h3 class="overline">${esc(nome)}</h3>${cs.length && !r.del ? `<button type="button" class="btn icon xs ghost" data-a="editarBloco" data-b="${esc(nome)}" aria-label="Editar ${esc(nome)}" title="Editar ${esc(nome)}">${ic('lapis', 14)}</button>` : ''}</div><dl class="ficha-dl">${itens.join('')}</dl></section>`;
-  }).join('') + (TELA[D.modelo] && !blocosDaFicha().some(([n]) => n === 'Registro') ? `<section class="ficha-sec"><div class="ficha-cab"><h3 class="overline">Registro</h3></div><dl class="ficha-dl">${par('Origem', esc(P.nome)) + par('Linha no arquivo', fmtInt(r.linha))}</dl></section>` : '');
+    if (nome === 'Identificação' && D.modelo === 'pessoas') { // Saudação, calculada pelo gênero, como no Canis
+      const gn = norm(g('genero')), i = cs.filter(c => !junto(c)).findIndex(c => c.key === 'genero');
+      itens.splice(i < 0 ? itens.length : i + 1, 0, par('Saudação', gn === 'feminino' ? 'Prezada' : gn === 'masculino' ? 'Prezado' : 'Prezado(a)', 'Calculada pelo gênero.'));
+    }
+    if (nome === 'Registro') itens.unshift(...registroFicha(r, par));
+    const priv = nome === 'Resumo' && D.modelo === 'pessoas' ? `<section class="ficha-sec"><div class="ficha-cab"><h3 class="overline">Privacidade</h3></div><dl class="ficha-dl">${par('Não contatar', '', 'Pedido da pessoa para não ser contatada. Ela fica fora de exportações e ações em lote.')}</dl></section>` : '';
+    return priv + `<section class="ficha-sec"><div class="ficha-cab"><h3 class="overline">${esc(nome)}</h3>${htmlVf(r, (areasVf(r).find(([, l]) => l === nome) || [])[0], cs.length && !r.del ? `<button type="button" class="btn icon xs ghost" data-a="editarBloco" data-b="${esc(nome)}" aria-label="Editar ${esc(nome)}" title="Editar ${esc(nome)}">${ic('lapis', 14)}</button>` : '')}</div><dl class="ficha-dl">${itens.join('')}</dl></section>`;
+  }).join('') + (TELA[D.modelo] && !blocosDaFicha().some(([n]) => n === 'Registro') ? `<section class="ficha-sec"><div class="ficha-cab"><h3 class="overline">Registro</h3></div><dl class="ficha-dl">${registroFicha(r, par).join('')}</dl></section>` : '');
+}
+function registroFicha(r, par) { // bloco Registro do Canis: Criado em, Origem, Atualizado em, Verificado em
+  const h = historicoDaLinha(r)[0], vf = Object.values(r.vf || {}).sort().pop(), nota = t => `<span class="nota">${t}</span>`;
+  return [par('Criado em', ''), par('Origem', esc(P.nome), '', nota('Linha ' + fmtInt(r.linha) + ' do arquivo')), par('Atualizado em', h ? dataHora(h.em) : '', 'Última alteração de qualquer tipo.'),
+    par('Verificado em', vf ? dataBR(vf) : 'Nunca verificado', 'Última vez que alguém confirmou os dados principais (Confirmar dados).')];
 }
 const htmlSaude = r => { const s = resDe(r); return r.del ? '<span class="badge">Excluída</span>' : s && s.nivel ? `<span class="badge ${TOM[s.nivel]}">${icNivel(s.nivel)}${NIVEL[s.nivel]}</span>` : ''; };
-const tabelaFicha = (cab, linhas) => `<div class="table-wrap"><table class="table compact ficha-tab"><thead><tr>${cab.map(c => `<th>${c}</th>`).join('')}</tr></thead><tbody>${linhas.join('')}</tbody></table></div>`;
+const tabelaFicha = (cab, linhas) => `<div class="table-wrap"><table class="table compact ficha-tab"><thead><tr>${cab.map(c => c.startsWith('<th') ? c : `<th>${c}</th>`).join('')}</tr></thead><tbody>${linhas.join('')}</tbody></table></div>`;
 const vazioFicha = t => `<div class="empty-state"><span class="empty-state-icon">${ic('vazio', 24)}</span><h3>${t}</h3></div>`;
 function htmlPessoasDaEmpresa(e) { // aba Pessoas
   const ps = P.t.pessoas.rows.filter(r => r.emp === e.id);
-  if (!ps.length) return vazioFicha('Nenhuma pessoa ligada a esta empresa.');
-  return `<section class="ficha-sec"><h3 class="overline">Pessoas desta empresa</h3>${tabelaFicha(['Nome', 'Cargo', 'Tipo', 'Nível', 'E-mail', 'Celular', 'Saúde'], ps.slice(0, 200).map(r => { const g = textoCampo(r); return `<tr class="${r.del ? 'row-deleted' : ''}"><td><button type="button" class="link-ficha" data-a="abrirPessoa" data-id="${r.id}">${esc([g('nome'), g('sobrenome')].filter(Boolean).join(' ') || g('email') || 'Linha ' + r.linha)}</button></td>${['cargo', 'tipo_cargo', 'nivel', 'email', 'celular'].map(k => `<td>${esc(g(k))}</td>`).join('')}<td>${htmlSaude(r)}</td></tr>`; }))}${ps.length > 200 ? `<span class="nota">Mostrando 200 de ${fmtInt(ps.length)}. Na tabela Pessoas, o filtro por empresa mostra todas.</span>` : ''}</section>`;
+  if (!ps.length) return `<div class="ficha-vazio">Nenhuma pessoa vinculada à ${esc(nomeEmpresa(e))}.</div>`;
+  return `<section class="ficha-sec"><div class="ficha-cab"><h3 class="overline">Pessoas com vínculo atual</h3>${htmlVf(e, 'pessoas')}</div>${tabelaFicha(['Nome', 'Cargo', 'Tipo', 'Nível', 'E-mail', 'Celular', 'Saúde', 'Desde'], ps.slice(0, 200).map(r => { const g = textoCampo(r); return `<tr class="${r.del ? 'row-deleted' : ''}"><td><button type="button" class="link-ficha" data-a="abrirPessoa" data-id="${r.id}">${esc([g('nome'), g('sobrenome')].filter(Boolean).join(' ') || g('email') || 'Linha ' + r.linha)}</button></td>${['cargo', 'tipo_cargo', 'nivel', 'email', 'celular'].map(k => `<td>${esc(g(k))}</td>`).join('')}<td>${htmlSaude(r)}</td><td>—</td></tr>`; }))}${ps.length > 200 ? `<span class="nota">Mostrando 200 de ${fmtInt(ps.length)}. Na tabela Pessoas, o filtro por empresa mostra todas.</span>` : ''}</section>`;
 }
 const valorCurto = (v, moeda) => { const n = numeroFinanceiro(v); if (n == null) return [moeda, v].filter(Boolean).join(' '); const [x, u] = n >= 1e9 ? [n / 1e9, ' bi'] : n >= 1e6 ? [n / 1e6, ' mi'] : n >= 1e3 ? [n / 1e3, ' mil'] : [n, '']; return [moeda, x.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + u].filter(Boolean).join(' '); };
 function htmlFinanceiroDaEmpresa(e) { // aba Dados financeiros: o valor mais recente de cada métrica e uma tabela por métrica
   const fs = P.t.financeiro.rows.filter(r => r.emp === e.id), ms = [...new Set(fs.map(r => textoCampo(r)('metrica')))];
-  if (!fs.length) return vazioFicha('Nenhum dado financeiro desta empresa.');
-  const de = m => fs.filter(r => textoCampo(r)('metrica') === m).sort((a, b) => COMPARAR(textoCampo(b)('ano'), textoCampo(a)('ano')));
-  const cartoes = ms.map(m => { const r = de(m).find(x => !x.del); if (!r) return ''; const g = textoCampo(r); return `<div class="card ficha-metrica"><span>${esc(m || 'Sem métrica')}</span><b>${esc(valorCurto(g('valor'), g('moeda'))) || '—'}</b><span class="text-secondary">${esc([g('ano') ? 'Ano ' + g('ano') : 'Sem ano', g('fonte'), g('confianca') && 'confiança ' + g('confianca').toLowerCase()].filter(Boolean).join(' · '))}</span></div>`; }).join('');
-  return `<section class="ficha-sec"><h3 class="overline">Valor mais recente de cada métrica</h3><div class="ficha-metricas">${cartoes}</div></section>` + ms.map(m => `<section class="ficha-sec"><h3 class="overline">${esc(m || 'Sem métrica')}</h3>${tabelaFicha(['Ano', 'Valor', 'Moeda', 'Fonte', 'Confiança', 'Saúde', '<span class="sr-only">Ações</span>'], de(m).map(r => { const g = textoCampo(r), n = numeroFinanceiro(g('valor')); return `<tr class="${r.del ? 'row-deleted' : ''}"><td><b>${esc(g('ano')) || '—'}</b></td><td class="tabular">${esc(n == null ? g('valor') : n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}</td><td>${esc(g('moeda'))}</td><td>${esc(g('fonte'))}</td><td>${esc(g('confianca'))}</td><td>${htmlSaude(r)}</td><td><div class="ficha-acoes"><button type="button" class="btn icon xs ghost" data-a="abrirFinanceiro" data-id="${r.id}" aria-label="Abrir o valor" title="Abrir o valor">${ic('lapis', 14)}</button><button type="button" class="btn icon xs ghost" data-a="excluirValor" data-id="${r.id}" aria-label="${r.del ? 'Restaurar' : 'Excluir'} o valor" title="${r.del ? 'Restaurar' : 'Excluir'} o valor">${ic(r.del ? 'restaurar' : 'lixo', 14)}</button></div></td></tr>`; }))}</section>`).join('');
+  if (!fs.length) return secFicha('Valor mais recente de cada métrica', 'Nenhum dado financeiro desta empresa.');
+  const so = m => (S.finOrdem || {})[e.id + '|' + m] || { k: 'ano', dir: 'desc' };
+  const chave = (r, k) => k === 'ano' ? parseInt(textoCampo(r)('ano'), 10) || 0 : numeroFinanceiro(textoCampo(r)('valor')) ?? -Infinity;
+  const de = m => { const o = so(m); return fs.filter(r => textoCampo(r)('metrica') === m).sort((a, b) => (chave(a, o.k) - chave(b, o.k)) * (o.dir === 'asc' ? 1 : -1)); };
+  const thOrd = (m, k, rot, cls = '') => { const o = so(m), on = o.k === k; return `<th${cls ? ` class="${cls}"` : ''}${on ? ` aria-sort="${o.dir === 'asc' ? 'ascending' : 'descending'}"` : ''}><span class="th-label">${rot}</span><button type="button" class="th-sort" data-a="ordenarFin" data-m="${esc(e.id + '|' + m)}" data-k="${k}" aria-label="Ordenar por ${rot.toLowerCase()}">${ic(on ? (o.dir === 'asc' ? 'setaCima' : 'setaBaixo') : 'ordenar', 14)}</button></th>`; };
+  const cartoes = ms.map(m => { const r = de(m).find(x => !x.del); if (!r) return ''; const g = textoCampo(r); return `<div class="stat"><span class="stat-label">${esc(m || 'Sem métrica')}</span><span class="stat-value">${esc(valorCurto(g('valor'), g('moeda'))) || '—'}</span><span class="stat-delta">${esc([g('ano') ? 'Ano ' + g('ano') : 'Sem ano', g('fonte'), g('confianca') && 'confiança ' + g('confianca').toLowerCase()].filter(Boolean).join(' · '))}</span></div>`; }).join('');
+  return `<section class="ficha-sec"><div class="ficha-cab"><h3 class="overline">Valor mais recente de cada métrica</h3>${htmlVf(e, 'financeiro')}</div><div class="stat-grid">${cartoes}</div></section>` + ms.map(m => `<section class="ficha-sec"><h3 class="overline">${esc(m || 'Sem métrica')}</h3><div class="ficha-fin${graficoFin(de(m)) ? ' com-grafico' : ''}">${tabelaFicha([thOrd(m, 'ano', 'Ano'), thOrd(m, 'valor', 'Valor', 'numeric'), 'Moeda', 'Fonte' + ajudaCampo('De onde veio o valor e quanto confiamos nele.'), 'Confiança', 'Observações', 'Saúde', '<span class="sr-only">Ações</span>'], de(m).map(r => { const g = textoCampo(r), n = numeroFinanceiro(g('valor')); return `<tr class="${r.del ? 'row-deleted' : ''}"><td><b>${esc(g('ano')) || '—'}</b></td><td class="tabular numeric">${esc(n == null ? g('valor') : n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}</td><td>${esc(g('moeda'))}</td><td>${esc(g('fonte'))}</td><td>${g('confianca') ? `<span class="badge ${{ alta: 'ok', media: 'info' }[norm(g('confianca'))] || 'warn'}">${esc(g('confianca'))}</span>` : ''}</td><td>${esc(g('observacoes'))}</td><td>${htmlSaude(r)}</td><td><div class="ficha-acoes"><button type="button" class="btn icon xs ghost" data-a="abrirFinanceiro" data-id="${r.id}" aria-label="Abrir o valor" title="Abrir o valor">${ic('lapis', 14)}</button><button type="button" class="btn icon xs ghost" data-a="excluirValor" data-id="${r.id}" aria-label="${r.del ? 'Restaurar' : 'Excluir'} o valor" title="${r.del ? 'Restaurar' : 'Excluir'} o valor">${ic(r.del ? 'restaurar' : 'lixo', 14)}</button></div></td></tr>`; }))}${graficoFin(de(m))}</div></section>`).join('');
+}
+function graficoFin(rs) { // gráfico de evolução do Canis (P.chart), com 3 anos ou mais
+  const s = rs.filter(r => !r.del).map(r => { const g = textoCampo(r); return { ano: parseInt(g('ano'), 10), valor: numeroFinanceiro(g('valor')), moeda: g('moeda') }; }).filter(x => x.ano && x.valor != null).sort((a, b) => a.ano - b.ano);
+  if (s.length < 3) return '';
+  const vals = s.map(x => x.valor), mn = Math.min(...vals), mx = Math.max(...vals), W = 240, H = 96, pad = 12, moeda = s[0].moeda;
+  const pts = s.map((x, i) => [pad + i * (W - 2 * pad) / (s.length - 1), pad + (mx === mn ? (H - 2 * pad) / 2 : (1 - (x.valor - mn) / (mx - mn)) * (H - 2 * pad))]);
+  const curto = v => { const a = Math.abs(v), f = (n, d) => n.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }); return a >= 1e12 ? f(v / 1e12, 1) + ' tri' : a >= 1e9 ? f(v / 1e9, 1) + ' bi' : a >= 1e6 ? f(v / 1e6, 1) + ' mi' : f(v, 0); };
+  return `<figure class="ficha-grafico"><figcaption>Evolução · ${s[0].ano}–${s[s.length - 1].ano}</figcaption><svg viewBox="0 0 240 96" width="100%" height="96" role="img" aria-label="${esc('Evolução: ' + s.map(x => x.ano + ' ' + moeda + ' ' + curto(x.valor)).join('; '))}"><polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>${pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" stroke-width="2"/>`).join('')}</svg><div class="ficha-grafico-anos">${s.map(x => `<span>${x.ano}</span>`).join('')}</div><div class="ficha-grafico-val"><span>${esc(moeda + ' ' + curto(s[0].valor))}</span><b>${esc(moeda + ' ' + curto(s[s.length - 1].valor))}</b></div></figure>`;
 }
 function historicoDaLinha(r) { // as alterações desta linha, da mais nova à mais antiga
   const nomes = [P.combinado ? MODELOS[D.k].titulo : '', MODELOS[D.modelo] ? MODELOS[D.modelo].titulo : ''], out = [];
@@ -6624,17 +6689,34 @@ function historicoDaLinha(r) { // as alterações desta linha, da mais nova à m
   return out.reverse();
 }
 function htmlHistoricoDaLinha(r) {
-  const h = historicoDaLinha(r); if (!h.length) return vazioFicha('Nenhuma alteração registrada.');
+  const h = historicoDaLinha(r); if (!h.length) return '<div class="ficha-vazio">Nenhuma alteração registrada.</div>';
   const dias = [...new Set(h.map(x => dataHora(x.em).slice(0, 10)))], v = x => x === '' ? 'vazio' : String(x);
   return `<section class="ficha-sec" style="gap:14px">${dias.map(d => `<div class="ficha-sec"><h3 class="ficha-dia">${d}</h3><ol class="ficha-hist">${h.filter(x => dataHora(x.em).startsWith(d)).map(x => `<li><div><span class="text-mono">${dataHora(x.em).slice(11)}</span> <b>${esc(tipoAcao(x.acao))}</b></div>${x.itens.map(i => `<span>${esc(i[2])}: ${esc(v(i[3]))} → ${esc(v(i[4]))}</span>`).join('')}</li>`).join('')}</ol></div>`).join('')}</section>`;
 }
-function abasDaFicha(r) {
-  const l = [['dados', 'Dados']];
-  if (P.combinado && D.k === 'empresas') { l.push(['pessoas', 'Pessoas', P.t.pessoas.rows.filter(x => x.emp === r.id && !x.del).length]); if (ABA_FIN()) l.push(['financeiro', 'Dados financeiros', P.t.financeiro.rows.filter(x => x.emp === r.id && !x.del).length]); }
-  l.push(['historico', 'Histórico', historicoDaLinha(r).length]);
-  return l;
+function abasDaFicha(r) { // as abas do Canis, na mesma ordem; as que o arquivo não preenche ficam vazias, com o aviso
+  if (D.modelo === 'empresas') return [['dados', 'Dados'], ['pessoas', 'Pessoas', P.combinado ? P.t.pessoas.rows.filter(x => x.emp === r.id && !x.del).length : 0], ['financeiro', 'Financeiro', P.combinado && ABA_FIN() ? P.t.financeiro.rows.filter(x => x.emp === r.id && !x.del).length : 0], ['solucoes', 'Soluções', 0], ['eventos', 'Eventos', 0], ['notas', 'Notas', 0], ['historico', 'Histórico']];
+  if (D.modelo === 'pessoas') return [['dados', 'Dados'], ['vinculos', 'Vínculos', vinculoAtual(r) ? 1 : 0], ['eventos', 'Eventos', 0], ['comunidades', 'Comunidades', 0], ['notas', 'Notas', 0], ['historico', 'Histórico']];
+  return [['dados', 'Dados'], ['historico', 'Histórico']];
+}
+/* Abas do Canis sem dado no arquivo do Sirius: o mesmo bloco do Canis (título e caixa tracejada), com o aviso */
+const secFicha = (titulo, texto, sub = '') => `<section class="ficha-sec"><div><h3 class="overline">${titulo}</h3>${sub ? `<p class="ficha-sec-sub">${sub}</p>` : ''}</div><div class="ficha-vazio">${texto}</div></section>`;
+function vinculoAtual(r) { const g = textoCampo(r), e = P.combinado ? empresaDe(r) : null; const nome = e ? nomeEmpresa(e) : g('empresa_nome'); return nome ? { e, nome, cargo: g('cargo'), tipo: g('tipo_cargo'), nivel: g('nivel') } : null; }
+function htmlAbaCanis(r, aba) {
+  if (D.modelo === 'empresas') return {
+    solucoes: () => secFicha('Soluções', 'Nenhuma solução cadastrada.'),
+    eventos: () => secFicha('Participações', 'Nenhuma participação em eventos.') + secFicha('Pessoas em eventos', 'Nenhuma pessoa em eventos.') + secFicha('Prêmios', 'Nenhum prêmio.'),
+    notas: () => secFicha('Notas', 'Nenhuma nota.'),
+  }[aba]();
+  return {
+    vinculos: () => { const v = vinculoAtual(r); return (v ? `<section class="ficha-sec"><div class="ficha-cab"><h3 class="overline">Vínculo atual</h3>${htmlVf(r, 'vinculos')}</div>${tabelaFicha(['Empresa', 'Cargo', 'Tipo', 'Nível', 'Início', 'Fim'], [`<tr><td>${v.e ? `<button type="button" class="link-ficha" data-a="abrirEmpresa" data-id="${v.e.id}">${esc(v.nome)}</button>` : esc(v.nome)} <span class="rel-badge ok">${ic('check', 14)}Atual</span></td><td>${esc(v.cargo) || '—'}</td><td>${esc(v.tipo) || '—'}</td><td>${esc(v.nivel) || '—'}</td><td>—</td><td>—</td></tr>`])}</section>` : secFicha('Vínculo atual', 'Nenhum vínculo atual.'))
+      + secFicha('Vínculos encerrados', 'Nenhum vínculo encerrado.'); },
+    eventos: () => secFicha('Participações', 'Nenhuma participação em eventos.') + secFicha('Prêmios', 'Nenhum prêmio.'),
+    comunidades: () => secFicha('Comunidades', 'Nenhuma comunidade.'),
+    notas: () => secFicha('Notas', 'Nenhuma nota.'),
+  }[aba]();
 }
 let fichaAntes = '', edAntes = false; // o que já estava aberto não repete a entrada a cada desenho
+const botaoVfTudo = r => r.del || !areasVf(r).length ? '' : (() => { const rec = tudoRecente(r), just = S.vfJust && S.vfJust.id === r.id && S.vfJust.area === null && Date.now() - S.vfJust.t < 900; const t = rec ? 'Tudo verificado. Verificar de novo' : 'Verificar tudo'; return `<button type="button" class="btn ghost icon vf-btn${rec ? ' rec' : ''}${just ? ' just' : ''}" id="dr-conf" data-a="conferir" data-id="${r.id}" aria-label="${t}" title="${t}">${ic('ok', 16)}</button>`; })();
 function htmlGaveta() {
   if (!S.gaveta || !D) { fichaAntes = ''; S.ed = null; S.cheia = false; return ''; }
   const r = linhaPorId(S.gaveta), res = resDe(r), g = textoCampo(r), emp = D.modelo === 'empresas';
@@ -6645,11 +6727,14 @@ function htmlGaveta() {
   const abas = abasDaFicha(r); if (!abas.some(a => a[0] === S.aba)) S.aba = 'dados';
   const titulo = (D.modelo === 'financeiro' ? [g('metrica'), g('ano')].filter(Boolean).join(' ') : tituloLinha(r)) || 'Linha ' + r.linha, e = D.modelo !== 'empresas' && P.combinado ? empresaDe(r) : null;
   const rels = emp ? valoresDeLista(g('tipo_relacionamento')).filter(v => !foraDaLista('relacionamento', v)) : [];
-  const selos = rels.map(v => `<span class="rel-badge${norm(v) === 'patrocinador' ? ' brand' : ''}">${ICONES['rel-' + norm(v)] ? ic('rel-' + norm(v), 14) : ''}${esc(v)}</span>`).join('') + (r.del ? `<span class="badge">${r.mesclada ? 'Mesclada na linha ' + linhaDe(r.mesclada) : 'Excluída'}</span>` : htmlSaude(r));
+  const stF = norm(g('status')), fem = emp || norm(g('genero')) === 'feminino'; // status como no Canis: só quando não é Ativo
+  const stB = r.del ? '' : stF === 'inativo' ? `<span class="badge">${ic('inativo', 14)}${fem ? 'Inativa' : 'Inativo'}</span>` : stF === 'arquivado' ? `<span class="badge warn">${ic('arquivado', 14)}${fem ? 'Arquivada' : 'Arquivado'}</span>` : '';
+  const selos = stB + rels.map(v => `<span class="rel-badge${norm(v) === 'patrocinador' ? ' info' : ''}">${ICONES['rel-' + norm(v)] ? ic('rel-' + norm(v), 14) : ''}${esc(v)}</span>`).join('') + (r.del ? `<span class="badge">${r.mesclada ? 'Mesclada na linha ' + linhaDe(r.mesclada) : 'Excluída'}</span>` : htmlSaude(r));
   const linkEmp = e ? `<button type="button" class="link-ficha" data-a="abrirEmpresa" data-id="${e.id}">${esc(nomeEmpresa(e))}</button>` : esc(g('empresa_nome'));
-  const sub = emp ? [g('razao_social') && g('razao_social') !== titulo ? `<span class="text-secondary">${esc(g('razao_social'))}</span>` : '', [g('pais'), g('identificacao')].filter(Boolean).map(esc).join(' · ')].filter(Boolean)
+  const sub = emp ? [[g('razao_social'), g('identificacao'), g('pais')].filter(Boolean).map(esc).join(' · ')].filter(Boolean) // razão social · identificação · país, numa linha, como no Canis
     : D.modelo === 'pessoas' ? [[esc(g('cargo')), linkEmp].filter(Boolean).join(' · ')].filter(Boolean) : linkEmp ? [linkEmp] : [];
-  const corpo = S.aba === 'pessoas' ? htmlPessoasDaEmpresa(r) : S.aba === 'financeiro' ? htmlFinanceiroDaEmpresa(r) : S.aba === 'historico' ? htmlHistoricoDaLinha(r)
+  const corpo = S.aba === 'pessoas' ? (P.combinado ? htmlPessoasDaEmpresa(r) : vazioFicha('Nenhuma pessoa ligada a esta empresa.')) : S.aba === 'financeiro' ? (P.combinado && ABA_FIN() ? htmlFinanceiroDaEmpresa(r) : vazioFicha('Nenhum dado financeiro desta empresa.')) : S.aba === 'historico' ? htmlHistoricoDaLinha(r)
+    : ['solucoes', 'eventos', 'notas', 'vinculos', 'comunidades'].includes(S.aba) ? htmlAbaCanis(r, S.aba)
     : (r.del ? `<div class="alert neutral">${ic(r.mesclada ? 'mesclar' : 'lixo')}<div class="alert-body">${r.mesclada ? 'Esta linha foi mesclada na linha ' + linhaDe(r.mesclada) + ' e não sai na exportação.' : 'Esta linha foi excluída e não sai na exportação.'}</div></div>` : '') + htmlProblemas(r, res) + htmlDados(r, res);
   const parado = fichaAntes === (S.cheia ? 'cheia' : 'gaveta') ? ' parado' : ''; fichaAntes = S.cheia ? 'cheia' : 'gaveta';
   const voltar = S.cheia ? `<button type="button" class="ficha-voltar" data-a="fecharGaveta">${ic('voltar', 14)}<span>${esc({ revisao: 'Revisão', duplicados: 'Duplicados' }[S.tela] || (P.combinado ? MODELOS[S.volta ? S.volta.ent : D.k].titulo : 'Tabela'))}</span></button>` : '';
@@ -6660,7 +6745,7 @@ function htmlGaveta() {
     const nav18 = lista ? b18('moverGaveta', 'cima', 'Linha anterior (Alt+↑)', ` data-d="-1"${idx > 0 || (idx < 0 && S.gavetaIdx > 0) ? '' : ' disabled'}`) + b18('moverGaveta', 'baixo', 'Próxima linha (Alt+↓)', ` data-d="1"${(idx >= 0 ? idx + 1 : S.gavetaIdx) < lista.length ? '' : ' disabled'}`) + '<span class="divider-v" aria-hidden="true"></span>' : '';
     return `<dialog class="drawer laika-drawer ficha cheia${parado}"${S.dlg || S.ed ? ' inert' : ''} open aria-labelledby="dr-t"><div class="record-page">
     <header class="record-bar"><button type="button" class="record-back" data-a="fecharGaveta">${ic('voltar', 18)}<span>${esc({ revisao: 'Revisão', duplicados: 'Duplicados' }[S.tela] || (P.combinado ? MODELOS[S.volta ? S.volta.ent : D.k].titulo : 'Tabela'))}</span></button>
-      <div class="record-tools">${pos ? `<span class="record-pos">${pos}</span>` : ''}${nav18}<button type="button" class="btn ghost icon" id="dr-mais" data-a="menuFicha" data-pop-anchor aria-haspopup="menu" aria-expanded="${!!(S.pop && S.pop.tipo === 'ficha')}" aria-label="Mais ações" title="Mais ações">${ICONE_MAIS}</button><button type="button" class="btn ghost icon record-collapse" data-a="fichaCheia" aria-label="Voltar ao painel" title="Voltar ao painel">${ic('reduzir', 18)}</button>${b18('fecharGaveta', 'x', 'Fechar (Esc)', ' id="dr-fechar"')}</div></header>
+      <div class="record-tools">${pos ? `<span class="record-pos">${pos}</span>` : ''}${nav18}${botaoVfTudo(r)}<button type="button" class="btn ghost icon" id="dr-mais" data-a="menuFicha" data-pop-anchor aria-haspopup="menu" aria-expanded="${!!(S.pop && S.pop.tipo === 'ficha')}" aria-label="Mais ações" title="Mais ações">${ICONE_MAIS}</button><button type="button" class="btn ghost icon record-collapse" data-a="fichaCheia" aria-label="Voltar ao painel" title="Voltar ao painel">${ic('reduzir', 18)}</button>${b18('fecharGaveta', 'x', 'Fechar (Esc)', ' id="dr-fechar"')}</div></header>
     <div class="record-scroll" data-scroll="gaveta">
       <section class="record-head" aria-labelledby="dr-t"><div class="record-id"><span class="avatar lg brand${emp ? ' square' : ''}" aria-hidden="true">${esc(iniciais(titulo))}</span>
         <div class="record-name"><div class="record-title"><h2 id="dr-t">${esc(titulo)}</h2><span class="record-badges">${selos}</span></div>${sub.map(x => `<div class="record-sub ficha-sub">${x}</div>`).join('')}</div></div>
@@ -6674,7 +6759,7 @@ function htmlGaveta() {
   return `<div class="dialog-veil${parado}" data-a="fecharGaveta"></div><dialog class="drawer laika-drawer ficha${S.cheia ? ' cheia' : ''}${parado}"${S.dlg || S.ed ? ' inert' : ''} open${S.cheia ? '' : ' aria-modal="true"'} aria-labelledby="dr-t">
     <div class="ficha-topo"><div class="ficha-id"><div class="ficha-avatar${emp ? ' quadrado' : ''}" aria-hidden="true">${esc(iniciais(titulo))}</div>
       <div class="ficha-nome">${voltar}<div class="row"><h2 id="dr-t">${esc(titulo)}</h2>${selos}</div>${sub.map(x => `<div class="ficha-sub">${x}</div>`).join('')}</div>
-      <div class="ficha-botoes"><button type="button" class="btn ghost icon" id="dr-mais" data-a="menuFicha" data-pop-anchor aria-haspopup="menu" aria-expanded="${!!(S.pop && S.pop.tipo === 'ficha')}" aria-label="Mais ações" title="Mais ações">${ICONE_MAIS}</button>${nav}${btn('fichaCheia', S.cheia ? 'reduzir' : 'ampliar', S.cheia ? 'Voltar ao painel' : 'Abrir em página inteira')}${btn('fecharGaveta', 'x', 'Fechar (Esc)', ' id="dr-fechar"', 16)}</div></div>
+      <div class="ficha-botoes">${botaoVfTudo(r)}<button type="button" class="btn ghost icon" id="dr-mais" data-a="menuFicha" data-pop-anchor aria-haspopup="menu" aria-expanded="${!!(S.pop && S.pop.tipo === 'ficha')}" aria-label="Mais ações" title="Mais ações">${ICONE_MAIS}</button>${nav}${btn('fichaCheia', S.cheia ? 'reduzir' : 'ampliar', S.cheia ? 'Voltar ao painel' : 'Abrir em página inteira')}${btn('fecharGaveta', 'x', 'Fechar (Esc)', ' id="dr-fechar"', 16)}</div></div>
       ${valorAberto() ? '<div style="height:6px"></div>' : `<div class="tabs ficha-abas" role="tablist" aria-label="Seções da linha">${abas.map(([k, n, q]) => `<button type="button" role="tab" class="tab" id="aba-${k}" data-a="abaFicha" data-k="${k}" aria-selected="${S.aba === k}">${n}${q != null ? `<span class="nav-count">${fmtInt(q)}</span>` : ''}</button>`).join('')}</div>`}</div>
     <div class="drawer-body" data-scroll="gaveta"><div class="ficha-corpo">${corpo}</div></div>
     <div class="ficha-pe">Linha ${fmtInt(r.linha)} do arquivo${lista ? ` · ${fmtInt((idx >= 0 ? idx : S.gavetaIdx) + 1)} de ${fmtInt(lista.length)} · Alt+↑ ↓ muda de linha` : ''}</div>
@@ -6925,7 +7010,7 @@ function htmlPop() {
     const r = linhaPorId(S.gaveta); if (!r) return '';
     const it = (a, icone, t, cls = '') => `<button type="button" class="menu-item${cls}" role="menuitem" data-a="${a}">${ic(icone, 14)}<span class="menu-label">${t}</span></button>`;
     const vinc = P.combinado && D.k === 'pessoas' && !r.del ? it('trocarEmpresa', 'trocar', r.emp ? 'Trocar de empresa' : 'Escolher empresa') + (r.emp || norm(String(r.v.afiliacao ?? '').trim()) !== 'sem empresa' ? it('semEmpresa', 'desligar', r.emp ? 'Desvincular' : 'Marcar Sem empresa') : '') + '<div class="menu-separator" role="separator"></div>' : '';
-    const verif = r.del ? '' : it('conferir', 'ok', r.conf ? 'Desfazer verificação' : 'Verificar tudo') + '<div class="menu-separator" role="separator"></div>';
+    const verif = '';
     return caixa(`<div class="menu-list" role="menu" aria-label="Mais ações">${verif}${vinc}${r.del ? it('restaurarLinha', 'restaurar', 'Restaurar linha') : it('excluirLinha', 'lixo', 'Excluir linha', ' danger')}</div>`);
   }
   if (p.tipo === 'dup') {
@@ -7368,13 +7453,19 @@ const AC = { // cliques: data-a="nome"
   edCancelar: () => fecharEditor(),
   edSalvar: () => salvarEditor(),
   edLista: el => { const r = linhaPorId(S.gaveta), k = el.dataset.k, on = valoresDeLista(valorEd(r, k)), tem = on.some(x => norm(x) === norm(el.dataset.v)); S.ed.v[k] = juntarLista(tem ? on.filter(x => norm(x) !== norm(el.dataset.v)) : [...on, el.dataset.v]); render(); },
+  ordenarFin: el => { const k = el.dataset.m, o = (S.finOrdem = S.finOrdem || {})[k] || { k: 'ano', dir: 'desc' }; S.finOrdem[k] = { k: el.dataset.k, dir: o.k === el.dataset.k && o.dir === 'desc' ? 'asc' : 'desc' }; render(); },
   excluirValor: el => { const r = linhaEm('financeiro', +el.dataset.id); mudar((r.del ? 'Restaurar' : 'Excluir') + ' a linha ' + r.linha, [[r, '$del', !r.del]]); aviso(r.del ? 'Valor excluído.' : 'Valor restaurado.', 'info', true); },
   semEmpresa: () => { S.pop = null; ligar(linhaPorId(S.gaveta), null); render(); },
   usarVariante: el => { const r = linhaPorId(S.gaveta), k = el.dataset.k; mudar('Escolher a escrita de ' + rotuloCol(k) + ' na linha ' + r.linha, [[r, k, r.var[k][+el.dataset.i]], [r, '$ok:' + k, true]]); },
   mSugestao: el => { usarSugestao(S.imp.mapa[+el.dataset.i], true); render(); },
   mSugestoes: () => { for (const m of S.imp.mapa) if (m.sugestao && m.destino === '$ignorar') usarSugestao(m, false); render(); },
   mManterOutras: () => { manterOutras(S.imp); render(); },
-  conferir: el => { S.pop = null; const r = linhaPorId(idAlvo(el)); if (!r || r.del) return; mudar((r.conf ? 'Desmarcar como conferida' : 'Marcar como conferida') + ' a linha ' + r.linha, [[r, '$conf', !r.conf]]); },
+  conferir: el => { S.pop = null; const r = linhaPorId(idAlvo(el)); if (!r || r.del) return; // Verificar tudo: todas as áreas com a data de hoje
+    mudar('Verificar todas as áreas da linha ' + r.linha, mudancasVf(r, areasVf(r).map(([k]) => k))); S.vfJust = { id: r.id, area: null, t: Date.now() }; setTimeout(render, 950);
+    aviso('Todas as áreas verificadas.', 'ok', true); },
+  verificarArea: el => { const r = linhaPorId(+el.dataset.id); if (!r || r.del) return; const k = el.dataset.area, a = areasVf(r).find(x => x[0] === k); if (!a) return;
+    mudar('Verificar ' + a[1] + ' da linha ' + r.linha, mudancasVf(r, [k])); S.vfJust = { id: r.id, area: k, t: Date.now() }; setTimeout(render, 950);
+    aviso(a[1] + ' verificad' + (/ção$|ões$/.test(a[1]) ? 'a' : 'o') + '.', 'ok', true); },
   conferirProxima: () => { // marca a linha aberta como conferida e abre a próxima da visualização atual
       const r = linhaPorId(S.gaveta); if (!r || r.del) return;
     if (!r.conf) mudar('Marcar como conferida a linha ' + r.linha, [[r, '$conf', true]]);
@@ -7387,13 +7478,13 @@ const AC = { // cliques: data-a="nome"
   loteConferir: () => { // só as selecionadas que ainda não estão conferidas
     const rs = D.rows.filter(r => S.sel.has(r.id) && !r.del && !r.conf); S.sel.clear();
     if (!rs.length) { aviso('As linhas selecionadas já estão conferidas.'); return; }
-    const n = mudar(rs.length === 1 ? 'Marcar como conferida a linha ' + rs[0].linha : 'Marcar como conferidas ' + plural(rs.length, 'linha', 'linhas'), rs.map(r => [r, '$conf', true]));
+    const n = mudar(rs.length === 1 ? 'Marcar como conferida a linha ' + rs[0].linha : 'Marcar como conferidas ' + plural(rs.length, 'linha', 'linhas'), rs.flatMap(r => mudancasVf(r, areasVf(r).map(([k]) => k)).concat([[r, '$conf', true]])));
     aviso(plural(n, 'linha marcada como conferida', 'linhas marcadas como conferidas') + '.', 'ok', true);
   },
   loteDesconferir: () => {
     const rs = D.rows.filter(r => S.sel.has(r.id) && !r.del && r.conf); S.sel.clear();
     if (!rs.length) { render(); return; }
-    const n = mudar(rs.length === 1 ? 'Desmarcar como conferida a linha ' + rs[0].linha : 'Desmarcar como conferidas ' + plural(rs.length, 'linha', 'linhas'), rs.map(r => [r, '$conf', false]));
+    const n = mudar(rs.length === 1 ? 'Desmarcar como conferida a linha ' + rs[0].linha : 'Desmarcar como conferidas ' + plural(rs.length, 'linha', 'linhas'), rs.flatMap(r => [[r, '$conf', false], ...areasVf(r).map(([k]) => [r, '$vf:' + k, null])]));
     aviso(plural(n, 'linha desmarcada', 'linhas desmarcadas') + '.', 'ok', true);
   },
   naoConferidas: () => { S.naoConferidas = !S.naoConferidas; mudouVista(); },

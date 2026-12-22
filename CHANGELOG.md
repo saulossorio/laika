@@ -2,6 +2,19 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.31.0] - 2026-12-22
+
+### Mudado
+- Abas da ficha iguais às do Canis: empresa com Dados, Pessoas, Financeiro, Soluções, Eventos, Notas e Histórico; pessoa com Dados, Vínculos, Eventos, Comunidades, Notas e Histórico. As que o arquivo não preenche mostram os blocos do Canis vazios (Nenhuma solução cadastrada., Nenhum prêmio. etc.). Vínculos mostra a empresa, o cargo, o tipo e o nível do arquivo.
+- Verificação por área, como no Canis: cada bloco mostra Verificado em ou Nunca verificado e tem o ícone para verificar só aquela área (também nas abas Pessoas, Financeiro e Vínculos). A linha fica conferida quando todas as áreas estão verificadas.
+- Verificar tudo sai do menu Mais ações e vira o ícone à esquerda dele.
+- Cabeçalho: imagem com 52 px; um subtítulo só, em cinza (empresa: razão social · identificação · país; pessoa: cargo · empresa).
+- Histórico sem contador, como no Canis.
+- Selo Patrocinador em azul; status Inativa ou Arquivada no cabeçalho, como no Canis.
+- Dados da pessoa com Saudação (calculada pelo gênero), Início do vínculo, Telefone da empresa e o bloco Privacidade (Não contatar). Registro com Criado em, Origem (com a linha do arquivo), Atualizado em e Verificado em.
+- Aba Pessoas com a coluna Desde. Aba Financeiro com os cartões do Grin (stat), Ano e Valor ordenáveis, Valor à direita, ajuda em Fonte, Confiança com cor, coluna Observações e o gráfico de evolução com 3 anos ou mais.
+- Pessoas e Histórico vazios no quadro tracejado do Canis.
+
 ## [1.30.0] - 2026-12-22
 
 ### Mudado
