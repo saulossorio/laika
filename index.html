@@ -4383,11 +4383,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .ficha-nome h2 { margin: 0; font-size: var(--text-xl); overflow-wrap: anywhere; }
 .ficha-sub { font-size: .875rem; line-height: 1.45; overflow-wrap: anywhere; }
 .ficha-botoes { flex: none; display: flex; align-items: center; gap: 2px; }
-.ficha-botoes svg, .ficha-barra .btn svg, .ficha-cab .btn svg { width: 14px; height: 14px; } #dr-fechar svg { width: 16px; height: 16px; } #dr-mais svg, .ficha-botoes [data-a="moverGaveta"] svg { width: 18px; height: 18px; }
+.ficha-botoes svg, .ficha-cab .btn svg { width: 14px; height: 14px; } #dr-fechar svg { width: 16px; height: 16px; } #dr-mais svg, .ficha-botoes [data-a="moverGaveta"] svg { width: 18px; height: 18px; }
 .ficha-sub .link-ficha { min-height: 24px; }
-.ficha-barra { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
-.ficha-metas { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-left: 6px; font-size: .8125rem; color: var(--muted-foreground); }
-.ficha-meta { display: inline-flex; align-items: center; gap: 6px; } .ficha-meta .v { color: var(--foreground); font-variant-numeric: tabular-nums; }
 .ficha-abas { margin-top: 12px; }
 .ficha .help-button { height: 20px; } .ficha .help-button svg, .laika-editor .help-button svg { width: 14px; height: 14px; }
 .ficha .drawer-body { padding: 20px 24px 24px var(--ficha-x); }
@@ -5613,7 +5610,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.28.1'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.29.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -6647,26 +6644,22 @@ function htmlGaveta() {
   const linkEmp = e ? `<button type="button" class="link-ficha" data-a="abrirEmpresa" data-id="${e.id}">${esc(nomeEmpresa(e))}</button>` : esc(g('empresa_nome'));
   const sub = emp ? [g('razao_social') && g('razao_social') !== titulo ? `<span class="text-secondary">${esc(g('razao_social'))}</span>` : '', [g('pais'), g('identificacao')].filter(Boolean).map(esc).join(' · ')].filter(Boolean)
     : D.modelo === 'pessoas' ? [[esc(g('cargo')), linkEmp].filter(Boolean).join(' · ')].filter(Boolean) : linkEmp ? [linkEmp] : [];
-  const meta = (rot, v, ajuda) => `<span class="ficha-meta"><span>${rot}</span>${ajuda ? ajudaCampo(ajuda) : ''}<span class="v">${v}</span></span>`;
-  const metas = meta('Linha no arquivo', fmtInt(r.linha)) + (emp && g('porte') ? meta('Porte', esc([g('porte'), g('porte_ano')].filter(Boolean).join(' · '))) : '') + (emp && P.combinado ? meta('Pessoas no arquivo', plural(+g('qtd_pessoas') || 0, 'pessoa', 'pessoas')) : '');
   const corpo = S.aba === 'pessoas' ? htmlPessoasDaEmpresa(r) : S.aba === 'financeiro' ? htmlFinanceiroDaEmpresa(r) : S.aba === 'historico' ? htmlHistoricoDaLinha(r)
     : (r.del ? `<div class="alert neutral">${ic(r.mesclada ? 'mesclar' : 'lixo')}<div class="alert-body">${r.mesclada ? 'Esta linha foi mesclada na linha ' + linhaDe(r.mesclada) + ' e não sai na exportação.' : 'Esta linha foi excluída e não sai na exportação.'}</div></div>` : '') + htmlProblemas(r, res) + htmlDados(r, res);
   const parado = fichaAntes === (S.cheia ? 'cheia' : 'gaveta') ? ' parado' : ''; fichaAntes = S.cheia ? 'cheia' : 'gaveta';
   const voltar = S.cheia ? `<button type="button" class="ficha-voltar" data-a="fecharGaveta">${ic('voltar', 14)}<span>${esc({ revisao: 'Revisão', duplicados: 'Duplicados' }[S.tela] || (P.combinado ? MODELOS[S.volta ? S.volta.ent : D.k].titulo : 'Tabela'))}</span></button>` : '';
-  const conf = r.del ? `<button type="button" class="btn" data-a="restaurarLinha">${ic('restaurar')}<span>Restaurar linha</span></button>` : `<button type="button" class="btn" id="dr-conf" data-a="conferir" aria-pressed="${!!r.conf}" title="Marca que esta linha já foi revisada, mudando ou não. Alt+Enter marca e abre a próxima">${ic('ok', 14)}<span>Conferida</span></button>`;
   const abasHtml = valorAberto() ? '' : `<div class="tabs ficha-abas" role="tablist" aria-label="Seções da linha">${abas.map(([k, n, q]) => `<button type="button" role="tab" class="tab" id="aba-${k}" data-a="abaFicha" data-k="${k}" aria-selected="${S.aba === k}">${n}${q != null ? `<span class="nav-count">${fmtInt(q)}</span>` : ''}</button>`).join('')}</div>`;
   if (S.cheia) {
     // Página inteira: componente Registro em página inteira do Grin (3.38). A linha do arquivo fica no rodapé; o número de pessoas já está na aba Pessoas
     const b18 = (a, icone, rot, extra = '') => btn(a, icone, rot, extra, 18), pos = lista ? `<b>${fmtInt((idx >= 0 ? idx : S.gavetaIdx) + 1)}</b> de ${fmtInt(lista.length)}` : '';
     const nav18 = lista ? b18('moverGaveta', 'cima', 'Linha anterior (Alt+↑)', ` data-d="-1"${idx > 0 || (idx < 0 && S.gavetaIdx > 0) ? '' : ' disabled'}`) + b18('moverGaveta', 'baixo', 'Próxima linha (Alt+↓)', ` data-d="1"${(idx >= 0 ? idx + 1 : S.gavetaIdx) < lista.length ? '' : ' disabled'}`) + '<span class="divider-v" aria-hidden="true"></span>' : '';
-    const porte = emp && g('porte') ? `<dl class="record-meta"><dt>Porte</dt><dd>${esc([g('porte'), g('porte_ano')].filter(Boolean).join(' · '))}</dd></dl>` : '';
     return `<dialog class="drawer laika-drawer ficha cheia${parado}"${S.dlg || S.ed ? ' inert' : ''} open aria-labelledby="dr-t"><div class="record-page">
     <header class="record-bar"><button type="button" class="record-back" data-a="fecharGaveta">${ic('voltar', 18)}<span>${esc({ revisao: 'Revisão', duplicados: 'Duplicados' }[S.tela] || (P.combinado ? MODELOS[S.volta ? S.volta.ent : D.k].titulo : 'Tabela'))}</span></button>
       <div class="record-tools">${pos ? `<span class="record-pos">${pos}</span>` : ''}${nav18}<button type="button" class="btn ghost icon" id="dr-mais" data-a="menuFicha" data-pop-anchor aria-haspopup="menu" aria-expanded="${!!(S.pop && S.pop.tipo === 'ficha')}" aria-label="Mais ações" title="Mais ações">${ICONE_MAIS}</button><button type="button" class="btn ghost icon record-collapse" data-a="fichaCheia" aria-label="Voltar ao painel" title="Voltar ao painel">${ic('reduzir', 18)}</button>${b18('fecharGaveta', 'x', 'Fechar (Esc)', ' id="dr-fechar"')}</div></header>
     <div class="record-scroll" data-scroll="gaveta">
       <section class="record-head" aria-labelledby="dr-t"><div class="record-id"><span class="avatar lg brand${emp ? ' square' : ''}" aria-hidden="true">${esc(iniciais(titulo))}</span>
         <div class="record-name"><div class="record-title"><h2 id="dr-t">${esc(titulo)}</h2><span class="record-badges">${selos}</span></div>${sub.map(x => `<div class="record-sub ficha-sub">${x}</div>`).join('')}</div></div>
-        <div class="record-side">${porte}${conf}</div></section>
+</section>
       ${abasHtml ? `<div class="record-tabs">${abasHtml}</div>` : ''}
       <div class="record-body"><div class="ficha-corpo">${corpo}</div></div>
     </div>
@@ -6677,10 +6670,9 @@ function htmlGaveta() {
     <div class="ficha-topo"><div class="ficha-id"><div class="ficha-avatar${emp ? ' quadrado' : ''}" aria-hidden="true">${esc(iniciais(titulo))}</div>
       <div class="ficha-nome">${voltar}<div class="row"><h2 id="dr-t">${esc(titulo)}</h2>${selos}</div>${sub.map(x => `<div class="ficha-sub">${x}</div>`).join('')}</div>
       <div class="ficha-botoes"><button type="button" class="btn ghost icon" id="dr-mais" data-a="menuFicha" data-pop-anchor aria-haspopup="menu" aria-expanded="${!!(S.pop && S.pop.tipo === 'ficha')}" aria-label="Mais ações" title="Mais ações">${ICONE_MAIS}</button>${nav}${btn('fichaCheia', S.cheia ? 'reduzir' : 'ampliar', S.cheia ? 'Voltar ao painel' : 'Abrir em página inteira')}${btn('fecharGaveta', 'x', 'Fechar (Esc)', ' id="dr-fechar"', 16)}</div></div>
-      <div class="ficha-barra">${r.del ? `<button type="button" class="btn" data-a="restaurarLinha">${ic('restaurar')}<span>Restaurar linha</span></button>` : `<button type="button" class="btn" id="dr-conf" data-a="conferir" aria-pressed="${!!r.conf}" title="Marca que esta linha já foi revisada, mudando ou não. Alt+Enter marca e abre a próxima">${ic('ok', 14)}<span>Conferida</span></button>`}<div class="ficha-metas">${metas}</div></div>
       ${valorAberto() ? '<div style="height:6px"></div>' : `<div class="tabs ficha-abas" role="tablist" aria-label="Seções da linha">${abas.map(([k, n, q]) => `<button type="button" role="tab" class="tab" id="aba-${k}" data-a="abaFicha" data-k="${k}" aria-selected="${S.aba === k}">${n}${q != null ? `<span class="nav-count">${fmtInt(q)}</span>` : ''}</button>`).join('')}</div>`}</div>
     <div class="drawer-body" data-scroll="gaveta"><div class="ficha-corpo">${corpo}</div></div>
-    <div class="ficha-pe">${lista ? `${fmtInt((idx >= 0 ? idx : S.gavetaIdx) + 1)} de ${fmtInt(lista.length)} · Alt+↑ ↓ muda de linha` : 'Linha ' + fmtInt(r.linha) + ' do arquivo'}</div>
+    <div class="ficha-pe">Linha ${fmtInt(r.linha)} do arquivo${lista ? ` · ${fmtInt((idx >= 0 ? idx : S.gavetaIdx) + 1)} de ${fmtInt(lista.length)} · Alt+↑ ↓ muda de linha` : ''}</div>
   </dialog>${htmlEditor(r, res)}`;
 }
 const ICONE_MAIS = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + Grin.ICONS['more-horizontal'] + '</svg>';
@@ -6928,7 +6920,8 @@ function htmlPop() {
     const r = linhaPorId(S.gaveta); if (!r) return '';
     const it = (a, icone, t, cls = '') => `<button type="button" class="menu-item${cls}" role="menuitem" data-a="${a}">${ic(icone, 14)}<span class="menu-label">${t}</span></button>`;
     const vinc = P.combinado && D.k === 'pessoas' && !r.del ? it('trocarEmpresa', 'trocar', r.emp ? 'Trocar de empresa' : 'Escolher empresa') + (r.emp || norm(String(r.v.afiliacao ?? '').trim()) !== 'sem empresa' ? it('semEmpresa', 'desligar', r.emp ? 'Desvincular' : 'Marcar Sem empresa') : '') + '<div class="menu-separator" role="separator"></div>' : '';
-    return caixa(`<div class="menu-list" role="menu" aria-label="Mais ações">${vinc}${r.del ? it('restaurarLinha', 'restaurar', 'Restaurar linha') : it('excluirLinha', 'lixo', 'Excluir linha', ' danger')}</div>`);
+    const verif = r.del ? '' : it('conferir', 'ok', r.conf ? 'Desfazer verificação' : 'Verificar tudo') + '<div class="menu-separator" role="separator"></div>';
+    return caixa(`<div class="menu-list" role="menu" aria-label="Mais ações">${verif}${vinc}${r.del ? it('restaurarLinha', 'restaurar', 'Restaurar linha') : it('excluirLinha', 'lixo', 'Excluir linha', ' danger')}</div>`);
   }
   if (p.tipo === 'dup') {
     const mot = S._dupMotivos || new Map(), por = n => [...mot].filter(([, x]) => x.nivel === n);
@@ -7376,7 +7369,7 @@ const AC = { // cliques: data-a="nome"
   mSugestao: el => { usarSugestao(S.imp.mapa[+el.dataset.i], true); render(); },
   mSugestoes: () => { for (const m of S.imp.mapa) if (m.sugestao && m.destino === '$ignorar') usarSugestao(m, false); render(); },
   mManterOutras: () => { manterOutras(S.imp); render(); },
-  conferir: el => { const r = linhaPorId(idAlvo(el)); if (!r || r.del) return; mudar((r.conf ? 'Desmarcar como conferida' : 'Marcar como conferida') + ' a linha ' + r.linha, [[r, '$conf', !r.conf]]); },
+  conferir: el => { S.pop = null; const r = linhaPorId(idAlvo(el)); if (!r || r.del) return; mudar((r.conf ? 'Desmarcar como conferida' : 'Marcar como conferida') + ' a linha ' + r.linha, [[r, '$conf', !r.conf]]); },
   conferirProxima: () => { // marca a linha aberta como conferida e abre a próxima da visualização atual
       const r = linhaPorId(S.gaveta); if (!r || r.del) return;
     if (!r.conf) mudar('Marcar como conferida a linha ' + r.linha, [[r, '$conf', true]]);

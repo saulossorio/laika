@@ -2,6 +2,12 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.29.0] - 2026-12-22
+
+### Mudado
+- Ficha, no painel e em página inteira: sai do cabeçalho a linha com Linha no arquivo, Porte e Pessoas no arquivo. O porte está no bloco Classificação e o número de pessoas na aba Pessoas. A linha do arquivo fica no rodapé, também no painel.
+- O botão Conferida sai do cabeçalho e vira Verificar tudo, no menu Mais ações. Com a linha já verificada, o item é Desfazer verificação. Alt+Enter continua marcando a linha e abrindo a próxima.
+
 ## [1.28.1] - 2026-12-20
 
 ### Mudado
