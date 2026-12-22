@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.32.0] - 2026-12-22
+
+### Mudado
+- Ficha da pessoa como no Canis: o bloco Afiliação passa a se chamar Empresa e cargo, e o relacionamento da pessoa vai para um bloco próprio, Relacionamento, com o campo Tipo, a ajuda e, abaixo, o relacionamento da empresa. Verificação por área com Relacionamento depois de Empresa e cargo.
+
 ## [1.31.0] - 2026-12-22
 
 ### Mudado
