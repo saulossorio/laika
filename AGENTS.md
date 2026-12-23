@@ -11,6 +11,8 @@ Faz parte da família do Canis:
 - **Canis:** o sistema novo. O Laika nasceu como o Canis Lite e compartilha colunas, listas e regras com ele (`docs/decisoes.md`).
 - **Vezen:** a ferramenta que estima o investimento em TI de empresas.
 
+A padronização entre as ferramentas da família (o que tem de ser idêntico ao Canis, o que já foi igualado, as inconsistências abertas e como verificar) está no documento 19 do Canis: https://github.com/saulossorio/canis/blob/main/docs/19-familia-de-ferramentas.md (seções 4 e 5 para o Laika). Leia antes de mudar algo que o Canis também tem.
+
 Está publicado no GitHub Pages: https://saulossorio.github.io/laika/. O site é o `index.html` da raiz da branch `main`. **Cada push na `main` atualiza o site em poucos minutos.**
 
 ## Antes de mudar

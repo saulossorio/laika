@@ -4381,7 +4381,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .rel-badge { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--muted); color: var(--muted-foreground); font-size: var(--text-sm); font-weight: 500; line-height: 1; white-space: nowrap; } .rel-badge svg { flex: none; } .rel-badge.ok { border-color: var(--ok-border); background: var(--ok-bg); color: var(--ok-fg); } .ficha-tab td .rel-badge { margin-left: 6px; vertical-align: middle; }
 .rel-badge.info { border-color: var(--info-border); background: var(--info-bg); color: var(--info-fg); }
 .ficha-sec-sub { margin: 2px 0 0; font-size: .75rem; color: var(--muted-foreground); }
-.ficha-vazio { padding: 14px 16px; border: 1px dashed var(--border-strong); border-radius: 12px; font-size: var(--text-sm); }
+.ficha-vazio { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px 16px; border: 1px dashed var(--border-strong); border-radius: var(--radius-md); font-size: .9375rem; } /* emptyBlock do Canis */
+.ficha-vazio-acoes { display: flex; gap: 8px; flex-wrap: wrap; }
 .ficha-avatar.quadrado { border-radius: var(--radius-md); }
 .ficha-nome { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .ficha-nome h2 { margin: 0; font-size: var(--text-xl); overflow-wrap: anywhere; }
@@ -4394,14 +4395,14 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .ficha .drawer-body { padding: 20px 24px 24px var(--ficha-x); }
 .ficha-corpo { display: flex; flex-direction: column; gap: 20px; }
 .ficha-sec { display: flex; flex-direction: column; gap: 8px; min-width: 0; } .ficha-sec h3 { margin: 0; }
-.ficha-vf { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+.ficha-vf { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 4px; margin-left: auto; }
 .ficha-vf-txt { margin-right: 4px; font-size: var(--text-xs); color: var(--muted-foreground); } .ficha-vf-txt.rec { color: var(--brand-fg); } .ficha-vf-txt.nunca { color: var(--warn-fg); }
 .ficha-vf-txt.just { animation: canis-fade var(--dur-slow) var(--ease); }
 .vf-btn.just { animation: vf-pulso 600ms var(--ease-spring, var(--ease)); }
 @keyframes vf-pulso { 0% { transform: scale(1); box-shadow: 0 0 0 0 var(--ok-border); } 40% { transform: scale(1.18); } 100% { transform: scale(1); box-shadow: 0 0 0 8px transparent; } } /* igual ao canis-verified: pulso e anel verde que se abre */
 @keyframes canis-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .vf-btn.just, .ficha-vf-txt.just { animation: none; } }
-.ficha-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
+.ficha-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; } /* quebra a linha na tela estreita, como o cabeçalho das seções do Canis: os botões descem em vez de sair da gaveta */
 .ficha-dl { display: grid; grid-template-columns: minmax(140px, 210px) minmax(0, 1fr); gap: 10px 16px; margin: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-md); }
 .ficha-dl dt { display: flex; align-items: flex-start; gap: 2px; padding-top: 1px; font-size: .8125rem; color: var(--muted-foreground); }
 .ficha-dl dd { margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: .875rem; }
@@ -4430,7 +4431,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 /* formulário */
 .ed-campos { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--space-5); }
 .ed-campos .field { max-width: 100%; min-width: 0; } .ed-campos .field-label { display: flex; align-items: center; gap: 2px; }
-.ed-g { width: 100%; } .ed-m { width: calc(40ch + 34px); } .ed-p { width: calc(24ch + 34px); } .ed-n { width: calc(12ch + 34px); }
+.ed-g { width: 100%; } .ed-x { width: calc(6ch + 34px); } .ed-m { width: calc(40ch + 34px); } .ed-p { width: calc(24ch + 34px); } .ed-n { width: calc(12ch + 34px); }
 .ed-dica { flex: 1 1 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--text-sm); color: var(--muted-foreground); }
 @media (max-width: 760px) { .drawer.ficha.cheia[open] { left: 0; } .cheia .record-foot .record-pos::before { content: none; } }
 @media (max-width: 520px) { .ficha-dl { grid-template-columns: minmax(96px, 38%) minmax(0, 1fr); } .ficha-botoes .btn { width: 30px; } .ficha-id { flex-wrap: wrap; } .ficha-botoes { order: -1; margin-left: auto; } .ficha-avatar { order: -2; } .ficha-nome { flex-basis: 100%; } .ed-dica { display: none; } }
@@ -5626,7 +5627,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.33.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.34.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5642,7 +5643,15 @@ document.addEventListener('change', (e) => {
 });
 document.addEventListener('DOMContentLoaded', () => { Grin.setTheme(tema); Grin.setDensity(S.densidade === 'compacta' ? 'compact' : 'comfortable'); });
 const linhaPorId = id => D.rows[id - 1];
-const linhaEm = (t, id) => P.t[t].rows[id - 1];
+const linhaEm = (t, id) => P.t[t].rows[id - 1] || NOVAS.get(t + '|' + id);
+/* Linha nova (Adicionar pessoa, Adicionar valor, como no Canis): entra no fim da tabela pela chave $nova, então o Desfazer
+   a tira e o Refazer a devolve. NOVAS guarda a linha tirada para o Refazer. */
+const NOVAS = new Map();
+function novaLinha(t, linha) {
+  const T = P.t[t], r = { t, id: T.rows.length + 1, linha: linha || Math.max(0, ...T.rows.map(x => x.linha || 0)) + 1, o: {}, v: {}, nova: true, emp: null };
+  for (const c of T.cols) r.v[c.key] = '';
+  NOVAS.set(t + '|' + r.id, r); return r;
+}
 const empresaDe = r => r.emp ? P.t.empresas.rows[r.emp - 1] : null;
 /* Valores da empresa ligada para a regra de relacionamento (RN-PES-012): só com Pessoas e Empresas ligadas e a coluna
    de relacionamento na tabela Empresas. Sem isso, a pessoa não é comparada com a empresa. */
@@ -5656,6 +5665,7 @@ const ehBrasil = (r, k) => !k || !temCol(k) || ehPaisBrasil(r.v[k]);
    $conf (linha conferida: quem limpa marca o que já revisou, mudando ou não) */
 function valor(r, k) {
   if (k === '$conf') return !!r.conf;
+  if (k === '$nova') return P.t[r.t].rows[r.id - 1] === r;
   if (k.startsWith('$vf:')) return (r.vf && r.vf[k.slice(4)]) || null;
   if (k === '$del') return !!r.del;
   if (k === '$mesclada') return r.mesclada || null;
@@ -5665,11 +5675,13 @@ function valor(r, k) {
 }
 function definir(r, k, v) { // guarda o valor original da primeira edição (r.o), para mostrar e exportar o que mudou
   if (k === '$conf') { if (v) r.conf = true; else delete r.conf; }
+  else if (k === '$nova') { const T = P.t[r.t]; if (v) T.rows[r.id - 1] = r; else if (T.rows[r.id - 1] === r) { T.rows.length = r.id - 1; cache(r.t).palheiro.delete(r.id); if (D && D.k === r.t) S.sel.delete(r.id); if (S.gaveta === r.id && S.ent === r.t) { if (valorAberto()) fecharLinha(); else S.gaveta = null; } } }
   else if (k.startsWith('$vf:')) { r.vf = r.vf || {}; if (v) r.vf[k.slice(4)] = v; else delete r.vf[k.slice(4)]; }
   else if (k === '$del') r.del = v;
   else if (k === '$mesclada') r.mesclada = v;
   else if (k.startsWith('$ok:')) { const c = k.slice(4); r.ok = (r.ok || []).filter(x => x !== c); if (v) r.ok.push(c); }
-  else if (k === '$emp') { if (!('$emp' in r.o)) r.o.$emp = r.emp || null; r.emp = v; if (r.o.$emp === v) delete r.o.$emp; }
+  else if (k === '$emp') { if (r.nova) r.emp = v; else { if (!('$emp' in r.o)) r.o.$emp = r.emp || null; r.emp = v; if (r.o.$emp === v) delete r.o.$emp; } }
+  else if (r.nova) { r.v[k] = v; cache(r.t).palheiro.delete(r.id); } // linha nova: não há valor original do arquivo
   else { if (!(k in r.o)) r.o[k] = String(r.v[k] ?? ''); r.v[k] = v; if (r.o[k] === v) delete r.o[k]; cache(r.t).palheiro.delete(r.id); }
 }
 /* Toda edição passa por aqui: aplica, registra no Desfazer e no Histórico e reanalisa. nd: { t, chaves } marcadas como não duplicadas */
@@ -5691,10 +5703,10 @@ function mudancasVf(r, alvo) { // as áreas pedidas ganham a data de hoje; a lin
   if (todas && !r.conf) l.push([r, '$conf', true]);
   return l;
 }
-function htmlVf(r, area, extra = '') { // texto e botão de verificar ao lado do título do bloco, como o vf() do Canis
-  const a = areasVf(r).find(([k]) => k === area); if (!a || r.del) return extra ? `<div class="ficha-vf">${extra}</div>` : '';
+function htmlVf(r, area, extra = '', antes = '') { // texto e botão de verificar ao lado do título do bloco, como o vf() do Canis; antes: ações da aba, à esquerda do ícone
+  const a = areasVf(r).find(([k]) => k === area); if (!a || r.del) return extra || antes ? `<div class="ficha-vf">${antes}${extra}</div>` : '';
   const x = r.vf && r.vf[area], rec = vfRecente(r, area), just = S.vfJust && S.vfJust.id === r.id && (S.vfJust.area === area || S.vfJust.area === null) && Date.now() - S.vfJust.t < 900;
-  return `<div class="ficha-vf"><span class="ficha-vf-txt${rec ? ' rec' : x ? '' : ' nunca'}${just ? ' just' : ''}">${x ? 'Verificado em ' + dataBR(x) : 'Nunca verificado'}</span><button type="button" class="btn icon xs ghost vf-btn${just ? ' just' : ''}"${rec ? ' aria-pressed="true"' : ''} data-a="verificarArea" data-area="${area}" data-id="${r.id}" title="${esc(rec ? a[1] + ': verificado em ' + dataBR(x) + '. Verificar de novo' : 'Verificar ' + a[1])}" aria-label="${esc('Verificar ' + a[1])}">${ic('ok', 14)}</button>${extra}</div>`;
+  return `<div class="ficha-vf"><span class="ficha-vf-txt${rec ? ' rec' : x ? '' : ' nunca'}${just ? ' just' : ''}">${x ? 'Verificado em ' + dataBR(x) : 'Nunca verificado'}</span>${antes}<button type="button" class="btn icon xs ghost vf-btn${just ? ' just' : ''}"${rec ? ' aria-pressed="true"' : ''} data-a="verificarArea" data-area="${area}" data-id="${r.id}" title="${esc(rec ? a[1] + ': verificado em ' + dataBR(x) + '. Verificar de novo' : 'Verificar ' + a[1])}" aria-label="${esc('Verificar ' + a[1])}">${ic('ok', 14)}</button>${extra}</div>`;
 }
 function mudar(rotulo, lista, nd) {
   const feitas = [];
@@ -5728,6 +5740,7 @@ function textoValor(t, k, v) {
   if (k === '$conf') return v ? 'conferida' : 'não conferida';
   if (k.startsWith('$vf:')) return v ? 'verificada em ' + dataBR(v) : 'não verificada';
   if (k === '$del') return v ? 'excluída' : 'ativa';
+  if (k === '$nova') return v ? 'adicionada' : 'não existe';
   if (k === '$mesclada') return v ? 'mesclada na linha ' + linhaEm(t, v).linha : '';
   if (k === '$emp') { const e = v && P.t.empresas.rows[v - 1]; return e ? nomeEmpresa(e) + ' (linha ' + e.linha + ')' : 'sem empresa'; }
   if (k === '$ok:genero') return v ? 'gênero confirmado' : '';
@@ -5735,7 +5748,7 @@ function textoValor(t, k, v) {
   return String(v ?? '');
 }
 function colunaLegivel(t, k) {
-  const esp = { $del: 'Situação da linha', $mesclada: 'Mescla', $emp: 'Empresa ligada', $conf: 'Conferência' }[k]; if (esp) return esp;
+  const esp = { $nova: 'Linha', $del: 'Situação da linha', $mesclada: 'Mescla', $emp: 'Empresa ligada', $conf: 'Conferência' }[k]; if (esp) return esp;
   const kk = k.startsWith('$ok:') ? k.slice(4) : k, c = P.t[t].cols.find(x => x.key === kk);
   return c ? c.label : kk;
 }
@@ -6612,6 +6625,7 @@ const ABA_FIN = () => P.combinado && P.t.financeiro;
 const iniciais = t => { const p = limpo(t).split(' ').filter(x => /[\p{L}\d]/u.test(x)); return ((p[0] || '')[0] || '?').toUpperCase() + (p.length > 1 ? p[p.length - 1][0].toUpperCase() : ''); };
 const ICONES_FICHA = { ampliar: '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/>', reduzir: '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>' }; // os do Canis
 Object.assign(ICONES, ICONES_FICHA, { // selos de status e de relacionamento: os ícones do Canis
+  pessoaMais: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/>',
   inativo: Grin.ICONS['circle-pause'],
   arquivado: '<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
   'rel-evento': '<path d="M18 21a8 8 0 0 0-16 0"/><circle cx="10" cy="8" r="5"/><path d="M22 20c0-3.37-2-6.5-4-8a5 5 0 0 0-.45-8.3"/>',
@@ -6684,7 +6698,7 @@ function htmlDados(r, res) { // aba Dados: os blocos em leitura
 }
 function registroFicha(r, par) { // bloco Registro do Canis: Criado em, Origem, Atualizado em, Verificado em
   const h = historicoDaLinha(r)[0], vf = Object.values(r.vf || {}).sort().pop(), nota = t => `<span class="nota">${t}</span>`;
-  return [par('Criado em', ''), par('Origem', esc(P.nome), '', nota('Linha ' + fmtInt(r.linha) + ' do arquivo')), par('Atualizado em', h ? dataHora(h.em) : '', 'Última alteração de qualquer tipo.'),
+  return [par('Criado em', ''), par('Origem', r.nova ? 'Adicionada no Laika' : esc(P.nome), '', nota(r.nova ? 'Sai no fim do arquivo exportado' : 'Linha ' + fmtInt(r.linha) + ' do arquivo')), par('Atualizado em', h ? dataHora(h.em) : '', 'Última alteração de qualquer tipo.'),
     par('Verificado em', vf ? dataBR(vf) : 'Nunca verificado', 'Última vez que alguém confirmou os dados principais (Confirmar dados).')];
 }
 const htmlSaude = r => { const s = resDe(r); return r.del ? '<span class="badge">Excluída</span>' : s && s.nivel ? `<span class="badge ${TOM[s.nivel]}">${icNivel(s.nivel)}${NIVEL[s.nivel]}</span>` : ''; };
@@ -6692,19 +6706,21 @@ const tabelaFicha = (cab, linhas) => `<div class="table-wrap"><table class="tabl
 const vazioFicha = t => `<div class="empty-state"><span class="empty-state-icon">${ic('vazio', 24)}</span><h3>${t}</h3></div>`;
 function htmlPessoasDaEmpresa(e) { // aba Pessoas
   const ps = P.t.pessoas.rows.filter(r => r.emp === e.id);
-  if (!ps.length) return `<div class="ficha-vazio">Nenhuma pessoa vinculada à ${esc(nomeEmpresa(e))}.</div>`;
-  return `<section class="ficha-sec"><div class="ficha-cab"><h3 class="overline">Pessoas com vínculo atual</h3>${htmlVf(e, 'pessoas')}</div>${tabelaFicha(['Nome', 'Cargo', 'Tipo', 'Nível', 'E-mail', 'Celular', 'Saúde', 'Desde'], ps.slice(0, 200).map(r => { const g = textoCampo(r); return `<tr class="${r.del ? 'row-deleted' : ''}"><td><button type="button" class="link-ficha" data-a="abrirPessoa" data-id="${r.id}">${esc([g('nome'), g('sobrenome')].filter(Boolean).join(' ') || g('email') || 'Linha ' + r.linha)}</button></td>${['cargo', 'tipo_cargo', 'nivel', 'email', 'celular'].map(k => `<td>${esc(g(k))}</td>`).join('')}<td>${htmlSaude(r)}</td><td>—</td></tr>`; }))}${ps.length > 200 ? `<span class="nota">Mostrando 200 de ${fmtInt(ps.length)}. Na tabela Pessoas, o filtro por empresa mostra todas.</span>` : ''}</section>`;
+  const add = primario => e.del ? '' : botaoAcao('addPessoa', 'pessoaMais', 'Adicionar pessoa', primario, ` data-id="${e.id}"`);
+  if (!ps.length) return vazioComAcoes('Nenhuma pessoa vinculada à ' + esc(nomeEmpresa(e)) + '.', add(true));
+  return `<section class="ficha-sec"><div class="ficha-cab"><h3 class="overline">Pessoas com vínculo atual</h3>${htmlVf(e, 'pessoas', '', add(false))}</div>${tabelaFicha(['Nome', 'Cargo', 'Tipo', 'Nível', 'E-mail', 'Celular', 'Saúde', 'Desde'], ps.slice(0, 200).map(r => { const g = textoCampo(r); return `<tr class="${r.del ? 'row-deleted' : ''}"><td><button type="button" class="link-ficha" data-a="abrirPessoa" data-id="${r.id}">${esc([g('nome'), g('sobrenome')].filter(Boolean).join(' ') || g('email') || 'Linha ' + r.linha)}</button></td>${['cargo', 'tipo_cargo', 'nivel', 'email', 'celular'].map(k => `<td>${esc(g(k))}</td>`).join('')}<td>${htmlSaude(r)}</td><td>—</td></tr>`; }))}${ps.length > 200 ? `<span class="nota">Mostrando 200 de ${fmtInt(ps.length)}. Na tabela Pessoas, o filtro por empresa mostra todas.</span>` : ''}</section>`;
 }
 const valorCurto = (v, moeda) => { const n = numeroFinanceiro(v); if (n == null) return [moeda, v].filter(Boolean).join(' '); const [x, u] = n >= 1e9 ? [n / 1e9, ' bi'] : n >= 1e6 ? [n / 1e6, ' mi'] : n >= 1e3 ? [n / 1e3, ' mil'] : [n, '']; return [moeda, x.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + u].filter(Boolean).join(' '); };
 function htmlFinanceiroDaEmpresa(e) { // aba Dados financeiros: o valor mais recente de cada métrica e uma tabela por métrica
   const fs = P.t.financeiro.rows.filter(r => r.emp === e.id), ms = [...new Set(fs.map(r => textoCampo(r)('metrica')))];
-  if (!fs.length) return secFicha('Valor mais recente de cada métrica', 'Nenhum dado financeiro desta empresa.');
+  const addV = primario => e.del ? '' : botaoAcao('addValor', 'mais', 'Adicionar valor', primario, ` data-id="${e.id}"`);
+  if (!fs.length) return secFicha('Valor mais recente de cada métrica', 'Nenhum dado financeiro desta empresa.', '', addV(true));
   const so = m => (S.finOrdem || {})[e.id + '|' + m] || { k: 'ano', dir: 'desc' };
   const chave = (r, k) => k === 'ano' ? parseInt(textoCampo(r)('ano'), 10) || 0 : numeroFinanceiro(textoCampo(r)('valor')) ?? -Infinity;
   const de = m => { const o = so(m); return fs.filter(r => textoCampo(r)('metrica') === m).sort((a, b) => (chave(a, o.k) - chave(b, o.k)) * (o.dir === 'asc' ? 1 : -1)); };
   const thOrd = (m, k, rot, cls = '') => { const o = so(m), on = o.k === k; return `<th${cls ? ` class="${cls}"` : ''}${on ? ` aria-sort="${o.dir === 'asc' ? 'ascending' : 'descending'}"` : ''}><span class="th-label">${rot}</span><button type="button" class="th-sort" data-a="ordenarFin" data-m="${esc(e.id + '|' + m)}" data-k="${k}" aria-label="Ordenar por ${rot.toLowerCase()}">${ic(on ? (o.dir === 'asc' ? 'setaCima' : 'setaBaixo') : 'ordenar', 14)}</button></th>`; };
   const cartoes = ms.map(m => { const r = de(m).find(x => !x.del); if (!r) return ''; const g = textoCampo(r); return `<div class="stat"><span class="stat-label">${esc(m || 'Sem métrica')}</span><span class="stat-value">${esc(valorCurto(g('valor'), g('moeda'))) || '—'}</span><span class="stat-delta">${esc([g('ano') ? 'Ano ' + g('ano') : 'Sem ano', g('fonte'), g('confianca') && 'confiança ' + g('confianca').toLowerCase()].filter(Boolean).join(' · '))}</span></div>`; }).join('');
-  return `<section class="ficha-sec"><div class="ficha-cab"><h3 class="overline">Valor mais recente de cada métrica</h3>${htmlVf(e, 'financeiro')}</div><div class="stat-grid">${cartoes}</div></section>` + ms.map(m => `<section class="ficha-sec"><h3 class="overline">${esc(m || 'Sem métrica')}</h3><div class="ficha-fin${graficoFin(de(m)) ? ' com-grafico' : ''}">${tabelaFicha([thOrd(m, 'ano', 'Ano'), thOrd(m, 'valor', 'Valor', 'numeric'), 'Moeda', 'Fonte' + ajudaCampo('De onde veio o valor e quanto confiamos nele.'), 'Confiança', 'Observações', 'Saúde', '<span class="sr-only">Ações</span>'], de(m).map(r => { const g = textoCampo(r), n = numeroFinanceiro(g('valor')); return `<tr class="${r.del ? 'row-deleted' : ''}"><td><b>${esc(g('ano')) || '—'}</b></td><td class="tabular numeric">${esc(n == null ? g('valor') : n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}</td><td>${esc(g('moeda'))}</td><td>${esc(g('fonte'))}</td><td>${g('confianca') ? `<span class="badge ${{ alta: 'ok', media: 'info' }[norm(g('confianca'))] || 'warn'}">${esc(g('confianca'))}</span>` : ''}</td><td>${esc(g('observacoes'))}</td><td>${htmlSaude(r)}</td><td><div class="ficha-acoes"><button type="button" class="btn icon xs ghost" data-a="abrirFinanceiro" data-id="${r.id}" aria-label="Abrir o valor" title="Abrir o valor">${ic('lapis', 14)}</button><button type="button" class="btn icon xs ghost" data-a="excluirValor" data-id="${r.id}" aria-label="${r.del ? 'Restaurar' : 'Excluir'} o valor" title="${r.del ? 'Restaurar' : 'Excluir'} o valor">${ic(r.del ? 'restaurar' : 'lixo', 14)}</button></div></td></tr>`; }))}${graficoFin(de(m))}</div></section>`).join('');
+  return `<section class="ficha-sec"><div class="ficha-cab"><h3 class="overline">Valor mais recente de cada métrica</h3>${htmlVf(e, 'financeiro', '', addV(false))}</div><div class="stat-grid">${cartoes}</div></section>` + ms.map(m => `<section class="ficha-sec"><h3 class="overline">${esc(m || 'Sem métrica')}</h3><div class="ficha-fin${graficoFin(de(m)) ? ' com-grafico' : ''}">${tabelaFicha([thOrd(m, 'ano', 'Ano'), thOrd(m, 'valor', 'Valor', 'numeric'), 'Moeda', 'Fonte' + ajudaCampo('De onde veio o valor e quanto confiamos nele.'), 'Confiança', 'Observações', 'Saúde', '<span class="sr-only">Ações</span>'], de(m).map(r => { const g = textoCampo(r), n = numeroFinanceiro(g('valor')); return `<tr class="${r.del ? 'row-deleted' : ''}"><td><b>${esc(g('ano')) || '—'}</b></td><td class="tabular numeric">${esc(n == null ? g('valor') : n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))}</td><td>${esc(g('moeda'))}</td><td>${esc(g('fonte'))}</td><td>${g('confianca') ? `<span class="badge ${{ alta: 'ok', media: 'info' }[norm(g('confianca'))] || 'warn'}">${esc(g('confianca'))}</span>` : ''}</td><td>${esc(g('observacoes'))}</td><td>${htmlSaude(r)}</td><td><div class="ficha-acoes"><button type="button" class="btn icon xs ghost" data-a="abrirFinanceiro" data-id="${r.id}" aria-label="Abrir o valor" title="Abrir o valor">${ic('lapis', 14)}</button><button type="button" class="btn icon xs ghost" data-a="excluirValor" data-id="${r.id}" aria-label="${r.del ? 'Restaurar' : 'Excluir'} o valor" title="${r.del ? 'Restaurar' : 'Excluir'} o valor">${ic(r.del ? 'restaurar' : 'lixo', 14)}</button></div></td></tr>`; }))}${graficoFin(de(m))}</div></section>`).join('');
 }
 function graficoFin(rs) { // gráfico de evolução do Canis (P.chart), com 3 anos ou mais
   const s = rs.filter(r => !r.del).map(r => { const g = textoCampo(r); return { ano: parseInt(g('ano'), 10), valor: numeroFinanceiro(g('valor')), moeda: g('moeda') }; }).filter(x => x.ano && x.valor != null).sort((a, b) => a.ano - b.ano);
@@ -6730,7 +6746,9 @@ function abasDaFicha(r) { // as abas do Canis, na mesma ordem; as que o arquivo 
   return [['dados', 'Dados'], ['historico', 'Histórico']];
 }
 /* Abas do Canis sem dado no arquivo do Sirius: o mesmo bloco do Canis (título e caixa tracejada), com o aviso */
-const secFicha = (titulo, texto, sub = '') => `<section class="ficha-sec"><div><h3 class="overline">${titulo}</h3>${sub ? `<p class="ficha-sec-sub">${sub}</p>` : ''}</div><div class="ficha-vazio">${texto}</div></section>`;
+const vazioComAcoes = (texto, acoes = '') => `<div class="ficha-vazio"><span>${texto}</span>${acoes ? `<div class="ficha-vazio-acoes">${acoes}</div>` : ''}</div>`;
+const secFicha = (titulo, texto, sub = '', acoes = '') => `<section class="ficha-sec"><div><h3 class="overline">${titulo}</h3>${sub ? `<p class="ficha-sec-sub">${sub}</p>` : ''}</div>${vazioComAcoes(texto, acoes)}</section>`;
+const botaoAcao = (a, icone, texto, primario, dados = '') => `<button type="button" class="btn sm${primario ? ' primary' : ''}" data-a="${a}"${dados}>${ic(icone, 16)}<span>${texto}</span></button>`; // botões das abas, como o B(..., 'sm') do Canis
 function vinculoAtual(r) { const g = textoCampo(r), e = P.combinado ? empresaDe(r) : null; const nome = e ? nomeEmpresa(e) : g('empresa_nome'); return nome ? { e, nome, cargo: g('cargo'), tipo: g('tipo_cargo'), nivel: g('nivel') } : null; }
 function htmlAbaCanis(r, aba) {
   if (D.modelo === 'empresas') return {
@@ -6739,7 +6757,7 @@ function htmlAbaCanis(r, aba) {
     notas: () => secFicha('Notas', 'Nenhuma nota.'),
   }[aba]();
   return {
-    vinculos: () => { const v = vinculoAtual(r); return (v ? `<section class="ficha-sec"><div class="ficha-cab"><h3 class="overline">Vínculo atual</h3>${htmlVf(r, 'vinculos')}</div>${tabelaFicha(['Empresa', 'Cargo', 'Tipo', 'Nível', 'Início', 'Fim'], [`<tr><td>${v.e ? `<button type="button" class="link-ficha" data-a="abrirEmpresa" data-id="${v.e.id}">${esc(v.nome)}</button>` : esc(v.nome)} <span class="rel-badge ok">${ic('check', 14)}Atual</span></td><td>${esc(v.cargo) || '—'}</td><td>${esc(v.tipo) || '—'}</td><td>${esc(v.nivel) || '—'}</td><td>—</td><td>—</td></tr>`])}</section>` : secFicha('Vínculo atual', 'Nenhum vínculo atual.'))
+    vinculos: () => { const v = vinculoAtual(r); return (v ? `<section class="ficha-sec"><div class="ficha-cab"><h3 class="overline">Vínculo atual</h3>${htmlVf(r, 'vinculos', '', P.combinado && !r.del && v.e ? botaoAcao('dlgTrocar', 'trocar', 'Trocar de empresa') + botaoAcao('dlgDesvincular', 'desligar', 'Desvincular') : '')}</div>${tabelaFicha(['Empresa', 'Cargo', 'Tipo', 'Nível', 'Início', 'Fim'], [`<tr><td>${v.e ? `<button type="button" class="link-ficha" data-a="abrirEmpresa" data-id="${v.e.id}">${esc(v.nome)}</button>` : esc(v.nome)} <span class="rel-badge ok">${ic('check', 14)}Atual</span></td><td>${esc(v.cargo) || '—'}</td><td>${esc(v.tipo) || '—'}</td><td>${esc(v.nivel) || '—'}</td><td>—</td><td>—</td></tr>`])}</section>` : secFicha('Vínculo atual', 'Nenhum vínculo atual.'))
       + secFicha('Vínculos encerrados', 'Nenhum vínculo encerrado.'); },
     eventos: () => secFicha('Participações', 'Nenhuma participação em eventos.') + secFicha('Prêmios', 'Nenhum prêmio.'),
     comunidades: () => secFicha('Comunidades', 'Nenhuma comunidade.'),
@@ -6862,9 +6880,97 @@ const rotuloEmpresa = e => [nomeEmpresa(e), String(e.v.identificacao ?? '').trim
 function dlg(largura, titulo, sub, corpo, rodape) {
   return `<div class="dialog-veil" data-a="fecharDlg"></div><dialog class="dialog laika-dialog" open aria-modal="true" aria-labelledby="dlg-t" style="width:min(${largura}px,calc(100vw - 32px))"><div class="dialog-header"><div style="flex:1;min-width:0"><h2 id="dlg-t">${titulo}</h2>${sub ? `<p class="sub" style="margin-top:6px;line-height:1.45">${sub}</p>` : ''}</div><button type="button" class="btn ghost icon xs" data-a="fecharDlg" aria-label="Fechar">${ic('x')}</button></div><div class="dialog-body" data-scroll="dlg">${corpo}</div><div class="dialog-footer">${rodape}</div></dialog>`;
 }
+/* Adicionar pessoa, Adicionar valor, Trocar de empresa e Desvincular: os formulários do Canis (canis-dialogs.js), com os
+   campos que o arquivo tem. Os erros aparecem depois de tentar salvar, como no Canis. */
+const temColT = (t, k) => P.t[t] && P.t[t].cols.some(c => c.key === k);
+const nomePessoa = p => [p.v.nome, p.v.sobrenome].map(x => String(x ?? '').trim()).filter(Boolean).join(' ') || String(p.v.email ?? '').trim() || 'Linha ' + p.linha;
+const rotuloPessoa = p => [nomePessoa(p), String(p.v.email ?? '').trim(), 'linha ' + p.linha].filter(Boolean).join(' · ');
+// larguras do Canis (canis-forms.js W): xs → x, sm → n, md → p, lg → m, full → g
+function campoDlg(k, rotulo, ctl, larg, erro, ajuda = '', req = false, dica = '') {
+  return `<div class="field ed-${larg}"><div class="field-label"><label for="dl-${k}">${rotulo}${req ? '<span class="required" aria-hidden="true">*</span>' : ''}</label>${ajuda ? ajudaCampo(ajuda) : ''}</div>${ctl}${erro ? `<div class="field-message" id="m-dl-${k}" role="alert"><span style="display:inline-flex;margin-top:2px">${ic('critico', 14)}</span><span style="text-wrap:pretty">${erro}</span></div>` : ''}${dica ? `<div class="field-hint">${dica}</div>` : ''}</div>`;
+}
+const obrigatorioDlg = '<p class="field-hint" style="margin:0"><span class="required" style="margin-left:0">*</span> obrigatório</p>';
+const inputDlg = (o, k, extra = '') => `<input class="input" type="text" id="dl-${k}" value="${esc(o[k] || '')}" data-in="dlgCampo" data-k="${k}" autocomplete="off"${o.erros && o.erros[k] ? ` aria-invalid="true" aria-describedby="m-dl-${k}"` : ''}${extra}>`;
+const selectDlg = (o, k, ops, vazio = '—', req = false) => `<select class="select" id="dl-${k}" data-ch="dlgCampo" data-k="${k}"${o.erros && o.erros[k] ? ` aria-invalid="true" aria-describedby="m-dl-${k}"` : ''}${req ? ' aria-required="true"' : ''}><option value=""${!o[k] ? ' selected' : ''}${req ? ' disabled' : ''}>${vazio}</option>${ops.map(x => `<option value="${esc(x)}"${o[k] === x ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>`;
+const camposVinculo = o => campoDlg('cargo', 'Cargo', inputDlg(o, 'cargo', ' maxlength="120"'), 'm', o.erros && o.erros.cargo, 'O cargo como a pessoa o descreve.', true)
+  + campoDlg('tipoCargo', 'Tipo de cargo', selectDlg(o, 'tipoCargo', LISTAS.tipoCargo), 'p', '', 'Função padronizada, usada em filtros e listas.')
+  + campoDlg('nivel', 'Nível', selectDlg(o, 'nivel', LISTAS.nivel), 'p', '', 'Hierarquia: 1 C-level, 2 Diretoria, 3 Gerência.');
+const rodapeDlg = ok => `<button type="button" class="btn" data-a="fecharDlg">Cancelar</button><button type="button" class="btn primary" id="dlg-ok" data-a="confirmarDlg">${ok}</button>`;
+const empresaPorRotulo = txt => P.t.empresas.rows.find(x => !x.del && rotuloEmpresa(x) === txt);
+const pessoaPorRotulo = txt => P.t.pessoas.rows.find(x => !x.del && rotuloPessoa(x) === txt);
+function dlgAddPessoa() {
+  const o = S.dlg, e = linhaEm('empresas', o.eid), p = pessoaPorRotulo(o.pessoa || ''), pe = p && p.emp && p.emp !== e.id ? empresaDe(p) : null;
+  const corpo = `${obrigatorioDlg}<div class="ed-campos">${campoDlg('pessoa', 'Pessoa', inputDlg(o, 'pessoa', ' list="dl-pessoas" placeholder="Nome ou e-mail"') + `<datalist id="dl-pessoas">${P.t.pessoas.rows.filter(x => !x.del).map(x => `<option value="${esc(rotuloPessoa(x))}">`).join('')}</datalist>` + (!p && (o.pessoa || '').trim() ? `<div class="field-hint">Nenhuma pessoa da lista com este nome: uma nova pessoa é cadastrada.</div>` : ''), 'm', o.erros && o.erros.pessoa, '', true)}
+    ${pe ? `<div class="alert warn ed-g">${ic('atencao')}<div class="alert-body">${esc(nomePessoa(p))} trabalha hoje na ${esc(nomeEmpresa(pe))}. Ao vincular aqui, o vínculo com a ${esc(nomeEmpresa(pe))} será encerrado.</div></div>` : ''}${camposVinculo(o)}</div>`;
+  return dlg(480, 'Adicionar pessoa', 'Vincular uma pessoa à ' + esc(nomeEmpresa(e)) + '.', corpo, rodapeDlg('Adicionar pessoa'));
+}
+function dlgAddValor() {
+  const o = S.dlg, e = linhaEm('empresas', o.eid), er = o.erros || {};
+  const corpo = `${obrigatorioDlg}<div class="ed-campos">${campoDlg('metrica', 'Métrica', selectDlg(o, 'metrica', LISTAS.metrica, 'Selecionar métrica', true), 'p', er.metrica, '', true)}
+    ${campoDlg('ano', 'Ano', inputDlg(o, 'ano', ' inputmode="numeric" maxlength="4" style="font-variant-numeric:tabular-nums"'), 'n', er.ano, '', true, o.dup && er.ano ? `<button type="button" class="link" data-a="abrirFinanceiro" data-id="${o.dup}">Editar o valor de ${esc(o.ano)}</button>` : '')}
+    ${campoDlg('valor', 'Valor', inputDlg(o, 'valor', ' inputmode="decimal" maxlength="30" placeholder="0,00" style="font-variant-numeric:tabular-nums"'), 'p', er.valor, '', true)}
+    ${campoDlg('moeda', 'Moeda', selectDlg(o, 'moeda', LISTAS.moeda, '—', true), 'x', er.moeda, '', true, 'Preenchida pelo país da empresa. Sem conversão.')}
+    ${campoDlg('fonte', 'Fonte', selectDlg(o, 'fonte', LISTAS.fonte.filter(x => x !== 'Migração Sirius'), 'Selecionar fonte', true), 'p', er.fonte, 'De onde veio o valor e quanto confiamos nele.', true)}
+    ${campoDlg('confianca', 'Confiança', selectDlg(o, 'confianca', LISTAS.confianca, 'Escolha', true), 'n', er.confianca, '', true)}
+    ${campoDlg('observacoes', 'Observações', `<textarea class="textarea" id="dl-observacoes" rows="2" maxlength="1000" data-in="dlgCampo" data-k="observacoes">${esc(o.observacoes || '')}</textarea><div class="field-hint" style="text-align:right">${fmtInt((o.observacoes || '').length)}/1.000</div>`, 'g', '')}</div>`;
+  return dlg(480, 'Adicionar valor', esc(nomeEmpresa(e)) + '. Adicionar um ano nunca altera outro.', corpo, rodapeDlg('Adicionar valor'));
+}
+function dlgTrocar() {
+  const o = S.dlg, r = linhaEm('pessoas', o.pid), e0 = empresaDe(r), cargo = String(r.v.cargo ?? '').trim();
+  const corpo = `${obrigatorioDlg}<div class="ed-campos">${campoDlg('empresa', 'Nova empresa', inputDlg(o, 'empresa', ' list="dl-empresas-t" placeholder="Nome ou CNPJ da empresa"') + `<datalist id="dl-empresas-t">${P.t.empresas.rows.filter(x => !x.del && x.id !== r.emp).map(x => `<option value="${esc(rotuloEmpresa(x))}">`).join('')}</datalist>`, 'm', o.erros && o.erros.empresa, '', true)}${camposVinculo(o)}</div>`;
+  return dlg(480, 'Trocar de empresa', esc(nomePessoa(r)) + ' trabalha hoje na ' + esc(nomeEmpresa(e0)) + (cargo ? ' como ' + esc(cargo) : '') + '.', corpo, rodapeDlg('Trocar de empresa'));
+}
+function dlgDesvincular() {
+  const o = S.dlg, r = linhaEm('pessoas', o.pid), e0 = empresaDe(r);
+  const corpo = `${obrigatorioDlg}<div class="field"><span class="field-label">Depois de desvincular<span class="required" aria-hidden="true">*</span></span><div class="choice-group">${cartaoOpcao('escolha', 'sem', 'Sem empresa', 'Não trabalha em nenhuma empresa cadastrada, como uma consultora independente.', o.escolha)}${cartaoOpcao('escolha', 'pendente', 'Revisar depois', 'A pessoa fica Pendente e entra na Revisão até alguém vincular uma empresa.', o.escolha)}</div>${o.erros && o.erros.escolha ? `<div class="field-message" role="alert"><span style="display:inline-flex;margin-top:2px">${ic('critico', 14)}</span><span>${o.erros.escolha}</span></div>` : ''}</div>`;
+  return dlg(480, 'Desvincular ' + esc(nomePessoa(r)), 'O vínculo com a ' + esc(nomeEmpresa(e0)) + ' será encerrado.', corpo, rodapeDlg('Desvincular'));
+}
+function confirmarFormulario(o) { // valida; com erro, mostra no campo e não salva
+  const er = {}, txt = k => String(o[k] || '').trim(), y = new Date().getFullYear();
+  if (o.tipo === 'addPessoa' || o.tipo === 'trocar') if (!txt('cargo')) er.cargo = 'Falta o cargo da pessoa nesta empresa.';
+  if (o.tipo === 'addPessoa') {
+    const p = pessoaPorRotulo(o.pessoa || '');
+    if (!txt('pessoa')) er.pessoa = 'Falta a pessoa: uma cadastrada ou uma nova.'; else if (p && p.emp === o.eid) er.pessoa = nomePessoa(p) + ' já trabalha nesta empresa.';
+    o.erros = er; if (Object.keys(er).length) return render();
+    const e = linhaEm('empresas', o.eid), vinc = r => [[r, '$emp', e.id], ...(temColT('pessoas', 'afiliacao') ? [[r, 'afiliacao', 'Empresa']] : []), [r, 'cargo', txt('cargo')], [r, 'tipo_cargo', txt('tipoCargo')], [r, 'nivel', txt('nivel')]];
+    S.dlg = null;
+    if (p) { if (mudar('Adicionar ' + nomePessoa(p) + ' à ' + nomeEmpresa(e), vinc(p))) aviso(nomePessoa(p) + ' vinculada à ' + nomeEmpresa(e) + '.', 'ok', true); return render(); }
+    const partes = txt('pessoa').split(/\s+/), r = novaLinha('pessoas');
+    mudar('Adicionar a pessoa ' + txt('pessoa') + ' à ' + nomeEmpresa(e), [[r, '$nova', true], ...vinc(r), [r, 'nome', partes[0] || ''], [r, 'sobrenome', partes.slice(1).join(' ')]]);
+    aviso('Pessoa cadastrada. Falta o e-mail.', 'ok', true);
+    trocarEnt('pessoas'); Object.assign(S, { tela: 'tabela', gaveta: r.id, aba: 'dados', topo: true }); abrirEditor('Contato'); return;
+  }
+  if (o.tipo === 'addValor') {
+    if (!o.metrica) er.metrica = 'Falta a métrica.';
+    if (!/^\d{4}$/.test(txt('ano')) || +txt('ano') < 1990 || +txt('ano') > y) er.ano = 'Ano inválido: de 1990 até ' + y + '.';
+    const n = numeroFinanceiro(txt('valor')); if (n == null) er.valor = txt('valor') ? 'Valor inválido: só números, por exemplo 10.200.000,00.' : 'Falta o valor.';
+    if (!o.moeda) er.moeda = 'Falta a moeda.'; if (!o.fonte) er.fonte = 'Falta a fonte.'; if (!o.confianca) er.confianca = 'Falta a confiança.';
+    const dup = !er.ano && o.metrica ? P.t.financeiro.rows.find(f => !f.del && f.emp === o.eid && f.v.metrica === o.metrica && String(f.v.ano).trim() === txt('ano')) : null;
+    o.dup = dup ? dup.id : null; if (dup) er.ano = 'Já existe ' + o.metrica + ' de ' + txt('ano') + ' para esta empresa. Edite o valor existente.';
+    o.erros = er; if (Object.keys(er).length) return render();
+    const e = linhaEm('empresas', o.eid), r = novaLinha('financeiro', e.linha); S.dlg = null;
+    mudar('Adicionar ' + o.metrica + ' ' + txt('ano') + ' à ' + nomeEmpresa(e), [[r, '$nova', true], [r, '$emp', e.id], [r, 'metrica', o.metrica], [r, 'ano', txt('ano')], [r, 'valor', formatarValor(n)], [r, 'moeda', o.moeda], [r, 'fonte', o.fonte], [r, 'confianca', o.confianca], [r, 'observacoes', txt('observacoes')]]);
+    aviso('Valor adicionado.', 'ok', true); return render();
+  }
+  if (o.tipo === 'trocar') {
+    const r = linhaEm('pessoas', o.pid), e = empresaPorRotulo(o.empresa || '');
+    if (!e) er.empresa = txt('empresa') ? 'Empresa fora da lista.' : 'Falta a empresa.'; else if (e.id === r.emp) er.empresa = 'Empresa igual à atual.';
+    o.erros = er; if (Object.keys(er).length) return render();
+    S.dlg = null;
+    if (mudar('Trocar a empresa na linha ' + r.linha, [[r, '$emp', e.id], ...(temColT('pessoas', 'afiliacao') ? [[r, 'afiliacao', 'Empresa']] : []), [r, 'cargo', txt('cargo')], [r, 'tipo_cargo', txt('tipoCargo')], [r, 'nivel', txt('nivel')]])) aviso('Empresa trocada: ' + nomeEmpresa(e) + '.', 'ok', true);
+    return render();
+  }
+  if (o.tipo === 'desvincular') {
+    if (!o.escolha) er.escolha = 'Falta a opção: Sem empresa ou Revisar depois.';
+    o.erros = er; if (Object.keys(er).length) return render();
+    const r = linhaEm('pessoas', o.pid); S.dlg = null;
+    if (mudar('Desvincular na linha ' + r.linha, [[r, '$emp', null], ...(temColT('pessoas', 'afiliacao') ? [[r, 'afiliacao', o.escolha === 'sem' ? 'Sem empresa' : '']] : [])])) aviso(o.escolha === 'sem' ? 'Pessoa marcada como Sem empresa.' : 'Pessoa desvinculada. Fica Pendente.', 'ok', true);
+    return render();
+  }
+}
 function htmlDialogo() {
   if (!S.dlg) return '';
-  return ({ exportar: dlgExportar, ferramentas: dlgFerramentas, mesclar: dlgMesclar, confirmar: dlgConfirmar, depara: dlgDePara })[S.dlg.tipo]();
+  return ({ exportar: dlgExportar, ferramentas: dlgFerramentas, mesclar: dlgMesclar, confirmar: dlgConfirmar, depara: dlgDePara, addPessoa: dlgAddPessoa, addValor: dlgAddValor, trocar: dlgTrocar, desvincular: dlgDesvincular })[S.dlg.tipo]();
 }
 const cartaoOpcao = (nome, val, titulo, desc, atual) => `<label class="choice"><input type="radio" name="${nome}" id="o-${nome}-${esc(val)}" value="${esc(val)}" data-ch="dlgCampo" data-k="${nome}"${atual === val ? ' checked' : ''}><span><span class="choice-title">${titulo}</span><span class="choice-description">${desc}</span></span></label>`;
 const marcar = (k, rot, on, extra = '') => `<label class="checkbox"><input type="checkbox" id="o-${k}" data-ch="dlgCampo" data-k="${k}"${on ? ' checked' : ''}${extra}>${rot}</label>`;
@@ -7373,6 +7479,7 @@ async function exportarArquivo(o) {
 }
 function confirmarDlg() {
   const o = S.dlg; if (!o) return;
+  if (['addPessoa', 'addValor', 'trocar', 'desvincular'].includes(o.tipo)) return confirmarFormulario(o);
   if (o.tipo === 'exportar') { if (!planoExport(o).some(p => p.rows.length)) return; S.dlg = null; exportarArquivo(o); }
   else if (o.tipo === 'ferramentas') {
     const p = planoFerramenta(o); if (!p.mud.length) return;
@@ -7475,7 +7582,7 @@ const AC = { // cliques: data-a="nome"
   abrirEmpresa: el => { if (valorAberto() && S.volta.ent === 'empresas' && S.volta.gaveta === +el.dataset.id) { fecharLinha(); return; } trocarEnt('empresas'); Object.assign(S, { tela: 'tabela', gaveta: +el.dataset.id, foco: 'dr-fechar', topo: true }); render(); },
   abrirFinanceiro: el => { abrirValor(+el.dataset.id); },
   abrirPessoa: el => { trocarEnt('pessoas'); Object.assign(S, { tela: 'tabela', gaveta: +el.dataset.id, foco: 'dr-fechar', topo: true }); render(); },
-  trocarEmpresa: () => { abrirEditor('Empresa e cargo'); if (S.ed) { S.ed.af = 'Empresa'; S.foco = 'f-$emp'; } },
+  trocarEmpresa: () => { const r0 = linhaPorId(S.gaveta); if (r0 && r0.emp) { S.pop = null; S.dlg = { tipo: 'trocar', pid: r0.id, empresa: '', cargo: '', tipoCargo: '', nivel: '' }; S.foco = 'dl-empresa'; render(); return; } abrirEditor('Empresa e cargo'); if (S.ed) { S.ed.af = 'Empresa'; S.foco = 'f-$emp'; } },
   menuFicha: el => abrirPop(el, { tipo: 'ficha' }),
   fichaCheia: () => { S.cheia = !S.cheia; S.foco = 'dr-fechar'; render(); },
   abaFicha: el => { S.aba = el.dataset.k; S.rolGaveta = 0; render(); },
@@ -7486,7 +7593,11 @@ const AC = { // cliques: data-a="nome"
   edLista: el => { const r = linhaPorId(S.gaveta), k = el.dataset.k, on = valoresDeLista(valorEd(r, k)), tem = on.some(x => norm(x) === norm(el.dataset.v)); S.ed.v[k] = juntarLista(tem ? on.filter(x => norm(x) !== norm(el.dataset.v)) : [...on, el.dataset.v]); render(); },
   ordenarFin: el => { const k = el.dataset.m, o = (S.finOrdem = S.finOrdem || {})[k] || { k: 'ano', dir: 'desc' }; S.finOrdem[k] = { k: el.dataset.k, dir: o.k === el.dataset.k && o.dir === 'desc' ? 'asc' : 'desc' }; render(); },
   excluirValor: el => { const r = linhaEm('financeiro', +el.dataset.id); mudar((r.del ? 'Restaurar' : 'Excluir') + ' a linha ' + r.linha, [[r, '$del', !r.del]]); aviso(r.del ? 'Valor excluído.' : 'Valor restaurado.', 'info', true); },
-  semEmpresa: () => { S.pop = null; ligar(linhaPorId(S.gaveta), null); render(); },
+  semEmpresa: () => { S.pop = null; const r = linhaPorId(S.gaveta); if (r.emp) { S.dlg = { tipo: 'desvincular', pid: r.id, escolha: '' }; render(); } else { ligar(r, null); render(); } }, // com empresa: Desvincular do Canis
+  addPessoa: el => { S.pop = null; S.dlg = { tipo: 'addPessoa', eid: +el.dataset.id, pessoa: '', cargo: '', tipoCargo: '', nivel: '' }; S.foco = 'dl-pessoa'; render(); },
+  addValor: el => { S.pop = null; const e = linhaEm('empresas', +el.dataset.id); S.dlg = { tipo: 'addValor', eid: e.id, metrica: '', ano: '', valor: '', moeda: moedaDoPais(e.v.pais) || '', fonte: '', confianca: '', observacoes: '' }; S.foco = 'dl-metrica'; render(); },
+  dlgTrocar: () => { S.pop = null; const r = linhaPorId(S.gaveta); S.dlg = { tipo: 'trocar', pid: r.id, empresa: '', cargo: '', tipoCargo: '', nivel: '' }; S.foco = 'dl-empresa'; render(); },
+  dlgDesvincular: () => { S.pop = null; S.dlg = { tipo: 'desvincular', pid: linhaPorId(S.gaveta).id, escolha: '' }; render(); },
   usarVariante: el => { const r = linhaPorId(S.gaveta), k = el.dataset.k; mudar('Escolher a escrita de ' + rotuloCol(k) + ' na linha ' + r.linha, [[r, k, r.var[k][+el.dataset.i]], [r, '$ok:' + k, true]]); },
   mSugestao: el => { usarSugestao(S.imp.mapa[+el.dataset.i], true); render(); },
   mSugestoes: () => { for (const m of S.imp.mapa) if (m.sugestao && m.destino === '$ignorar') usarSugestao(m, false); render(); },

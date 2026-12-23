@@ -2,6 +2,17 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.34.0] - 2026-12-22
+
+### Adicionado
+- Botões das abas da ficha, como no Canis: Adicionar pessoa (empresa, aba Pessoas), Adicionar valor (empresa, aba Financeiro), Trocar de empresa e Desvincular (pessoa, aba Vínculos). Cada um abre o diálogo do Canis, com 480 px, a legenda "* obrigatório", as mesmas larguras de campo, ajudas e mensagens de erro, e grava no arquivo com Desfazer e Refazer.
+- Linhas novas: a pessoa e o valor adicionados entram no fim da tabela e saem no fim do arquivo exportado. O bloco Registro mostra a origem "Adicionada no Laika". A pessoa nova recebe nome e sobrenome do texto digitado e abre o editor de Contato, porque falta o e-mail. O valor novo vem com a moeda do país da empresa.
+- Quadro vazio das abas com o botão da ação, como o do Canis: borda tracejada, texto e botão à esquerda.
+
+### Mudado
+- No menu Mais ações de uma pessoa com empresa, Trocar de empresa e Desvincular abrem os diálogos novos.
+- Na tela estreita, o cabeçalho dos blocos da ficha quebra a linha, como no Canis: os botões descem em vez de sair da gaveta.
+
 ## [1.33.0] - 2026-12-22
 
 ### Mudado
