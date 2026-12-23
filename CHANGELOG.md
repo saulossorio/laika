@@ -2,6 +2,13 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/). Versionamento semântico.
 
+## [1.33.0] - 2026-12-22
+
+### Mudado
+- O redesenho mantém os elementos que continuam na tela e muda só o que mudou, como o Canis. As transições do Grin (cor dos botões, abas, fundos) passam a acontecer em vez de pular.
+- Verificar usa o estado ligado do Grin (aria-pressed): fundo e ícone verdes, com o pulso e o anel do Canis ao clicar. Botão ligado mantém a cor com o mouse em cima.
+- Saem regras próprias de tamanho de ícone (blocos da ficha, ajuda e Fechar) e de cor dos botões dos blocos: valem as do Grin, como no Canis.
+
 ## [1.32.0] - 2026-12-22
 
 ### Mudado

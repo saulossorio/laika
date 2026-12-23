@@ -4387,22 +4387,21 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .ficha-nome h2 { margin: 0; font-size: var(--text-xl); overflow-wrap: anywhere; }
 .ficha-sub { margin-top: 6px; font-size: .875rem; line-height: 20px; color: var(--muted-foreground); overflow-wrap: anywhere; } /* margem + gap de 4px: 10px abaixo do título, como no Canis */
 .ficha-botoes { flex: none; display: flex; align-items: center; gap: 2px; }
-.ficha-botoes svg, .ficha-cab .btn svg { width: 14px; height: 14px; } #dr-fechar svg { width: 16px; height: 16px; } #dr-mais svg, #dr-conf svg, .ficha-botoes [data-a="moverGaveta"] svg { width: 18px; height: 18px; }
+.ficha-botoes .btn svg { width: 18px; height: 18px; } /* igual ao Canis; o resto dos botões segue o .btn do Grin */
+.btn[aria-pressed="true"]:hover { background: var(--brand-bg); color: var(--brand-fg); } /* botão ligado mantém a cor com o mouse em cima (falta no Grin 3.38; levar para o Grin) */
 .ficha-sub .link-ficha { min-height: 24px; }
 .ficha-abas { margin-top: 12px; }
-.ficha .help-button { height: 20px; } .ficha .help-button svg, .laika-editor .help-button svg { width: 14px; height: 14px; }
 .ficha .drawer-body { padding: 20px 24px 24px var(--ficha-x); }
 .ficha-corpo { display: flex; flex-direction: column; gap: 20px; }
 .ficha-sec { display: flex; flex-direction: column; gap: 8px; min-width: 0; } .ficha-sec h3 { margin: 0; }
 .ficha-vf { display: flex; align-items: center; gap: 4px; margin-left: auto; }
 .ficha-vf-txt { margin-right: 4px; font-size: var(--text-xs); color: var(--muted-foreground); } .ficha-vf-txt.rec { color: var(--brand-fg); } .ficha-vf-txt.nunca { color: var(--warn-fg); }
 .ficha-vf-txt.just { animation: canis-fade var(--dur-slow) var(--ease); }
-.vf-btn.rec, .ficha-cab .vf-btn.rec { color: var(--brand-fg); background: var(--brand-bg); box-shadow: inset 0 0 0 1px var(--brand-border); }
 .vf-btn.just { animation: vf-pulso 600ms var(--ease-spring, var(--ease)); }
-@keyframes vf-pulso { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes vf-pulso { 0% { transform: scale(1); box-shadow: 0 0 0 0 var(--ok-border); } 40% { transform: scale(1.18); } 100% { transform: scale(1); box-shadow: 0 0 0 8px transparent; } } /* igual ao canis-verified: pulso e anel verde que se abre */
 @keyframes canis-fade { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .vf-btn.just, .ficha-vf-txt.just { animation: none; } }
-.ficha-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; } .ficha-cab .btn { color: var(--muted-foreground); }
+.ficha-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
 .ficha-dl { display: grid; grid-template-columns: minmax(140px, 210px) minmax(0, 1fr); gap: 10px 16px; margin: 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-md); }
 .ficha-dl dt { display: flex; align-items: flex-start; gap: 2px; padding-top: 1px; font-size: .8125rem; color: var(--muted-foreground); }
 .ficha-dl dd { margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; font-size: .875rem; }
@@ -5627,7 +5626,7 @@ let D = null;  // tabela em uso, P.t[S.ent]: { k, modelo, cols, rows, naoDup, oc
 let A = null;  // análise da tabela em uso (seção 7)
 /* Cada linha: { id, t (tabela), linha (no arquivo), v (valores), o (originais do que foi editado), del, mesclada,
    emp (pessoa: id da empresa), var (empresa: outras escritas no arquivo), ok (empresa: escritas já conferidas) } */
-const VERSAO = '1.32.0'; // igual à última versão do CHANGELOG.md
+const VERSAO = '1.33.0'; // igual à última versão do CHANGELOG.md
 let tema = lerLS('laika-tema') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 document.documentElement.dataset.theme = tema;
 /* Painel Aparência do Grin: o tema e a densidade escolhidos ali passam a ser os do Laika (a densidade só se muda ali, Grin 2.40).
@@ -5695,7 +5694,7 @@ function mudancasVf(r, alvo) { // as áreas pedidas ganham a data de hoje; a lin
 function htmlVf(r, area, extra = '') { // texto e botão de verificar ao lado do título do bloco, como o vf() do Canis
   const a = areasVf(r).find(([k]) => k === area); if (!a || r.del) return extra ? `<div class="ficha-vf">${extra}</div>` : '';
   const x = r.vf && r.vf[area], rec = vfRecente(r, area), just = S.vfJust && S.vfJust.id === r.id && (S.vfJust.area === area || S.vfJust.area === null) && Date.now() - S.vfJust.t < 900;
-  return `<div class="ficha-vf"><span class="ficha-vf-txt${rec ? ' rec' : x ? '' : ' nunca'}${just ? ' just' : ''}">${x ? 'Verificado em ' + dataBR(x) : 'Nunca verificado'}</span><button type="button" class="btn icon xs ghost vf-btn${rec ? ' rec' : ''}${just ? ' just' : ''}" data-a="verificarArea" data-area="${area}" data-id="${r.id}" title="${esc(rec ? a[1] + ': verificado em ' + dataBR(x) + '. Verificar de novo' : 'Verificar ' + a[1])}" aria-label="${esc('Verificar ' + a[1])}">${ic('ok', 14)}</button>${extra}</div>`;
+  return `<div class="ficha-vf"><span class="ficha-vf-txt${rec ? ' rec' : x ? '' : ' nunca'}${just ? ' just' : ''}">${x ? 'Verificado em ' + dataBR(x) : 'Nunca verificado'}</span><button type="button" class="btn icon xs ghost vf-btn${just ? ' just' : ''}"${rec ? ' aria-pressed="true"' : ''} data-a="verificarArea" data-area="${area}" data-id="${r.id}" title="${esc(rec ? a[1] + ': verificado em ' + dataBR(x) + '. Verificar de novo' : 'Verificar ' + a[1])}" aria-label="${esc('Verificar ' + a[1])}">${ic('ok', 14)}</button>${extra}</div>`;
 }
 function mudar(rotulo, lista, nd) {
   const feitas = [];
@@ -6022,13 +6021,44 @@ function draw() {
   if (nova && antes !== undefined && document.getElementById('principal')) Grin.swapView(() => pintar(true)); // troca de tela: movimento do Grin (sem movimento com "reduzir movimento")
   else pintar(nova);
 }
+/* Redesenho sem trocar os elementos que continuam na tela, como o React do Canis: só mudam atributos, textos e os nós
+   que entram ou saem. Assim as transições do Grin (cor do botão, abas, fundo) acontecem também aqui, em vez de pular. */
+const chaveNo = n => n.nodeType === 1 ? n.nodeName + '#' + (n.id || n.getAttribute('data-id') || n.getAttribute('data-k') || n.getAttribute('data-key') || '') : n.nodeType + '';
+const CONTROLES = { INPUT: 1, SELECT: 1, TEXTAREA: 1 };
+function morfarAtributos(a, b) {
+  for (const { name } of [...a.attributes]) if (!b.hasAttribute(name)) a.removeAttribute(name);
+  for (const { name, value } of [...b.attributes]) if (a.getAttribute(name) !== value) a.setAttribute(name, value);
+  if (CONTROLES[a.nodeName] && a !== document.activeElement) {
+    if (a.nodeName === 'INPUT') { if (a.type === 'checkbox' || a.type === 'radio') a.checked = b.hasAttribute('checked'); else if (a.value !== (b.getAttribute('value') ?? '')) a.value = b.getAttribute('value') ?? ''; }
+    else if (a.nodeName === 'TEXTAREA') { if (a.value !== b.value) a.value = b.value; }
+  }
+}
+function morfarFilhos(a, b) {
+  const novos = [...b.childNodes]; let i = 0;
+  for (const nb of novos) {
+    let na = a.childNodes[i];
+    if (na && chaveNo(na) !== chaveNo(nb)) { // procura mais à frente um nó com a mesma chave; senão, o novo entra aqui
+      let x = na.nextSibling; while (x && chaveNo(x) !== chaveNo(nb)) x = x.nextSibling;
+      if (x) { a.insertBefore(x, na); na = x; } else na = null;
+    }
+    if (!na) { a.insertBefore(nb.cloneNode(true), a.childNodes[i] || null); i++; continue; }
+    if (nb.nodeType === 1) {
+      if (CONTROLES[na.nodeName] && (na.type !== nb.type || na.getAttribute('data-mask') !== nb.getAttribute('data-mask'))) { a.replaceChild(nb.cloneNode(true), na); i++; continue; }
+      morfarAtributos(na, nb); morfarFilhos(na, nb);
+      if (na.nodeName === 'SELECT' && na !== document.activeElement) { const o = nb.querySelector('option[selected]'); na.value = o ? o.value : (na.options[0] ? na.options[0].value : ''); }
+    } else if (na.nodeValue !== nb.nodeValue) na.nodeValue = nb.nodeValue;
+    i++;
+  }
+  while (a.childNodes.length > novos.length) a.removeChild(a.lastChild);
+}
+function morfar(el, html) { const t = document.createElement('template'); t.innerHTML = html; morfarFilhos(el, t.content); }
 function pintar(nova) {
   const ae = document.activeElement, dlgNovo = S.dlg && S.dlg !== dlgAberto; dlgAberto = S.dlg;
   const foco = ae && ae.id ? { id: ae.id, v: ae.value, v0: ae.getAttribute('data-v0'), s: ae.selectionStart, e: ae.selectionEnd } : null;
   const rolagem = [...document.querySelectorAll('[data-scroll]')].map(el => [el.dataset.scroll, el.scrollTop, el.scrollLeft]);
   $('#app').dataset.density = S.densidade === 'compacta' ? 'compact' : 'comfortable';
   if (P && P.combinado && S.ent === 'financeiro' && !valorAberto()) trocarEnt(S.volta ? S.volta.ent : 'pessoas'); // Dados financeiros saiu da navegação (06/12/2026): só a gaveta de um valor usa a tabela
-  $('#app').innerHTML = htmlApp();
+  morfar($('#app'), htmlApp());
   if (nova && !matchMedia('(prefers-reduced-motion: reduce)').matches) $('#principal')?.classList.add('entra'); // as roscas da visão geral se desenham uma vez por entrada
   for (const [k, t, l] of rolagem) { const el = document.querySelector('[data-scroll="' + k + '"]'); if (el) { el.scrollTop = S.topo && (k === 'tabela' || k === 'dups') ? 0 : t; el.scrollLeft = l; } }
   S.topo = false;
@@ -6717,7 +6747,7 @@ function htmlAbaCanis(r, aba) {
   }[aba]();
 }
 let fichaAntes = '', edAntes = false; // o que já estava aberto não repete a entrada a cada desenho
-const botaoVfTudo = r => r.del || !areasVf(r).length ? '' : (() => { const rec = tudoRecente(r), just = S.vfJust && S.vfJust.id === r.id && S.vfJust.area === null && Date.now() - S.vfJust.t < 900; const t = rec ? 'Tudo verificado. Verificar de novo' : 'Verificar tudo'; return `<button type="button" class="btn ghost icon vf-btn${rec ? ' rec' : ''}${just ? ' just' : ''}" id="dr-conf" data-a="conferir" data-id="${r.id}" aria-label="${t}" title="${t}">${ic('ok', 16)}</button>`; })();
+const botaoVfTudo = r => r.del || !areasVf(r).length ? '' : (() => { const rec = tudoRecente(r), just = S.vfJust && S.vfJust.id === r.id && S.vfJust.area === null && Date.now() - S.vfJust.t < 900; const t = rec ? 'Tudo verificado. Verificar de novo' : 'Verificar tudo'; return `<button type="button" class="btn ghost icon vf-btn${just ? ' just' : ''}"${rec ? ' aria-pressed="true"' : ''} id="dr-conf" data-a="conferir" data-id="${r.id}" aria-label="${t}" title="${t}">${ic('ok', 16)}</button>`; })();
 function htmlGaveta() {
   if (!S.gaveta || !D) { fichaAntes = ''; S.ed = null; S.cheia = false; return ''; }
   const r = linhaPorId(S.gaveta), res = resDe(r), g = textoCampo(r), emp = D.modelo === 'empresas';
